@@ -1,7 +1,7 @@
 <template>
   <div class="flex w-full flex-col gap-4">
     <!-- Publisher Card -->
-    <div v-if="publisher" class="card w-full overflow-hidden bg-base-100">
+    <div v-if="publisher" class="plate w-full overflow-hidden">
       <!-- Background Banner -->
       <div class="h-20 w-full bg-base-200">
         <FileImage
@@ -12,28 +12,28 @@
         />
       </div>
 
-      <div class="card-body p-4">
+      <div class="p-4">
         <!-- Avatar and Name -->
-        <div class="flex items-center gap-3 -mt-8 mb-3">
+        <div class="-mt-8 mb-3 flex items-center gap-3">
           <NuxtLink :to="`/publishers/${publisher.name}`" class="shrink-0">
             <div v-if="avatarUrl" class="avatar">
-              <div class="w-16 h-16 rounded-full ring-4 ring-base-100">
+              <div class="h-16 w-16 rounded-full ring-4 ring-raised">
                 <FileImage :file="avatarUrl" :alt="displayName" />
               </div>
             </div>
             <div v-else class="avatar avatar-placeholder">
               <div
-                class="w-16 h-16 rounded-box bg-primary text-primary-content flex items-center justify-center text-xl font-bold ring-4 ring-base-100"
+                class="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-content ring-4 ring-raised"
               >
                 {{ getInitials(displayName) }}
               </div>
             </div>
           </NuxtLink>
           <div class="min-w-0 flex-1 pt-6">
-            <p class="font-bold text-lg truncate hover:underline">
+            <p class="truncate text-base font-bold text-base-content hover:underline">
               {{ displayName }}
             </p>
-            <p class="text-sm text-base-content/60 truncate">
+            <p class="mono-id truncate">
               @{{ publisher.name }}
             </p>
           </div>
@@ -43,7 +43,7 @@
         <!-- eslint-disable vue/no-v-html -->
         <div
           v-if="bioHtml"
-          class="prose prose-sm max-w-none break-words line-clamp-4 prose-headings:mb-2 prose-headings:mt-4 prose-p:my-1 prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-a:break-all prose-code:text-primary prose-code:bg-base-200 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-blockquote:border-l-4 prose-blockquote:border-primary/30 prose-blockquote:pl-4 prose-blockquote:italic mb-3"
+          class="markdown markdown-compact mb-3 line-clamp-4 text-dim"
           v-html="bioHtml"
         />
         <!-- eslint-enable vue/no-v-html -->
@@ -51,14 +51,14 @@
         <!-- Verification Badge -->
         <div
           v-if="publisher.verification"
-          class="flex items-center gap-2 p-2 rounded-box bg-primary/10 text-primary text-sm"
+          class="mb-3 flex items-center gap-2 rounded-chip bg-primary/12 px-2.5 py-2 text-xs text-primary"
         >
-          <IconShieldCheck class="w-4 h-4" />
-          <span class="font-medium">{{ publisher.verification.title }}</span>
+          <IconShieldCheck class="size-4 shrink-0" />
+          <span class="font-semibold">{{ publisher.verification.title }}</span>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex gap-2 mt-3">
+        <div class="flex gap-2">
           <NuxtLink
             :to="`/publishers/${publisher.name}`"
             class="btn btn-primary btn-sm flex-1"
@@ -66,10 +66,11 @@
             View Profile
           </NuxtLink>
           <button
-            class="btn btn-outline btn-sm btn-square"
+            type="button"
+            class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
             @click="sharePublisher"
           >
-            <IconShare2 class="w-4 h-4" />
+            <IconShare2 class="size-4" />
           </button>
         </div>
       </div>

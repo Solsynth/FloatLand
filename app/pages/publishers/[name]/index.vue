@@ -24,10 +24,10 @@
 
     <!-- Publisher Profile -->
     <div v-else-if="publisher" class="mx-auto min-w-0">
-      <!-- Header Section -->
-      <section class="relative overflow-hidden">
+      <!-- Profile Hero Plate -->
+      <section class="plate overflow-hidden">
         <div
-          class="h-36 w-full overflow-hidden rounded-card bg-base-200 sm:h-44"
+          class="h-32 w-full overflow-hidden bg-base-200 sm:h-44"
         >
           <FileImage
             v-if="backgroundUrl"
@@ -37,19 +37,19 @@
           />
         </div>
         <div
-          class="flex flex-col gap-3 px-4 pb-4 pt-0 sm:flex-row sm:items-end sm:gap-4 sm:px-6"
+          class="flex flex-col gap-4 px-4 pb-5 pt-0 sm:flex-row sm:items-end sm:gap-5 sm:px-6"
         >
           <div class="shrink-0">
             <div v-if="avatarUrl" class="avatar">
               <div
-                class="-mt-12 h-20 w-20 rounded-full border-4 border-base-100 bg-base-300 sm:h-24 sm:w-24"
+                class="-mt-11 h-20 w-20 rounded-full bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
               >
                 <FileImage :file="avatarUrl" :alt="displayName" />
               </div>
             </div>
             <div v-else class="avatar avatar-placeholder">
               <div
-                class="-mt-12 grid h-20 w-20 place-items-center rounded-full border-4 border-base-100 bg-base-300 text-dim sm:h-24 sm:w-24"
+                class="-mt-11 grid h-20 w-20 place-items-center rounded-full bg-base-300 text-dim ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
               >
                 <span class="text-lg font-semibold">
                   {{ getInitials(displayName) }}
@@ -57,80 +57,98 @@
               </div>
             </div>
           </div>
-          <div class="min-w-0 flex-1 sm:mt-2">
+
+          <div class="min-w-0 flex-1 sm:pt-3">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="title truncate text-2xl text-base-content">
-                {{ displayName }}
+              <h1 class="min-w-0 max-w-full">
+                <AccountName
+                  v-if="publisher.account"
+                  :account="publisher.account"
+                  :text-override="displayName"
+                  size="xl"
+                  class="max-w-full"
+                />
+                <span v-else class="title truncate text-xl text-base-content sm:text-2xl">
+                  {{ displayName }}
+                </span>
               </h1>
               <span
                 v-if="publisher.verification"
-                class="chip chip-active gap-1"
+                class="chip chip-active !px-2.5 !py-0.5 gap-1"
               >
                 <IconShieldCheck class="size-3" />
                 {{ publisher.verification.title || "Verified" }}
               </span>
-              <!-- Livestream indicator removed -->
             </div>
-            <p class="mono-id truncate">
+            <p class="mono-id mt-0.5 truncate">
               @{{ publisher.name }}
             </p>
             <!-- Account link for personal publishers -->
             <div v-if="publisher.type === 0 && publisher.account" class="mt-2">
               <NuxtLink
                 :to="`/@${publisher.account.name}`"
-                class="chip chip-active"
+                class="chip !bg-base-100 !px-2.5 !py-1 text-2xs hover:!bg-base-200"
               >
-                <IconUser class="size-3.5" />
-                <span> Belongs to @{{ publisher.account.name }} </span>
+                <IconUser class="size-3 text-primary" />
+                <span>Belongs to @{{ publisher.account.name }}</span>
               </NuxtLink>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5 sm:ml-auto">
             <!-- Subscribe/Unsubscribe -->
             <template v-if="isAuthenticated && !isOwnPublisher">
               <button
                 v-if="subStatus?.status === 'none' || !subStatus"
-                class="btn btn-primary"
+                type="button"
+                class="btn btn-primary btn-sm gap-1.5"
                 :disabled="isSubscribing"
                 @click="subscribe"
               >
-                <IconLoader v-if="isSubscribing" class="w-4 h-4 animate-spin" />
+                <IconLoader v-if="isSubscribing" class="size-3.5 animate-spin" />
                 <IconPlusCircle v-else class="size-3.5" />
                 Subscribe
               </button>
               <button
                 v-else-if="subStatus?.isPending"
-                class="btn bg-base-200"
+                type="button"
+                class="btn btn-sm gap-1.5 bg-base-100 text-dim hover:bg-base-200"
                 :disabled="isSubscribing"
                 @click="unsubscribe"
               >
-                <IconLoader v-if="isSubscribing" class="w-4 h-4 animate-spin" />
+                <IconLoader v-if="isSubscribing" class="size-3.5 animate-spin" />
                 <IconHourglass v-else class="size-3.5" />
                 Pending
               </button>
               <template v-else>
                 <button
-                  class="btn btn-primary"
+                  type="button"
+                  class="btn btn-sm gap-1.5 bg-base-100 text-base-content hover:bg-base-200"
                   :disabled="isSubscribing"
                   @click="unsubscribe"
                 >
                   <IconLoader
                     v-if="isSubscribing"
-                    class="w-4 h-4 animate-spin"
+                    class="size-3.5 animate-spin"
                   />
-                  <IconCheckCircle v-else class="size-3.5" />
+                  <IconCheckCircle v-else class="size-3.5 text-primary" />
                   Subscribed
                 </button>
                 <button
-                  class="btn btn-ghost btn-square"
+                  type="button"
+                  class="btn btn-sm btn-square bg-base-100 hover:bg-base-200"
                   :class="
                     subStatus?.subscription?.notify
                       ? 'text-primary'
-                      : 'text-dim'
+                      : 'text-faint'
                   "
                   :title="
+                    subStatus?.subscription?.notify
+                      ? 'Notifications on'
+                      : 'Notifications off'
+                  "
+                  :aria-label="
                     subStatus?.subscription?.notify
                       ? 'Notifications on'
                       : 'Notifications off'
@@ -146,7 +164,12 @@
               </template>
             </template>
 
-            <button class="btn btn-ghost btn-square bg-base-200" @click="shareProfile">
+            <button
+              type="button"
+              class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
+              aria-label="Share publisher"
+              @click="shareProfile"
+            >
               <IconShare2 class="size-3.5" />
             </button>
           </div>
@@ -154,25 +177,21 @@
       </section>
 
       <!-- Content Grid -->
-      <div class="grid gap-4 py-4 lg:grid-cols-3">
+      <div class="mt-5 grid items-start gap-5 lg:grid-cols-3">
         <!-- Left Column - Main Content -->
         <div class="min-w-0 space-y-4 lg:col-span-2">
           <!-- Bio Section -->
-          <div class="card">
-            <div class="p-4">
-              <h2 class="eyebrow mb-2">
-                Bio
-              </h2>
-              <!-- eslint-disable vue/no-v-html -->
-              <div
-                v-if="bioHtml"
-                class="markdown markdown-compact"
-                v-html="bioHtml"
-                @click="handleMarkdownClick"
-              />
-              <!-- eslint-enable vue/no-v-html -->
-              <p v-else class="voice text-[13px]">No bio yet.</p>
-            </div>
+          <div v-if="bioHtml" class="plate p-4 sm:p-5">
+            <h2 class="eyebrow mb-2">
+              Bio
+            </h2>
+            <!-- eslint-disable vue/no-v-html -->
+            <div
+              class="markdown markdown-compact"
+              v-html="bioHtml"
+              @click="handleMarkdownClick"
+            />
+            <!-- eslint-enable vue/no-v-html -->
           </div>
 
           <!-- Pinned Posts -->
@@ -187,9 +206,9 @@
           <section
             v-if="collections.length > 0"
             aria-labelledby="publisher-collections-title"
-            class="overflow-hidden rounded-card plate"
+            class="plate overflow-hidden"
           >
-            <div class="flex flex-wrap items-end justify-between gap-3 px-5 py-3.5">
+            <div class="flex flex-wrap items-end justify-between gap-3 px-5 pt-4 pb-2">
               <div>
                 <p class="eyebrow">
                   {{ t('publisher.collections') }}
@@ -198,7 +217,7 @@
                   {{ t('publisher.collectionsTitle') }}
                 </h2>
               </div>
-              <span class="text-xs text-faint">{{ t('publisher.collectionsHint') }}</span>
+              <span class="text-2xs text-faint">{{ t('publisher.collectionsHint') }}</span>
             </div>
             <div class="grid gap-3 p-4 sm:grid-cols-2">
               <CollectionCard
@@ -211,31 +230,16 @@
           </section>
 
           <!-- Posts Section with Filters -->
-          <section aria-labelledby="publisher-feed-title" class="space-y-4">
-            <div class="overflow-hidden rounded-card plate">
-              <div class="flex flex-wrap items-end justify-between gap-3 px-5 py-3.5">
-                <div>
-                  <p class="eyebrow">Publisher feed</p>
-                  <h2 id="publisher-feed-title" class="title mt-1 text-base text-base-content">Posts</h2>
-                </div>
-                <div class="flex items-center gap-2 text-xs text-faint">
-                  <span v-if="isRefreshing" class="inline-flex items-center gap-1.5">
-                    <IconLoader class="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    Refreshing
-                  </span>
-                  <span aria-live="polite">{{ posts.length }} shown</span>
-                </div>
-              </div>
-
-              <div class="space-y-4 p-4">
-                <!-- Content Type Tabs -->
-                <div role="tablist" aria-label="Post content type" class="grid grid-cols-3 gap-0.5 rounded-card bg-base-200/60 p-1">
+          <section aria-labelledby="publisher-feed-title" class="space-y-3">
+            <div class="plate overflow-hidden p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div role="tablist" aria-label="Post content type" class="segmented">
                   <button
                     type="button"
                     role="tab"
                     :aria-selected="contentType === 'all'"
-                    class="btn btn-xs"
-                    :class="contentType === 'all' ? 'bg-base-300 text-base-content' : 'btn-quiet'"
+                    class="segmented-item"
+                    :class="contentType === 'all' ? 'segmented-item-active' : ''"
                     @click="setContentType('all')"
                   >
                     All
@@ -244,8 +248,8 @@
                     type="button"
                     role="tab"
                     :aria-selected="contentType === 'posts'"
-                    class="btn btn-xs"
-                    :class="contentType === 'posts' ? 'bg-base-300 text-base-content' : 'btn-quiet'"
+                    class="segmented-item"
+                    :class="contentType === 'posts' ? 'segmented-item-active' : ''"
                     @click="setContentType('posts')"
                   >
                     Posts
@@ -254,74 +258,86 @@
                     type="button"
                     role="tab"
                     :aria-selected="contentType === 'articles'"
-                    class="btn btn-xs"
-                    :class="contentType === 'articles' ? 'bg-base-300 text-base-content' : 'btn-quiet'"
+                    class="segmented-item"
+                    :class="contentType === 'articles' ? 'segmented-item-active' : ''"
                     @click="setContentType('articles')"
                   >
                     Articles
                   </button>
                 </div>
 
-                <!-- Filter Buttons -->
-                <div class="grid gap-2 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    class="btn btn-quiet btn-xs justify-start"
-                    :aria-pressed="includeReplies === true"
-                    @click="cycleRepliesFilter"
-                  >
-                    <IconMessageCircle class="size-3.5" aria-hidden="true" />
-                    <span>Replies: {{ includeReplies === null ? 'Auto' : includeReplies ? 'On' : 'Off' }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-quiet btn-xs justify-start"
-                    :aria-pressed="mediaOnly"
-                    @click="toggleMediaOnly"
-                  >
-                    <IconImage class="size-3.5" aria-hidden="true" />
-                    <span>Media only: {{ mediaOnly ? 'On' : 'Off' }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-quiet btn-xs justify-start"
-                    :aria-pressed="!orderDesc"
-                    @click="toggleOrder"
-                  >
-                    <IconArrowDownUp class="size-3.5" aria-hidden="true" />
-                    <span>Order: {{ orderDesc ? 'Newest' : 'Oldest' }}</span>
-                  </button>
-                  <form class="flex min-w-0 items-center gap-1" @submit.prevent="reloadWithFilters">
-                    <input
-                      v-model="query"
-                      type="search"
-                      class="input input-sm w-full"
-                      placeholder="Search posts"
-                      aria-label="Search posts"
-                    >
-                    <button type="submit" class="btn btn-primary btn-sm" aria-label="Search posts">
-                      <IconSearch class="size-3.5" aria-hidden="true" />
-                    </button>
-                  </form>
+                <div class="flex items-center gap-2 text-2xs text-faint">
+                  <span v-if="isRefreshing" class="inline-flex items-center gap-1.5">
+                    <IconLoader class="size-3.5 animate-spin" aria-hidden="true" />
+                    Refreshing
+                  </span>
+                  <span class="mono-id" aria-live="polite">{{ posts.length }} shown</span>
                 </div>
+              </div>
+
+              <!-- Filter Controls -->
+              <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  class="btn btn-xs h-7 rounded-chip bg-base-100 px-2.5 text-2xs"
+                  :class="includeReplies === true ? 'bg-primary/15 text-primary' : 'text-dim hover:text-base-content'"
+                  :aria-pressed="includeReplies === true"
+                  @click="cycleRepliesFilter"
+                >
+                  <IconMessageCircle class="size-3.5" aria-hidden="true" />
+                  <span>Replies: {{ includeReplies === null ? 'Auto' : includeReplies ? 'On' : 'Off' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs h-7 rounded-chip bg-base-100 px-2.5 text-2xs"
+                  :class="mediaOnly ? 'bg-primary/15 text-primary' : 'text-dim hover:text-base-content'"
+                  :aria-pressed="mediaOnly"
+                  @click="toggleMediaOnly"
+                >
+                  <IconImage class="size-3.5" aria-hidden="true" />
+                  <span>Media only: {{ mediaOnly ? 'On' : 'Off' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs h-7 rounded-chip bg-base-100 px-2.5 text-2xs text-dim hover:text-base-content"
+                  :aria-pressed="!orderDesc"
+                  @click="toggleOrder"
+                >
+                  <IconArrowDownUp class="size-3.5" aria-hidden="true" />
+                  <span>{{ orderDesc ? 'Newest' : 'Oldest' }}</span>
+                </button>
+
+                <form class="ml-auto flex min-w-44 flex-1 items-center gap-1.5 sm:max-w-xs" @submit.prevent="reloadWithFilters">
+                  <input
+                    v-model="query"
+                    type="search"
+                    class="input input-xs h-7 w-full bg-base-100 text-xs"
+                    placeholder="Search posts"
+                    aria-label="Search posts"
+                  >
+                  <button type="submit" class="btn btn-primary btn-xs h-7 px-2" aria-label="Search posts">
+                    <IconSearch class="size-3.5" aria-hidden="true" />
+                  </button>
+                </form>
               </div>
             </div>
 
             <!-- Error -->
-            <div v-if="error" class="alert alert-error" role="alert">
+            <div v-if="error" class="note note-error" role="alert">
               <span>{{ error }}</span>
             </div>
 
             <!-- Posts List -->
             <div
               v-if="posts.length > 0"
-              class="space-y-4"
+              class="feed-stack transition-opacity"
               :class="isRefreshing ? 'opacity-60' : 'opacity-100'"
             >
               <PostCard
                 v-for="post in posts"
                 :key="post.id"
                 :post="post"
+                variant="feed"
                 @boost="handleBoost"
                 @share="handleShare"
                 @reply="handleReply"
@@ -329,82 +345,78 @@
             </div>
 
             <!-- Load More -->
-            <div v-if="posts.length > 0" class="flex flex-col items-center gap-2 py-2 text-center">
+            <div v-if="posts.length > 0" class="flex flex-col items-center gap-2 py-3 text-center">
               <button
                 v-if="hasMore"
                 type="button"
-                class="btn btn-outline"
+                class="btn btn-quiet btn-xs"
                 :disabled="isLoading"
                 @click="loadMore"
               >
-                <IconLoader v-if="isLoading" class="h-4 w-4 animate-spin" aria-hidden="true" />
+                <IconLoader v-if="isLoading" class="size-3.5 animate-spin" aria-hidden="true" />
                 <span>Load more</span>
               </button>
-              <p v-else class="voice text-[13px]">{{ posts.length }} shown · No more posts</p>
+              <p v-else class="mono-id">{{ posts.length }} shown · No more posts</p>
             </div>
 
             <!-- Empty State -->
             <div
               v-else-if="!error"
-              class="plate px-5 py-10 text-center text-[13px] text-dim"
+              class="plate px-6 py-12 text-center"
             >
-              No posts from this publisher with current filters.
+              <p class="voice text-[13px]">No posts from this publisher with current filters.</p>
             </div>
           </section>
         </div>
 
         <!-- Right Column - Sidebar -->
-        <div class="space-y-4">
+        <aside class="space-y-3 lg:sticky lg:top-20 lg:self-start">
           <!-- Activity Heatmap -->
           <ActivityHeatmap :heatmap="heatmap" :status="heatmapStatus" />
 
           <!-- Verification Info -->
-          <div v-if="publisher.verification" class="card bg-primary/5">
-            <div class="p-4">
-              <div class="flex items-center gap-2 mb-2">
-                <IconShieldCheck class="w-5 h-5 text-primary" />
-                <h3 class="font-semibold">
-                  {{ publisher.verification.title }}
-                </h3>
-              </div>
-              <p
-                v-if="publisher.verification.description"
-                class="text-sm text-base-content/70"
-              >
-                {{ publisher.verification.description }}
-              </p>
-              <p
-                v-if="publisher.verification.verifiedBy"
-                class="text-xs text-dim mt-2"
-              >
-                Verified by {{ publisher.verification.verifiedBy }}
-              </p>
+          <div v-if="publisher.verification" class="card-tint p-4">
+            <div class="mb-1.5 flex items-center gap-2">
+              <IconShieldCheck class="size-4 text-primary" />
+              <h3 class="text-xs font-bold text-base-content">
+                {{ publisher.verification.title }}
+              </h3>
             </div>
+            <p
+              v-if="publisher.verification.description"
+              class="text-xs leading-relaxed text-dim"
+            >
+              {{ publisher.verification.description }}
+            </p>
+            <p
+              v-if="publisher.verification.verifiedBy"
+              class="mt-2 text-2xs text-faint"
+            >
+              Verified by {{ publisher.verification.verifiedBy }}
+            </p>
           </div>
 
           <!-- Publisher Stats -->
-          <div class="card">
-            <div class="p-4">
-              <h3 class="text-sm font-semibold text-base-content/70 mb-3">
-                Stats
-              </h3>
-              <div class="grid grid-cols-2 gap-4">
-                <div class="well p-3 text-center">
-                  <div class="text-2xl font-bold">
-                    {{ totalPosts.toLocaleString() }}
-                  </div>
-                  <div class="mono-id">Posts</div>
+          <div class="plate p-4">
+            <h3 class="eyebrow mb-3">
+              Stats
+            </h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-chip bg-base-100/75 p-3 text-center">
+                <div class="numeric text-xl font-bold text-base-content">
+                  {{ totalPosts.toLocaleString() }}
                 </div>
-                <div class="well p-3 text-center">
-                  <div class="text-2xl font-bold">
-                    {{ pinnedPosts.length }}
-                  </div>
-                  <div class="mono-id">Pinned</div>
+                <div class="mono-id mt-0.5">Posts</div>
+              </div>
+              <div class="rounded-chip bg-base-100/75 p-3 text-center">
+                <div class="numeric text-xl font-bold text-base-content">
+                  {{ pinnedPosts.length }}
                 </div>
+                <div class="mono-id mt-0.5">Pinned</div>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
 
       <CollectionDetailDrawer
@@ -472,10 +484,10 @@ const query = ref("");
 const status = computed(() =>
   publisher.value ? "success" : error.value ? "error" : "pending",
 );
-const isAuthenticated = computed(() => auth.isAuthenticated);
+const isAuthenticated = computed(() => auth.isAuthenticated.value);
 const isOwnPublisher = computed(() => {
-  if (!auth.user || !publisher.value?.account) return false;
-  return auth.user.id === publisher.value.account.id;
+  if (!auth.user.value || !publisher.value?.account) return false;
+  return auth.user.value.id === publisher.value.account.id;
 });
 const displayName = computed(
   () => publisher.value?.nick || publisher.value?.name || "Unknown",

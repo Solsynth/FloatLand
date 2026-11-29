@@ -24,10 +24,10 @@
 
     <!-- Account Profile -->
     <div v-else-if="account" class="mx-auto min-w-0">
-      <!-- Header Section -->
-      <section class="relative overflow-hidden">
+      <!-- Profile Hero Plate -->
+      <section class="plate overflow-hidden">
         <div
-          class="h-36 w-full overflow-hidden rounded-card bg-base-200 sm:h-44"
+          class="h-32 w-full overflow-hidden bg-base-200 sm:h-44"
         >
           <FileImage
             v-if="backgroundUrl"
@@ -37,19 +37,19 @@
           />
         </div>
         <div
-          class="flex flex-col gap-3 px-4 pb-4 pt-0 sm:flex-row sm:items-end sm:gap-4 sm:px-6"
+          class="flex flex-col gap-4 px-4 pb-5 pt-0 sm:flex-row sm:items-end sm:gap-5 sm:px-6"
         >
           <div class="shrink-0">
             <div v-if="avatarUrl" class="avatar">
               <div
-                class="-mt-12 h-20 w-20 rounded-full border-4 border-base-100 bg-base-300 sm:h-24 sm:w-24"
+                class="-mt-11 h-20 w-20 rounded-full bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
               >
                 <FileImage :file="avatarUrl" :alt="displayName" />
               </div>
             </div>
             <div v-else class="avatar avatar-placeholder">
               <div
-                class="-mt-12 grid h-20 w-20 place-items-center rounded-full border-4 border-base-100 bg-base-300 text-dim sm:h-24 sm:w-24"
+                class="-mt-11 grid h-20 w-20 place-items-center rounded-full bg-base-300 text-dim ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
               >
                 <span class="text-lg font-semibold">
                   {{ getInitials(displayName) }}
@@ -57,31 +57,38 @@
               </div>
             </div>
           </div>
-          <div class="min-w-0 flex-1 sm:mt-2">
+
+          <div class="min-w-0 flex-1 sm:pt-3">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="title truncate text-2xl text-base-content">
-                {{ displayName }}
+              <h1 class="min-w-0 max-w-full">
+                <AccountName
+                  :account="account"
+                  :text-override="displayName"
+                  size="xl"
+                  class="max-w-full"
+                />
               </h1>
               <span
-                v-if="account.profile?.verification"
-                class="chip chip-active gap-1"
+                v-if="account.profile?.verification?.title"
+                class="chip chip-active !px-2.5 !py-0.5 gap-1"
               >
                 <IconShieldCheck class="size-3" />
-                {{ account.profile.verification.title || "Verified" }}
+                {{ account.profile.verification.title }}
               </span>
             </div>
-            <p class="mono-id truncate">
+            <p class="mono-id mt-0.5 truncate">
               @{{ account.name }}
             </p>
             <ActivityPresence :account="account" class="mt-2" />
           </div>
 
-          <!-- Actions -->
-          <div class="flex flex-wrap items-center gap-2">
+          <!-- Actions: primary CTA + quiet tonal share + overflow menu for moderation -->
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
             <template v-if="isAuthenticated && !isCurrentUser">
               <button
                 v-if="relationship?.isFriend"
-                class="btn btn-primary gap-2"
+                type="button"
+                class="btn btn-sm gap-1.5 bg-base-100 text-dim"
                 disabled
               >
                 <IconUserCheck class="size-3.5" />
@@ -89,37 +96,23 @@
               </button>
               <button
                 v-else
-                class="btn btn-primary gap-2"
+                type="button"
+                class="btn btn-primary btn-sm gap-1.5"
                 :disabled="isActionLoading"
                 @click="addFriend"
               >
                 <IconLoader
                   v-if="isActionLoading"
-                  class="w-4 h-4 animate-spin"
+                  class="size-3.5 animate-spin"
                 />
                 <IconUserPlus v-else class="size-3.5" />
                 Add Friend
               </button>
+
               <button
-                v-if="relationship?.isBlocked"
-                class="btn bg-base-200 gap-2"
-                :disabled="isActionLoading"
-                @click="unblock"
-              >
-                <IconUserX class="size-3.5" />
-                Unblock
-              </button>
-              <button
-                v-else
-                class="btn btn-ghost gap-2 text-error"
-                :disabled="isActionLoading"
-                @click="block"
-              >
-                <IconBan class="size-3.5" />
-                Block
-              </button>
-              <button
-                class="btn btn-primary gap-2"
+                type="button"
+                class="btn btn-sm gap-1.5"
+                :class="relationship?.isFriend ? 'btn-primary' : 'bg-base-100 text-dim hover:bg-base-200 hover:text-base-content'"
                 :disabled="isActionLoading"
                 @click="sendMessage"
               >
@@ -128,40 +121,110 @@
               </button>
             </template>
 
-            <button class="btn btn-ghost btn-square bg-base-200" @click="shareProfile">
+            <button
+              type="button"
+              class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
+              aria-label="Share profile"
+              @click="shareProfile"
+            >
               <IconShare2 class="size-3.5" />
             </button>
 
-            <button
+            <div
               v-if="isAuthenticated && !isCurrentUser"
-              class="btn btn-ghost btn-square text-error"
-              @click="reportUser"
+              ref="profileMenuRoot"
+              class="relative"
             >
-              <IconFlag class="size-3.5" />
-            </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
+                aria-label="More actions"
+                aria-haspopup="menu"
+                :aria-expanded="profileMenuOpen"
+                @click.stop="profileMenuOpen = !profileMenuOpen"
+              >
+                <IconMoreHorizontal class="size-4" />
+              </button>
+
+              <ul
+                v-if="profileMenuOpen"
+                class="menu-plate absolute right-0 top-full z-40 mt-1.5 w-44 p-1.5 text-xs"
+                role="menu"
+              >
+                <li>
+                  <button
+                    v-if="relationship?.isBlocked"
+                    type="button"
+                    class="post-menu-row"
+                    role="menuitem"
+                    :disabled="isActionLoading"
+                    @click="profileMenuOpen = false; unblock()"
+                  >
+                    <IconUserX class="size-3.5 shrink-0" />
+                    Unblock
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    class="post-menu-row hover:!bg-error/10 hover:!text-error"
+                    role="menuitem"
+                    :disabled="isActionLoading"
+                    @click="profileMenuOpen = false; block()"
+                  >
+                    <IconBan class="size-3.5 shrink-0" />
+                    Block
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="post-menu-row hover:!bg-error/10 hover:!text-error"
+                    role="menuitem"
+                    @click="profileMenuOpen = false; reportUser()"
+                  >
+                    <IconFlag class="size-3.5 shrink-0" />
+                    Report
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Two-column body: board/activity (main) + bio sidebar on desktop -->
       <div
-        class="grid grid-cols-1 gap-4 py-4 lg:grid-cols-3 items-start"
+        class="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-3"
       >
         <!-- Main column: tabs + board / activity -->
         <div class="order-2 min-w-0 space-y-4 lg:order-1 lg:col-span-2">
-          <div role="tablist" class="tabs tabs-box w-fit">
+          <div role="tablist" class="segmented">
             <button
+              type="button"
               role="tab"
-              class="tab"
-              :class="{ 'tab-active': activeTab === 'board' }"
+              class="segmented-item"
+              :class="activeTab === 'board' ? 'segmented-item-active' : ''"
+              :aria-selected="activeTab === 'board'"
               @click="activeTab = 'board'"
             >
               Board
             </button>
             <button
+              type="button"
               role="tab"
-              class="tab"
-              :class="{ 'tab-active': activeTab === 'activity' }"
+              class="segmented-item"
+              :class="activeTab === 'solink' ? 'segmented-item-active' : ''"
+              :aria-selected="activeTab === 'solink'"
+              @click="activeTab = 'solink'"
+            >
+              Solink
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="segmented-item"
+              :class="activeTab === 'activity' ? 'segmented-item-active' : ''"
+              :aria-selected="activeTab === 'activity'"
               @click="activeTab = 'activity'"
             >
               Activity
@@ -169,14 +232,12 @@
           </div>
 
           <!-- Board tab -->
-          <div v-show="activeTab === 'board'" class="space-y-3 w-full min-w-0">
-            <div
+          <div v-show="activeTab === 'board'" class="w-full min-w-0 space-y-3">
+            <LoadingSkeleton
               v-if="boardLoading"
-              class="flex items-center gap-2 text-sm text-dim py-4"
-            >
-              <IconLoader class="w-3.5 h-3.5 animate-spin" />
-              <span>Loading board...</span>
-            </div>
+              variant="feed"
+              :rows="3"
+            />
             <AccountBoard
               v-else
               :account="account"
@@ -187,19 +248,25 @@
             />
           </div>
 
+          <!-- Solink (Pulsar) tab -->
+          <div v-if="solinkMounted" v-show="activeTab === 'solink'" class="w-full min-w-0">
+            <PulsarProfileTab
+              :username="accountName"
+              :show-work-statuses="isCurrentUser"
+            />
+          </div>
+
           <!-- Activity timeline tab -->
-          <section v-show="activeTab === 'activity'" class="space-y-3 w-full min-w-0">
-            <div
+          <section v-show="activeTab === 'activity'" class="w-full min-w-0 space-y-3">
+            <LoadingSkeleton
               v-if="isLoadingTimeline && timelineItems.length === 0"
-              class="flex items-center gap-2 text-sm text-dim"
-            >
-              <IconLoader class="w-3.5 h-3.5 animate-spin" />
-              <span>Loading activity...</span>
-            </div>
+              variant="feed"
+              :rows="4"
+            />
 
             <div
-              v-if="timelineItems.length > 0"
-              class="space-y-2"
+              v-else-if="timelineItems.length > 0"
+              class="space-y-2.5 transition-opacity"
               :class="isLoadingTimeline ? 'opacity-60' : 'opacity-100'"
             >
               <AccountTimelineItem
@@ -210,16 +277,17 @@
               />
             </div>
 
-            <div v-if="timelineItems.length > 0" class="py-2 text-center">
+            <div v-if="timelineItems.length > 0" class="py-3 text-center">
               <button
                 v-if="hasMoreTimeline"
-                class="btn btn-ghost btn-sm bg-base-200"
+                type="button"
+                class="btn btn-quiet btn-xs"
                 :disabled="isLoadingTimeline"
                 @click="loadMoreTimeline"
               >
                 <IconLoader
                   v-if="isLoadingTimeline"
-                  class="w-4 h-4 animate-spin"
+                  class="size-3.5 animate-spin"
                 />
                 <span>Load more</span>
               </button>
@@ -228,73 +296,63 @@
 
             <div
               v-else-if="!isLoadingTimeline"
-              class="py-8 text-center text-sm text-dim"
+              class="plate px-6 py-12 text-center"
             >
-              No activity yet.
+              <p class="voice text-[13px]">No activity yet.</p>
             </div>
           </section>
         </div>
 
         <!-- Sidebar: bio + meta (right on desktop, above content on mobile) -->
         <aside
-          class="order-1 lg:order-2 space-y-3 w-full min-w-0 lg:sticky lg:top-20 lg:self-start"
+          class="order-1 w-full min-w-0 space-y-3 lg:sticky lg:top-20 lg:order-2 lg:self-start"
         >
-          <div v-if="account.profile?.bio" class="card">
-            <div class="p-4">
-              <div class="flex items-start justify-between gap-2">
-                <template v-if="isBioExpanded">
-                  <div
-                    class="markdown markdown-compact min-w-0 flex-1"
-                    v-html="bioHtml"
-                    @click="handleMarkdownClick"
-                  />
-                </template>
-                <p v-else class="text-sm text-base-content/80 flex-1">
-                  {{ bioFirstLine }}
+          <div v-if="account.profile?.bio" class="plate p-4 sm:p-5">
+            <div
+              class="markdown markdown-compact min-w-0"
+              :class="!isBioExpanded && bioNeedsToggle ? 'line-clamp-4' : ''"
+              v-html="bioHtml"
+              @click="handleMarkdownClick"
+            />
+            <button
+              v-if="bioNeedsToggle"
+              type="button"
+              class="mt-2 text-2xs font-semibold text-primary hover:underline"
+              @click="isBioExpanded = !isBioExpanded"
+            >
+              {{ isBioExpanded ? "Show less" : "Show more" }}
+            </button>
+          </div>
+
+          <div v-if="botDeveloper?.publisher" class="plate p-4">
+            <div class="flex items-center gap-2.5 text-xs text-dim">
+              <IconBot class="size-4 shrink-0 text-primary" />
+              <span>
+                Automated by
+                <NuxtLink
+                  :to="`/publishers/${botDeveloper.publisher.name}`"
+                  class="font-semibold text-base-content hover:underline"
+                >
+                  {{
+                    botDeveloper.publisher.nick || botDeveloper.publisher.name
+                  }}
+                </NuxtLink>
+              </span>
+            </div>
+          </div>
+
+          <div v-if="punishment" class="rounded-card bg-error/10 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="grid size-9 shrink-0 place-items-center rounded-chip bg-error/15 text-error"
+              >
+                <IconAlertTriangle class="size-4" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-xs font-semibold text-error">Account Restrictions</h3>
+                <p class="mt-0.5 text-2xs text-error/80">
+                  This account has active restrictions
                 </p>
-                <button
-                  class="btn btn-ghost btn-xs text-primary shrink-0"
-                  @click="isBioExpanded = !isBioExpanded"
-                >
-                  {{ isBioExpanded ? "Collapse" : "Expand" }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="botDeveloper?.publisher" class="plate">
-            <div class="p-4">
-              <div class="flex items-center gap-2">
-                <IconBot class="w-4 h-4 text-primary shrink-0" />
-                <span class="text-sm">
-                  Automated by
-                  <NuxtLink
-                    :to="`/publishers/${botDeveloper.publisher.name}`"
-                    class="font-semibold link link-hover"
-                  >
-                    {{
-                      botDeveloper.publisher.nick || botDeveloper.publisher.name
-                    }}
-                  </NuxtLink>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="punishment" class="plate border-error/40">
-            <div class="p-4">
-              <div class="flex items-center gap-3">
-                <div
-                  class="w-10 h-10 rounded-card bg-error/10 flex items-center justify-center shrink-0"
-                >
-                  <IconAlertTriangle class="w-5 h-5 text-error" />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <h3 class="text-sm font-semibold">Account Restrictions</h3>
-                  <p class="mono-id">
-                    This account has active restrictions
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -359,12 +417,15 @@ const isActionLoading = ref(false);
 const timelineOffset = ref(0);
 const hasMoreTimeline = ref(false);
 const isBioExpanded = ref(false);
+const profileMenuOpen = ref(false);
+const profileMenuRoot = ref<HTMLElement | null>(null);
 const botDeveloper = ref<{
   publisher?: { name: string; nick?: string };
 } | null>(null);
 const punishment = ref<SnAccountPunishment | null>(null);
 const badgeManifestStore = useBadgeManifestStore();
-const activeTab = ref<"board" | "activity">("board");
+const activeTab = ref<"board" | "solink" | "activity">("board");
+const solinkMounted = ref(false);
 
 const accountStatus = computed(() =>
   account.value ? "success" : error.value ? "error" : "pending",
@@ -383,10 +444,9 @@ const bioHtml = computed(() => {
   if (!account.value?.profile?.bio) return "";
   return renderMarkdown(account.value.profile.bio);
 });
-const bioFirstLine = computed(() => {
-  if (!account.value?.profile?.bio) return "No bio yet.";
-  const lines = account.value.profile.bio.split("\n");
-  return lines[0]?.trim() || "No bio yet.";
+const bioNeedsToggle = computed(() => {
+  const raw = account.value?.profile?.bio?.trim() ?? "";
+  return raw.length > 160 || raw.split("\n").length > 4;
 });
 
 const {
@@ -677,15 +737,28 @@ async function reportUser() {
   await notify("Report feature coming soon!");
 }
 
-// Lazy-load timeline when switching to activity tab
+// Lazy-load timeline / Solink when switching tabs
 watch(activeTab, (tab) => {
-  if (tab === "activity" && timelineItems.value.length === 0) {
+  if (tab === "solink") {
+    solinkMounted.value = true;
+  } else if (tab === "activity" && timelineItems.value.length === 0) {
     loadTimeline();
   }
 });
 
+function closeProfileMenuOutside(event: MouseEvent) {
+  if (profileMenuOpen.value && !profileMenuRoot.value?.contains(event.target as Node)) {
+    profileMenuOpen.value = false;
+  }
+}
+
 onMounted(() => {
+  document.addEventListener("click", closeProfileMenuOutside);
   badgeManifestStore.fetchManifest().catch(() => {});
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", closeProfileMenuOutside);
 });
 
 // Reload board when account name changes
@@ -695,6 +768,7 @@ watch(
     timelineItems.value = [];
     timelineOffset.value = 0;
     activeTab.value = "board";
+    solinkMounted.value = false;
     try {
       await Promise.all([loadBoard(), loadPunishment()]);
     } catch (err) {

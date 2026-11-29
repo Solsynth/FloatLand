@@ -64,17 +64,17 @@
 
       <div class="min-w-0 flex-1">
         <div v-if="account" class="mb-0.5 flex items-center gap-1.5 text-xs">
-          <span class="truncate font-medium text-base-content/80">
+          <span class="truncate font-semibold text-base-content">
             {{ accountDisplayName }}
           </span>
-          <span class="text-base-content/30">·</span>
-          <span class="shrink-0 text-base-content/40">
+          <span class="text-faint">·</span>
+          <span class="shrink-0 text-2xs text-faint">
             {{ formatRelativeTime(activity.createdAt) }}
           </span>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span class="truncate text-sm font-medium">
+          <span class="truncate text-sm font-medium text-base-content">
             {{ activity.title || t("presence.unknown") }}
           </span>
           <a
@@ -82,7 +82,7 @@
             :href="activity.titleUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="shrink-0 text-base-content/40 hover:text-base-content/70"
+            class="shrink-0 text-faint transition-colors hover:text-base-content"
             @click.stop
           >
             <IconExternalLink class="h-3 w-3" />
@@ -90,7 +90,7 @@
         </div>
 
         <div v-if="activity.subtitle" class="mt-0.5 flex items-center gap-1">
-          <span class="truncate text-xs text-base-content/55">
+          <span class="truncate text-xs text-dim">
             {{ activity.subtitle }}
           </span>
           <a
@@ -98,7 +98,7 @@
             :href="activity.subtitleUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="shrink-0 text-base-content/40 hover:text-base-content/70"
+            class="shrink-0 text-faint transition-colors hover:text-base-content"
             @click.stop
           >
             <IconExternalLink class="h-3 w-3" />
@@ -107,24 +107,24 @@
 
         <p
           v-if="activity.caption"
-          class="mt-0.5 truncate text-xs italic text-base-content/45"
+          class="mt-0.5 truncate text-xs italic text-faint"
         >
           {{ activity.caption }}
         </p>
 
-        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
           <span
-            class="rounded-md bg-base-200 px-1.5 py-0.5 text-[11px] font-medium text-base-content/70"
+            class="rounded-chip bg-base-100 px-2 py-0.5 text-[11px] font-semibold text-dim"
           >
             {{ activityTypeLabel }}
           </span>
           <span
             v-if="isActive"
-            class="rounded-md bg-primary/12 px-1.5 py-0.5 text-[11px] font-medium text-primary"
+            class="rounded-chip bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary"
           >
             {{ t("presence.ongoing") }}
           </span>
-          <span v-if="!account" class="text-xs text-base-content/40">
+          <span v-if="!account" class="text-2xs text-faint">
             {{ formatRelativeTime(activity.createdAt) }}
           </span>
         </div>
@@ -163,7 +163,7 @@ const isFeed = computed(() => props.variant === "feed");
 const rootClass = computed(() =>
   isFeed.value ? "presence-card overflow-hidden" : "card overflow-hidden",
 );
-const bodyClass = computed(() => (isFeed.value ? "px-4 py-3" : "card-body p-3"));
+const bodyClass = computed(() => (isFeed.value ? "px-4 py-3.5 sm:px-5" : "card-body p-3"));
 
 const isSteam = computed(() => {
   const provider = props.rawData?.provider ?? props.activity.meta?.provider;

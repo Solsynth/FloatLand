@@ -30,7 +30,9 @@ const emit = defineEmits<{ select: [key: string] }>()
 const root = ref<HTMLElement | null>(null)
 
 const tabClass = (current: boolean) =>
-  current ? "bg-base-300 text-base-content" : "text-faint hover:bg-base-300/50 hover:text-dim"
+  current
+    ? "bg-raised font-semibold text-base-content shadow-[0_1px_2px_rgb(0_0_0_/_0.06)]"
+    : "font-medium text-faint hover:text-base-content"
 
 /**
  * The strip scrolls instead of wrapping once the tabs are wider than the card,

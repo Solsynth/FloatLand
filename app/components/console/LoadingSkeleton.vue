@@ -50,11 +50,11 @@ const widthOf = (width: number) => `${(width / total.value) * 100}%`
 <template>
   <div :class="compact ? 'flex min-h-32 items-center' : ''">
     <div class="w-full">
-      <div v-if="variant === 'feed'" class="flex flex-col gap-2.5">
+      <div v-if="variant === 'feed'" class="flex flex-col gap-3">
         <div
           v-for="row in rows"
           :key="`feed-${row}`"
-          class="flex gap-3 px-4 py-4"
+          class="flex gap-3 px-4 py-4 sm:px-5"
           :class="rules ? 'rounded-card bg-raised' : ''"
         >
           <span class="skeleton size-9 shrink-0 rounded-full" aria-hidden="true" />

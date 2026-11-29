@@ -40,11 +40,11 @@
 
       <div class="min-w-0 flex-1">
         <div v-if="account" class="mb-0.5 flex items-center gap-1.5 text-xs">
-          <span class="truncate font-medium text-base-content/80">
+          <span class="truncate font-semibold text-base-content">
             {{ accountDisplayName }}
           </span>
-          <span class="text-base-content/30">·</span>
-          <span class="shrink-0 text-base-content/40">
+          <span class="text-faint">·</span>
+          <span class="shrink-0 text-2xs text-faint">
             {{ formatRelativeTime(createdAt) }}
           </span>
         </div>
@@ -53,31 +53,34 @@
           <span v-if="displaySymbol" class="text-base leading-none">{{
             displaySymbol
           }}</span>
-          <span class="truncate text-sm font-medium">{{ displayLabel }}</span>
+          <span class="truncate text-sm font-medium text-base-content">{{ displayLabel }}</span>
         </div>
 
-        <p class="mt-0.5 truncate text-xs text-base-content/55">
+        <p
+          v-if="displayLabel !== statusTypeLabel"
+          class="mt-0.5 truncate text-xs text-dim"
+        >
           {{ statusTypeLabel }}
         </p>
 
-        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
           <span
-            class="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
+            class="rounded-chip px-2 py-0.5 text-[11px] font-semibold"
             :class="
               status.isOnline
                 ? 'bg-success/15 text-success'
-                : 'bg-base-200 text-base-content/60'
+                : 'bg-base-100 text-dim'
             "
           >
             {{ status.isOnline ? t("status.online") : t("status.offline") }}
           </span>
           <span
             v-if="status.isAutomated"
-            class="rounded-box bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary"
+            class="rounded-chip bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary"
           >
             {{ t("status.bot") }}
           </span>
-          <span v-if="!account" class="text-xs text-base-content/40">
+          <span v-if="!account" class="text-2xs text-faint">
             {{ formatRelativeTime(createdAt) }}
           </span>
         </div>
@@ -107,7 +110,7 @@ const isFeed = computed(() => props.variant === "feed");
 const rootClass = computed(() =>
   isFeed.value ? "status-card overflow-hidden" : "card overflow-hidden",
 );
-const bodyClass = computed(() => (isFeed.value ? "px-4 py-3" : "card-body p-3"));
+const bodyClass = computed(() => (isFeed.value ? "px-4 py-3.5 sm:px-5" : "card-body p-3"));
 
 const account = computed<Account | null>(() => props.status.account ?? null);
 

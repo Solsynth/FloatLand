@@ -35,20 +35,75 @@
 
         <nav
           v-if="showNav"
-          class="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1"
+          ref="navRoot"
+          class="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1"
           :aria-label="t('nav.primary')"
         >
-          <NuxtLink
-            v-for="item in items"
-            :key="item.href"
-            :to="item.href"
-            class="nav-tab"
-            :class="isActive(item.match) ? 'nav-tab-active' : ''"
-            :aria-current="isActive(item.match) ? 'page' : undefined"
-          >
-            <component :is="item.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-            {{ t(item.labelKey) }}
-          </NuxtLink>
+          <template v-for="group in groups" :key="group.key">
+            <!-- Single-entry group (e.g. Marketplace): renders directly as one tab -->
+            <NuxtLink
+              v-if="group.items.length === 1"
+              :to="group.items[0]!.href"
+              class="nav-tab"
+              :class="isActive(group.items[0]!.match) ? 'nav-tab-active' : ''"
+              :aria-current="isActive(group.items[0]!.match) ? 'page' : undefined"
+            >
+              <component :is="group.items[0]!.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t(group.items[0]!.labelKey) }}
+            </NuxtLink>
+
+            <!-- Collapsible multi-entry group (e.g. Social): shows one active entry at rest,
+                 glides sibling entries open inline on hover or tap -->
+            <div
+              v-else
+              class="nav-group"
+              :class="{ 'is-open': expandedGroup === group.key }"
+              role="group"
+              :aria-label="t(group.labelKey)"
+              @mouseenter="openNavGroup(group.key)"
+              @mouseleave="scheduleCloseNavGroup(group.key)"
+            >
+              <NuxtLink
+                :to="leadItemInGroup(group).href"
+                class="nav-tab"
+                :class="isActive(leadItemInGroup(group).match) ? 'nav-tab-active' : ''"
+                :aria-current="isActive(leadItemInGroup(group).match) ? 'page' : undefined"
+                :aria-expanded="expandedGroup === group.key"
+                @click="onLeadGroupClick($event, group.key)"
+              >
+                <component
+                  :is="leadItemInGroup(group).icon"
+                  class="size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{{ t(leadItemInGroup(group).labelKey) }}</span>
+                <IconChevronRight
+                  class="nav-group-chevron size-3 shrink-0"
+                  aria-hidden="true"
+                />
+              </NuxtLink>
+
+              <div
+                class="nav-group-drawer"
+                :aria-hidden="expandedGroup !== group.key"
+              >
+                <div class="nav-group-drawer-inner">
+                  <NuxtLink
+                    v-for="item in siblingItemsInGroup(group)"
+                    :key="item.href"
+                    :to="item.href"
+                    class="nav-tab"
+                    :class="isActive(item.match) ? 'nav-tab-active' : ''"
+                    :tabindex="expandedGroup === group.key ? 0 : -1"
+                    @click="expandedGroup = null"
+                  >
+                    <component :is="item.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+                    {{ t(item.labelKey) }}
+                  </NuxtLink>
+                </div>
+              </div>
+            </div>
+          </template>
         </nav>
         <div v-else class="flex-1" />
 
@@ -135,13 +190,13 @@
       </div>
     </header>
 
-    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-page py-6 sm:px-page-wide sm:py-8">
+    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-page py-4 sm:px-page-wide sm:py-6">
       <slot />
     </main>
 
-    <footer class="mx-auto w-full max-w-5xl px-page pb-8 pt-4 sm:px-page-wide">
+    <footer class="mx-auto w-full max-w-5xl px-page pb-8 pt-2 sm:px-page-wide">
       <div
-        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-base-200/40 px-4 py-3 text-2xs text-faint"
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line-soft/70 pt-4 text-2xs text-faint"
       >
         <span>{{ t("sidebar.copyright", { year: currentYear }) }}</span>
         <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" :aria-label="t('nav.footer')">
@@ -173,6 +228,7 @@
 
 <script setup lang="ts">
 import {
+  IconChevronRight,
   IconSearch,
   IconSun,
   IconMoon,
@@ -181,6 +237,7 @@ import {
 } from "#components";
 import { useWindowScroll } from "@vueuse/core";
 import type { Component } from "vue";
+import type { PrimaryNavGroup } from "~/composables/useMainNav";
 import { signInUrl } from "~/utils/api";
 
 const { t } = useI18n();
@@ -188,7 +245,7 @@ const route = useRoute();
 
 const auth = useAuth();
 const { isAuthenticated, user } = auth;
-const { items } = useMainNav();
+const { groups } = useMainNav();
 const { isDark, toggle } = useTheme();
 
 // Signing in happens on the console that owns the session; this app only sends
@@ -197,7 +254,10 @@ const signInHref = signInUrl("/");
 
 const menuOpen = ref(false);
 const menuRoot = ref<HTMLElement | null>(null);
+const navRoot = ref<HTMLElement | null>(null);
+const expandedGroup = ref<string | null>(null);
 const composeOpen = ref(false);
+let closeNavTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * Whether the page has left its top.
@@ -245,8 +305,51 @@ const legalLinks = [
 const isActive = (match: string) =>
   match === "/" ? route.path === "/" : route.path === match || route.path.startsWith(`${match}/`);
 
+function leadItemInGroup(group: PrimaryNavGroup) {
+  return group.items.find((item) => isActive(item.match)) ?? group.items[0]!;
+}
+
+function siblingItemsInGroup(group: PrimaryNavGroup) {
+  const lead = leadItemInGroup(group);
+  return group.items.filter((item) => item.href !== lead.href);
+}
+
+function openNavGroup(key: string) {
+  if (closeNavTimer) {
+    clearTimeout(closeNavTimer);
+    closeNavTimer = null;
+  }
+  expandedGroup.value = key;
+}
+
+function scheduleCloseNavGroup(key: string) {
+  if (closeNavTimer) clearTimeout(closeNavTimer);
+  closeNavTimer = setTimeout(() => {
+    if (expandedGroup.value === key) expandedGroup.value = null;
+  }, 150);
+}
+
+function onLeadGroupClick(event: MouseEvent, key: string) {
+  // First tap while collapsed expands the group; clicking while already open navigates.
+  if (expandedGroup.value !== key) {
+    event.preventDefault();
+    openNavGroup(key);
+  } else {
+    expandedGroup.value = null;
+  }
+}
+
 function closeMenuOutside(event: MouseEvent) {
-  if (menuOpen.value && !menuRoot.value?.contains(event.target as Node)) menuOpen.value = false;
+  const target = event.target as Node;
+  if (menuOpen.value && !menuRoot.value?.contains(target)) menuOpen.value = false;
+  if (expandedGroup.value && !navRoot.value?.contains(target)) expandedGroup.value = null;
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (event.key === "Escape") {
+    menuOpen.value = false;
+    expandedGroup.value = null;
+  }
 }
 
 function handleLogout() {
@@ -261,11 +364,14 @@ function handleOpenCompose() {
 
 onMounted(() => {
   document.addEventListener("click", closeMenuOutside);
+  document.addEventListener("keydown", handleKeyDown);
   window.addEventListener("open-compose", handleOpenCompose);
 });
 
 onBeforeUnmount(() => {
+  if (closeNavTimer) clearTimeout(closeNavTimer);
   document.removeEventListener("click", closeMenuOutside);
+  document.removeEventListener("keydown", handleKeyDown);
   window.removeEventListener("open-compose", handleOpenCompose);
 });
 
@@ -273,6 +379,7 @@ watch(
   () => route.fullPath,
   () => {
     menuOpen.value = false;
+    expandedGroup.value = null;
   },
 );
 </script>

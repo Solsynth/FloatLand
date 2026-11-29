@@ -4,11 +4,11 @@
       <!-- Custom app widget: image/background handled inside layout (hero/grid/etc.), not as an outer banner -->
       <div
         v-if="isCustomApp(item)"
-        class="card w-full overflow-hidden"
+        class="plate w-full overflow-hidden"
       >
         <div
           class="relative w-full min-w-0"
-          :class="customAppNeedsPadding(item) ? 'p-4' : ''"
+          :class="customAppNeedsPadding(item) ? 'p-4 sm:p-5' : ''"
         >
           <AccountBoardCustomWidget
             :app-id="item.customAppId || ''"
@@ -24,7 +24,7 @@
       <!-- Prebuilt: image (no padding) -->
       <div
         v-else-if="widgetKey(item) === 'image'"
-        class="card w-full overflow-hidden"
+        class="plate w-full overflow-hidden"
       >
         <BoardImageWidget :file-ids="payloadFileIds(item.payload)" />
       </div>
@@ -36,7 +36,7 @@
       />
 
       <!-- Prebuilt widgets with card chrome -->
-      <div v-else class="card w-full overflow-hidden relative">
+      <div v-else class="plate relative w-full overflow-hidden">
         <FileImage
           v-if="payloadString(item.payload, 'background')"
           :src="resolveImageSrc(payloadString(item.payload, 'background')!)"
@@ -45,7 +45,7 @@
         />
         <div
           v-if="payloadString(item.payload, 'background')"
-          class="absolute inset-0 bg-base-100/85"
+          class="absolute inset-0 bg-raised/85"
         />
         <div
           v-if="payloadImage(item.payload)"
@@ -57,15 +57,15 @@
             class="h-full w-full object-cover"
           />
         </div>
-        <div class="card-body p-4 relative">
+        <div class="relative p-4 sm:p-5">
           <!-- Badges -->
           <template v-if="widgetKey(item) === 'badges'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconStars class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Badges</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconStars class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Badges</h3>
               <span
                 v-if="showCount(item) && (account.badges?.length || 0) > 0"
-                class="badge badge-sm badge-primary"
+                class="chip chip-active !px-2 !py-0.5 !text-[11px]"
               >
                 {{ account.badges?.length }}
               </span>
@@ -84,69 +84,69 @@
                 />
               </div>
             </div>
-            <p v-else class="text-sm text-base-content/50">No badges yet</p>
+            <p v-else class="text-xs text-faint">No badges yet</p>
           </template>
 
           <!-- Bio -->
           <template v-else-if="widgetKey(item) === 'bio'">
-            <div class="flex items-center gap-2 mb-2">
-              <IconFileText class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Bio</h3>
+            <div class="mb-2.5 flex items-center gap-2">
+              <IconFileText class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Bio</h3>
             </div>
             <div
               v-if="bioHtml"
-              class="prose prose-sm max-w-none break-words prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
+              class="markdown markdown-compact"
               v-html="bioHtml"
               @click="onMarkdownClick"
             />
-            <p v-else class="text-sm text-base-content/50">No bio yet</p>
+            <p v-else class="text-xs text-faint">No bio yet</p>
           </template>
 
           <!-- Links -->
           <template v-else-if="widgetKey(item) === 'links'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconLink class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Links</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconLink class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Links</h3>
             </div>
-            <div v-if="account.profile?.links?.length" class="space-y-2">
+            <div v-if="account.profile?.links?.length" class="space-y-1.5">
               <a
                 v-for="link in account.profile.links"
                 :key="link.name || link.url"
                 :href="normalizeUrl(link.url)"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-start gap-2 p-3 rounded-lg bg-base-200/50 hover:bg-base-200 transition-colors"
+                class="flex items-center gap-3 rounded-chip bg-base-100/75 px-3 py-2.5 transition-colors hover:bg-base-100"
               >
                 <IconExternalLink
                   v-if="showIcons(item)"
-                  class="w-3.5 h-3.5 text-primary mt-0.5 shrink-0"
+                  class="size-3.5 shrink-0 text-primary"
                 />
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium capitalize truncate">
+                  <p class="truncate text-xs font-semibold capitalize text-base-content">
                     {{ link.name || link.label || "Link" }}
                   </p>
-                  <p class="text-xs text-base-content/50 truncate">
+                  <p class="truncate text-2xs text-faint">
                     {{ displayHost(link.url) }}
                   </p>
                 </div>
-                <IconArrowUpRight class="w-3.5 h-3.5 text-base-content/30 mt-0.5" />
+                <IconArrowUpRight class="size-3.5 shrink-0 text-faint" />
               </a>
             </div>
-            <p v-else class="text-sm text-base-content/50">No links</p>
+            <p v-else class="text-xs text-faint">No links</p>
           </template>
 
           <!-- Notable days -->
           <template v-else-if="widgetKey(item) === 'notable_days'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconCalendar class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Notable Days</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconCalendar class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Notable Days</h3>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-1.5">
               <span
                 v-if="payloadBool(item.payload, 'show_joined', true)"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-base-200/70 text-sm"
+                class="chip !bg-base-100/80 text-xs text-base-content"
               >
-                <IconCalendarDays class="w-3.5 h-3.5 text-base-content/50" />
+                <IconCalendarDays class="size-3.5 text-faint" />
                 Joined {{ formatDateShort(account.createdAt) }}
               </span>
               <template
@@ -156,27 +156,27 @@
                 "
               >
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-base-200/70 text-sm"
+                  class="chip !bg-base-100/80 text-xs text-base-content"
                 >
-                  <IconCake class="w-3.5 h-3.5 text-base-content/50" />
+                  <IconCake class="size-3.5 text-faint" />
                   {{ formatDateShort(account.profile.birthday) }}
                 </span>
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-base-200/70 text-sm"
+                  class="chip !bg-base-100/80 text-xs text-base-content"
                 >
-                  <IconTimer class="w-3.5 h-3.5 text-base-content/50" />
+                  <IconTimer class="size-3.5 text-faint" />
                   {{ getAge(account.profile.birthday) }} yrs
                 </span>
               </template>
               <span
                 v-if="account.profile?.timeZone"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-base-200/70 text-sm"
+                class="chip !bg-base-100/80 text-xs text-base-content"
               >
-                <IconClock class="w-3.5 h-3.5 text-base-content/50" />
+                <IconClock class="size-3.5 text-faint" />
                 {{ account.profile.timeZone }}
                 <span
                   v-if="currentTimeInTz"
-                  class="badge badge-xs badge-primary"
+                  class="rounded-chip bg-primary/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-primary"
                 >
                   {{ currentTimeInTz }}
                 </span>
@@ -186,30 +186,30 @@
 
           <!-- Social credits -->
           <template v-else-if="widgetKey(item) === 'social_credits'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconUsers class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Social Credits</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconUsers class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Social Credits</h3>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3.5">
               <div
-                class="w-14 h-14 rounded-box bg-primary/15 flex items-center justify-center"
+                class="grid size-12 shrink-0 place-items-center rounded-control bg-primary/15 text-primary"
               >
-                <IconStar class="w-7 h-7 text-primary" />
+                <IconStar class="size-6" />
               </div>
               <div>
                 <p
-                  class="text-2xl font-bold text-primary"
+                  class="numeric text-2xl font-bold leading-tight text-primary"
                 >
                   {{ (account.profile?.socialCredits ?? 0).toFixed(2) }}
                 </p>
-                <p class="text-sm text-base-content/50">
+                <p class="text-xs text-faint">
                   {{ getCreditsLevelLabel(account.profile?.socialCreditsLevel) }}
                 </p>
               </div>
             </div>
             <progress
               v-if="payloadBool(item.payload, 'show_graph', false)"
-              class="progress progress-primary w-full mt-4 h-1.5"
+              class="progress progress-primary mt-4 h-1.5 w-full"
               :value="Math.min(100, Math.max(0, account.profile?.socialCredits ?? 0))"
               max="100"
             />
@@ -217,28 +217,28 @@
 
           <!-- Leveling -->
           <template v-else-if="widgetKey(item) === 'leveling'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconTrendingUp class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Leveling</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconTrendingUp class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Leveling</h3>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3.5">
               <div
-                class="w-14 h-14 rounded-box bg-primary/15 flex items-center justify-center"
+                class="grid size-12 shrink-0 place-items-center rounded-control bg-primary/15"
               >
-                <span class="text-xl font-bold text-primary">
+                <span class="numeric text-lg font-bold text-primary">
                   {{ account.profile?.level ?? 0 }}
                 </span>
               </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-base-content">
                   Level {{ account.profile?.level ?? 0 }}
                 </p>
                 <progress
-                  class="progress progress-primary w-full h-1.5 mt-1"
+                  class="progress progress-primary mt-1.5 h-1.5 w-full"
                   :value="(account.profile?.levelingProgress ?? 0) * 100"
                   max="100"
                 />
-                <p class="text-xs text-base-content/50 mt-0.5">
+                <p class="mono-id mt-1">
                   {{ formatExp(account.profile?.experience ?? 0) }} XP
                 </p>
               </div>
@@ -247,56 +247,56 @@
 
           <!-- Verification -->
           <template v-else-if="widgetKey(item) === 'verification'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconShieldCheck class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Verification</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconShieldCheck class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Verification</h3>
             </div>
             <div v-if="account.profile?.verification" class="space-y-1">
-              <p class="font-semibold">
+              <p class="text-sm font-semibold text-base-content">
                 {{ account.profile.verification.title || "Verified" }}
               </p>
               <p
                 v-if="account.profile.verification.description"
-                class="text-sm text-base-content/70"
+                class="text-xs leading-relaxed text-dim"
               >
                 {{ account.profile.verification.description }}
               </p>
               <p
                 v-if="account.profile.verification.verifiedBy"
-                class="text-xs text-base-content/50"
+                class="text-2xs text-faint"
               >
                 Verified by {{ account.profile.verification.verifiedBy }}
               </p>
             </div>
-            <p v-else class="text-sm text-base-content/50">Not verified</p>
+            <p v-else class="text-xs text-faint">Not verified</p>
           </template>
 
           <!-- Contacts -->
           <template v-else-if="widgetKey(item) === 'contacts'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconContact class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Contact Methods</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconContact class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Contact Methods</h3>
             </div>
-            <div v-if="publicContacts.length" class="space-y-2">
+            <div v-if="publicContacts.length" class="space-y-1.5">
               <a
                 v-for="contact in publicContacts"
                 :key="contact.id"
                 :href="contactHref(contact)"
-                class="flex items-center gap-3 p-3 rounded-lg bg-base-200/50 hover:bg-base-200 transition-colors"
+                class="flex items-center gap-3 rounded-chip bg-base-100/75 px-3 py-2.5 transition-colors hover:bg-base-100"
                 @click="onContactClick($event, contact)"
               >
                 <IconMail
                   v-if="contact.type === 0"
-                  class="w-4 h-4 text-primary shrink-0"
+                  class="size-4 shrink-0 text-primary"
                 />
                 <IconSmartphone
                   v-else-if="contact.type === 1"
-                  class="w-4 h-4 text-primary shrink-0"
+                  class="size-4 shrink-0 text-primary"
                 />
-                <IconHome v-else class="w-4 h-4 text-primary shrink-0" />
+                <IconHome v-else class="size-4 shrink-0 text-primary" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium truncate">{{ contact.content }}</p>
-                  <p class="text-xs text-base-content/50">
+                  <p class="truncate text-xs font-semibold text-base-content">{{ contact.content }}</p>
+                  <p class="text-2xs text-faint">
                     {{
                       contact.type === 0
                         ? "Email"
@@ -306,22 +306,22 @@
                     }}
                   </p>
                 </div>
-                <IconChevronRight class="w-4 h-4 text-base-content/30" />
+                <IconChevronRight class="size-4 shrink-0 text-faint" />
               </a>
             </div>
-            <p v-else class="text-sm text-base-content/50">No public contacts</p>
+            <p v-else class="text-xs text-faint">No public contacts</p>
           </template>
 
           <!-- Connections -->
           <template v-else-if="widgetKey(item) === 'connections'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconLink class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Connections</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconLink class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Connections</h3>
             </div>
             <div v-if="connectionsLoading" class="py-2">
               <span class="loading loading-spinner loading-xs" />
             </div>
-            <div v-else-if="connections.length" class="space-y-2">
+            <div v-else-if="connections.length" class="space-y-1.5">
               <component
                 :is="conn.url ? 'a' : 'div'"
                 v-for="(conn, i) in connections"
@@ -329,46 +329,46 @@
                 :href="conn.url || undefined"
                 :target="conn.url ? '_blank' : undefined"
                 :rel="conn.url ? 'noopener noreferrer' : undefined"
-                class="flex items-center gap-3 p-3 rounded-lg bg-base-200/50"
-                :class="conn.url ? 'hover:bg-base-200 transition-colors cursor-pointer' : ''"
+                class="flex items-center gap-3 rounded-chip bg-base-100/75 px-3 py-2.5"
+                :class="conn.url ? 'cursor-pointer transition-colors hover:bg-base-100' : ''"
               >
                 <div
-                  class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0"
+                  class="grid size-8 shrink-0 place-items-center rounded-chip bg-primary/12 text-primary"
                 >
-                  <IconLink class="w-4 h-4 text-primary" />
+                  <IconLink class="size-3.5" />
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium capitalize truncate">
+                  <p class="truncate text-xs font-semibold capitalize text-base-content">
                     {{ formatProvider(conn.provider) }}
                   </p>
-                  <p class="text-xs text-base-content/50 truncate">
+                  <p class="truncate text-2xs text-faint">
                     {{ conn.url || conn.providedIdentifier }}
                   </p>
                 </div>
                 <IconArrowUpRight
                   v-if="conn.url"
-                  class="w-3.5 h-3.5 text-base-content/30"
+                  class="size-3.5 shrink-0 text-faint"
                 />
               </component>
             </div>
-            <p v-else class="text-sm text-base-content/50">No connections</p>
+            <p v-else class="text-xs text-faint">No connections</p>
           </template>
 
           <!-- Publishers -->
           <template v-else-if="widgetKey(item) === 'publishers'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconBot class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Publishers</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconBot class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Publishers</h3>
             </div>
-            <div v-if="publishers.length" class="space-y-2">
+            <div v-if="publishers.length" class="space-y-1.5">
               <NuxtLink
                 v-for="pub in publishers"
                 :key="pub.id"
                 :to="`/publishers/${pub.name}`"
-                class="flex items-center gap-3 p-2 rounded-lg bg-base-200/50 hover:bg-base-200 transition-colors"
+                class="flex items-center gap-3 rounded-chip bg-base-100/75 px-3 py-2 transition-colors hover:bg-base-100"
               >
-                <div class="avatar">
-                  <div class="w-9 h-9 rounded-full">
+                <div class="avatar shrink-0">
+                  <div class="size-9 rounded-full">
                     <FileImage
                       v-if="pub.picture"
                       :file="pub.picture"
@@ -376,29 +376,29 @@
                     />
                     <div
                       v-else
-                      class="bg-primary text-primary-content flex items-center justify-center text-sm font-bold w-full h-full"
+                      class="flex size-full items-center justify-center bg-primary text-xs font-bold text-primary-content"
                     >
                       {{ pub.nick?.[0] || "?" }}
                     </div>
                   </div>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium truncate">{{ pub.nick }}</p>
-                  <p class="text-xs text-base-content/50 truncate">
+                  <p class="truncate text-xs font-semibold text-base-content">{{ pub.nick }}</p>
+                  <p class="mono-id truncate">
                     @{{ pub.name }}
                   </p>
                 </div>
-                <IconArrowUpRight class="w-3.5 h-3.5 text-base-content/30" />
+                <IconArrowUpRight class="size-3.5 shrink-0 text-faint" />
               </NuxtLink>
             </div>
-            <p v-else class="text-sm text-base-content/50">No publishers</p>
+            <p v-else class="text-xs text-faint">No publishers</p>
           </template>
 
           <!-- Activity presence -->
           <template v-else-if="widgetKey(item) === 'activity'">
-            <div class="flex items-center gap-2 mb-3">
-              <IconRadio class="w-4 h-4 text-primary" />
-              <h3 class="text-sm font-semibold">Activity</h3>
+            <div class="mb-3 flex items-center gap-2">
+              <IconRadio class="size-4 text-primary" />
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Activity</h3>
             </div>
             <ActivityPresence :account="account" show-last-seen />
           </template>
@@ -406,15 +406,15 @@
           <!-- Prebuilt text -->
           <template v-else-if="widgetKey(item) === 'text'">
             <div
-              class="prose prose-sm max-w-none"
+              class="markdown markdown-compact"
               v-html="renderMarkdown(payloadString(item.payload, 'content') || '')"
             />
           </template>
 
           <!-- Unknown -->
           <template v-else>
-            <div class="flex items-center gap-2 text-error text-sm">
-              <IconHelpCircle class="w-4 h-4" />
+            <div class="flex items-center gap-2 text-xs text-error">
+              <IconHelpCircle class="size-4" />
               Unknown widget: {{ widgetKey(item) }}
             </div>
           </template>

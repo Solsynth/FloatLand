@@ -72,7 +72,7 @@ const props = withDefaults(defineProps<{
   ignorePermissions?: boolean
   hideVerificationMark?: boolean
   hideOverlay?: boolean
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   bold?: boolean
 }>(), {
   ignorePermissions: false,
@@ -254,12 +254,14 @@ const nameClasses = computed(() => {
   const classes = []
   if (props.size === 'sm') classes.push('text-xs')
   else if (props.size === 'lg') classes.push('text-base')
+  else if (props.size === 'xl') classes.push('text-xl sm:text-2xl tracking-[-0.01em] leading-tight')
   else classes.push('text-sm')
   return classes
 })
 
 // Font weight class
 const fontWeightClass = computed(() => {
+  if (props.size === 'xl') return 'font-bold'
   return props.bold ? 'font-semibold' : 'font-medium'
 })
 

@@ -1,52 +1,51 @@
 <template>
-  <div class="card">
-    <div class="card-body p-0 overflow-hidden">
+  <div class="plate overflow-hidden">
     <!-- Status Event -->
     <template v-if="item.eventType === 0 && item.status">
-      <div class="p-3 flex items-center gap-3">
-        <div class="relative">
+      <div class="flex items-center gap-3 px-4 py-3.5">
+        <div class="relative shrink-0">
           <div
-            class="w-10 h-10 rounded-full flex items-center justify-center"
+            class="flex size-9 items-center justify-center rounded-full"
             :class="statusBgClass"
           >
-            <component :is="statusIcon" class="w-5 h-5" :class="statusIconClass" />
+            <component :is="statusIcon" class="size-4" :class="statusIconClass" />
           </div>
           <span
-            class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-base-100"
+            class="absolute bottom-0 right-0 size-2.5 rounded-full ring-2 ring-raised"
             :class="item.status.isOnline ? 'bg-success' : 'bg-base-300'"
           />
         </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-1">
-            <span v-if="item.status.symbol" class="text-base">{{ item.status.symbol }}</span>
-            <span class="text-sm font-medium truncate">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span v-if="item.status.symbol" class="text-base leading-none">{{ item.status.symbol }}</span>
+            <span class="truncate text-sm font-medium text-base-content">
               {{ item.status.label || "Status change" }}
             </span>
           </div>
-          <div class="flex items-center gap-1.5 text-xs text-base-content/50">
+          <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-2xs text-faint">
             <span>{{ formatRelativeTime(item.createdAt) }}</span>
             <span>·</span>
             <span>{{ formatDateTime(item.createdAt) }}</span>
             <span
               v-if="item.status.appIdentifier"
-              class="badge badge-xs badge-ghost"
+              class="rounded-chip bg-base-100 px-1.5 py-0.5 text-[10.5px] text-dim"
             >
               {{ item.status.appIdentifier }}
             </span>
-            <span v-if="duration" class="flex items-center gap-0.5">
-              <IconClock class="w-3 h-3" />
+            <span v-if="duration" class="inline-flex items-center gap-0.5">
+              <IconClock class="size-3" />
               {{ formatDuration(duration) }}
             </span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <div v-if="item.status.isAutomated" class="badge badge-sm badge-secondary gap-1">
-            <IconBot class="w-3 h-3" />
+        <div class="flex shrink-0 items-center gap-1.5">
+          <span v-if="item.status.isAutomated" class="chip !bg-base-100 !px-2 !py-0.5 !text-[11px]">
+            <IconBot class="size-3" />
             Bot
-          </div>
-          <div v-if="duplicateCount && duplicateCount > 1" class="badge badge-sm badge-primary">
-            x{{ duplicateCount }}
-          </div>
+          </span>
+          <span v-if="duplicateCount && duplicateCount > 1" class="chip chip-active !px-2 !py-0.5 !text-[11px]">
+            ×{{ duplicateCount }}
+          </span>
         </div>
       </div>
     </template>
@@ -54,51 +53,51 @@
     <!-- Activity Event -->
     <template v-else-if="item.eventType === 1 && item.activity">
       <!-- Steam Background Image -->
-      <div v-if="isSteam && item.activity.meta?.gameId" class="relative h-30 bg-[#1B2838] rounded-t-2xl">
+      <div v-if="isSteam && item.activity.meta?.gameId" class="relative h-28 bg-[#1B2838]">
         <img
           :src="`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.activity.meta.gameId}/library_hero.jpg`"
-          class="w-full h-full object-cover rounded-t-2xl"
+          class="size-full object-cover"
           alt=""
           @load="steamBgLoaded = true"
           @error="steamBgError = true"
         />
         <div v-if="!steamBgLoaded && !steamBgError" class="absolute inset-0 flex items-center justify-center">
-          <div class="w-6 h-6 border-2 border-white/30 border-t-white/70 rounded-full animate-spin" />
+          <div class="size-5 animate-spin rounded-full border-2 border-white/30 border-t-white/70" />
         </div>
         <div v-if="steamBgError" class="absolute inset-0 flex items-center justify-center">
-          <IconGamepad class="w-8 h-8 text-white/70" />
+          <IconGamepad class="size-7 text-white/70" />
         </div>
       </div>
-      <div class="p-3 flex items-start gap-3">
+      <div class="flex items-start gap-3 px-4 py-3.5">
         <div class="relative shrink-0">
           <div
-            class="w-10 h-10 rounded-full flex items-center justify-center"
+            class="flex size-9 items-center justify-center rounded-full"
             :class="activityBgClass"
           >
-            <component :is="activityIcon" class="w-5 h-5" :class="activityIconClass" />
+            <component :is="activityIcon" class="size-4" :class="activityIconClass" />
           </div>
           <span
             v-if="isSpotify"
-            class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-success flex items-center justify-center"
+            class="absolute bottom-0 right-0 flex size-3.5 items-center justify-center rounded-full bg-success ring-2 ring-raised"
           >
-            <IconMusic class="w-2.5 h-2.5 text-white" />
+            <IconMusic class="size-2 text-white" />
           </span>
           <span
             v-if="isSteam"
-            class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#1B2838] flex items-center justify-center"
+            class="absolute bottom-0 right-0 flex size-3.5 items-center justify-center rounded-full bg-[#1B2838] ring-2 ring-raised"
           >
-            <IconGamepad class="w-2.5 h-2.5 text-white" />
+            <IconGamepad class="size-2 text-white" />
           </span>
         </div>
         <img
           v-if="activityImageUrl && !isSteam"
           :src="activityImageUrl"
-          class="w-12 h-12 rounded-lg object-cover shrink-0"
+          class="size-11 shrink-0 rounded-chip object-cover"
           alt=""
         />
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-1">
-            <p class="text-sm font-medium truncate grow-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <p class="truncate text-sm font-medium text-base-content">
               {{ item.activity.title || "Unknown" }}
             </p>
             <a
@@ -106,13 +105,13 @@
               :href="item.activity.titleUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-base-content/40 hover:text-base-content/60"
+              class="shrink-0 text-faint transition-colors hover:text-base-content"
             >
-              <IconExternalLink class="w-3.5 h-3.5" />
+              <IconExternalLink class="size-3.5" />
             </a>
           </div>
-          <div v-if="item.activity.subtitle" class="flex items-center gap-1">
-            <p class="text-xs text-base-content/60 truncate grow-0">
+          <div v-if="item.activity.subtitle" class="mt-0.5 flex items-center gap-1">
+            <p class="truncate text-xs text-dim">
               {{ item.activity.subtitle }}
             </p>
             <a
@@ -120,36 +119,35 @@
               :href="item.activity.subtitleUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-base-content/40 hover:text-base-content/60"
+              class="shrink-0 text-faint transition-colors hover:text-base-content"
             >
-              <IconExternalLink class="w-3.5 h-3.5" />
+              <IconExternalLink class="size-3" />
             </a>
           </div>
           <p
             v-if="item.activity.caption"
-            class="text-xs text-base-content/50 italic truncate"
+            class="mt-0.5 truncate text-xs italic text-faint"
           >
             {{ item.activity.caption }}
           </p>
-          <p class="text-xs text-base-content/50 mt-0.5">
+          <p class="mt-1 text-2xs text-faint">
             {{ formatRelativeTime(item.createdAt) }} · {{ formatDateTime(item.createdAt) }}
           </p>
-          <p v-if="duration" class="flex items-center gap-0.5 text-xs text-base-content/50 mt-1">
-            <IconClock class="w-3 h-3" />
+          <p v-if="duration" class="mt-1 inline-flex items-center gap-0.5 text-2xs text-faint">
+            <IconClock class="size-3" />
             {{ formatDuration(duration) }}
           </p>
         </div>
-        <div class="flex flex-col items-end gap-1">
-          <div class="badge badge-sm badge-accent">
+        <div class="flex shrink-0 flex-col items-end gap-1">
+          <span class="chip !bg-base-100 !px-2 !py-0.5 !text-[11px]">
             {{ activityTypeLabel }}
-          </div>
-          <div v-if="duplicateCount && duplicateCount > 1 && !isSpotify" class="badge badge-sm badge-primary">
-            x{{ duplicateCount }}
-          </div>
+          </span>
+          <span v-if="duplicateCount && duplicateCount > 1 && !isSpotify" class="chip chip-active !px-2 !py-0.5 !text-[11px]">
+            ×{{ duplicateCount }}
+          </span>
         </div>
       </div>
     </template>
-    </div>
   </div>
 </template>
 

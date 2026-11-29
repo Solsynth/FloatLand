@@ -2,11 +2,11 @@
   <div
     ref="containerRef"
     v-if="totalReplies > 0"
-    class="overflow-hidden rounded-card bg-base-300/70"
+    class="overflow-hidden rounded-control bg-base-100/70"
   >
     <!-- Header -->
-    <div class="px-3 py-1.5 flex items-center justify-between">
-      <span class="text-sm font-semibold text-base-content/70">
+    <div class="flex items-center justify-between px-3 pt-2 pb-1">
+      <span class="text-2xs font-semibold text-faint">
         {{ totalReplies }} {{ totalReplies === 1 ? 'reply' : 'replies' }}
       </span>
     </div>
@@ -14,13 +14,13 @@
     <!-- Explore page: featured reply only -->
     <div
       v-if="isExplorePage && featuredReply"
-      class="px-3 py-1.5 cursor-pointer hover:bg-base-200/40 transition-colors"
+      class="cursor-pointer px-3 pb-2.5 pt-1 transition-colors hover:bg-base-200/40"
       @click.stop="navigateToPost(featuredReply.id)"
     >
       <div class="min-w-0">
-          <div class="flex items-center gap-2 mb-1">
+          <div class="mb-1 flex items-center gap-2">
             <div v-if="getAvatarUrl(featuredReply)" class="avatar">
-              <div class="h-6 w-6 rounded-full">
+              <div class="h-5 w-5 rounded-full">
                 <FileImage
                   :file="getAvatarUrl(featuredReply)"
                   :alt="getDisplayName(featuredReply.publisher)"
@@ -29,16 +29,16 @@
               </div>
             </div>
             <div v-else class="avatar avatar-placeholder">
-              <div class="h-6 w-6 rounded-full bg-primary text-primary-content">
-                <span class="text-[10px] font-medium">
+              <div class="h-5 w-5 rounded-full bg-primary text-primary-content">
+                <span class="text-[9px] font-medium">
                   {{ getInitials(getDisplayName(featuredReply.publisher)) }}
                 </span>
               </div>
             </div>
-            <span class="text-xs font-semibold truncate">
+            <span class="truncate text-xs font-semibold text-base-content">
               {{ getDisplayName(featuredReply.publisher) }}
             </span>
-            <span class="text-xs text-base-content/40">
+            <span class="text-2xs text-faint">
               {{ formatRelativeTime(featuredReply.publishedAt) }}
             </span>
           </div>
@@ -46,7 +46,7 @@
           <!-- eslint-disable vue/no-v-html -->
           <div
             v-if="featuredReply.content"
-            class="prose prose-xs max-w-none break-words text-xs line-clamp-2 prose-p:my-0.5 prose-a:text-primary"
+            class="prose prose-xs max-w-none break-words text-xs text-dim line-clamp-2 prose-p:my-0.5 prose-a:text-primary"
             v-html="renderMarkdown(featuredReply.content)"
             @click="handleMarkdownClick"
           />
@@ -54,7 +54,7 @@
 
           <div
             v-if="featuredReply.attachments.length > 0"
-            class="mt-1 inline-flex items-center gap-1 text-xs text-base-content/50"
+            class="mt-1 inline-flex items-center gap-1 text-2xs text-faint"
           >
             <IconPaperclip class="h-3 w-3" />
             <span>{{ featuredReply.attachments.length }} attachment(s)</span>
@@ -67,7 +67,7 @@
             :show-add-button="false"
             :max-visible="3"
             compact
-            class="mt-1"
+            class="mt-1.5"
             @react="handleReact"
             @remove="handleRemoveReaction"
           />
@@ -75,11 +75,11 @@
     </div>
 
     <!-- Nested reply list -->
-    <div v-else class="p-1">
+    <div v-else class="p-1.5">
       <div
         v-for="node in displayReplyNodes"
         :key="node.reply.id"
-        class="flex gap-2 rounded-box px-2 py-1.5 hover:bg-base-100/70 cursor-pointer transition-colors"
+        class="flex cursor-pointer gap-2 rounded-chip px-2 py-1.5 transition-colors hover:bg-base-200/60"
         :style="{ paddingLeft: `${8 + node.depth * 14}px` }"
         @click.stop="navigateToPost(node.reply.id)"
       >

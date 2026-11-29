@@ -2,21 +2,21 @@
   <transition name="step">
     <aside
       v-if="visible"
-      class="card-tint mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-card px-4 py-3"
+      class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-tint/75 px-3.5 py-2.5"
       :aria-label="t('home.appBanner.title')"
     >
       <span
-        class="grid size-8 shrink-0 place-items-center rounded-chip bg-primary/15 text-primary"
+        class="grid size-7 shrink-0 place-items-center rounded-chip bg-primary/15 text-primary"
         aria-hidden="true"
       >
-        <IconSmartphone class="size-4" />
+        <IconSmartphone class="size-3.5" />
       </span>
 
       <div class="min-w-0 flex-1">
-        <p class="text-[13px] font-semibold leading-snug text-base-content">
+        <p class="truncate text-xs font-semibold text-base-content">
           {{ t("home.appBanner.title") }}
         </p>
-        <p class="mt-0.5 text-2xs leading-relaxed text-dim">
+        <p class="hidden truncate text-2xs text-dim sm:block">
           {{ t("home.appBanner.body") }}
         </p>
       </div>
@@ -34,13 +34,13 @@
           :href="WEB_URL"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-xs bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
+          class="btn btn-quiet btn-xs"
         >
           {{ t("home.appBanner.web") }}
         </a>
         <button
           type="button"
-          class="btn btn-xs btn-quiet px-1.5"
+          class="btn btn-xs btn-quiet px-1.5 text-faint hover:text-base-content"
           :title="t('home.appBanner.dismiss')"
           :aria-label="t('home.appBanner.dismiss')"
           @click="dismiss"

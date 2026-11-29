@@ -1,17 +1,23 @@
 <template>
   <div
     v-if="reactions.length > 0 || showAddButton"
-    class="flex items-center gap-1.5 flex-wrap"
+    class="flex flex-wrap items-center gap-1.5"
   >
     <!-- Add reaction button (client-only to avoid Teleport to body SSR issues) -->
     <ClientOnly>
       <PopoverRoot v-if="showAddButton" v-model:open="showReactionPicker">
         <PopoverTrigger
-          class="react-trigger btn btn-ghost btn-xs h-7 gap-1 !pl-0"
+          :class="
+            props.inline
+              ? 'btn btn-xs h-7 rounded-chip bg-base-100 px-2 text-faint hover:text-base-content'
+              : 'react-trigger btn btn-ghost btn-xs h-7 gap-1 !pl-0'
+          "
+          :title="t('post.react')"
           :aria-label="t('post.react')"
+          @click.stop
         >
-          <IconSmilePlus class="h-3.5 w-3.5" />
-          <span class="text-xs">{{ t("post.react") }}</span>
+          <IconSmilePlus class="size-3.5" aria-hidden="true" />
+          <span v-if="!props.inline" class="text-xs">{{ t("post.react") }}</span>
         </PopoverTrigger>
 
         <PopoverPortal>
@@ -22,13 +28,13 @@
             align="start"
             :collision-padding="16"
           >
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-3 gap-2">
               <button
                 v-for="reaction in availableReactions"
                 :key="reaction.symbol"
                 type="button"
-                class="flex flex-col items-center gap-2 rounded-box p-3 transition-colors hover:bg-base-200"
-                :class="{ 'bg-primary/10': isReactionSelected(reaction.symbol) }"
+                class="flex flex-col items-center gap-1.5 rounded-chip p-2.5 transition-colors hover:bg-base-200"
+                :class="{ 'bg-primary/12': isReactionSelected(reaction.symbol) }"
                 :aria-label="reaction.label"
                 :aria-pressed="isReactionSelected(reaction.symbol)"
                 @click.stop="addReaction(reaction.symbol)"
@@ -36,9 +42,9 @@
                 <img
                   :src="`/images/stickers/${reaction.symbol}.webp`"
                   :alt="reaction.label"
-                  class="h-10 w-10 object-contain"
+                  class="size-9 object-contain"
                 />
-                <span class="text-xs font-medium text-base-content/70">
+                <span class="text-2xs font-medium text-dim">
                   {{ reaction.label }}
                 </span>
               </button>
@@ -54,14 +60,16 @@
       v-for="reaction in displayReactions"
       :key="reaction.symbol"
       type="button"
-      class="inline-flex items-center gap-1 rounded-full font-medium transition-colors"
+      class="inline-flex items-center gap-1 font-medium transition-colors"
       :class="[
         props.compact
           ? 'h-5 rounded-full px-1.5 text-[11px]'
-          : 'h-7 rounded-box px-2 text-xs',
+          : 'h-7 rounded-chip px-2 text-2xs',
         reaction.userReacted
           ? 'bg-primary/15 text-primary'
-          : 'bg-base-200 text-base-content/70 hover:bg-base-300',
+          : props.inline
+            ? 'bg-base-100 text-dim hover:bg-base-200 hover:text-base-content'
+            : 'bg-base-200 text-dim hover:bg-base-300 hover:text-base-content',
       ]"
       :disabled="props.readonly"
       @click.stop="toggleReaction(reaction)"
@@ -71,20 +79,23 @@
         :src="getStickerUrl(reaction.symbol)"
         :alt="getReactionLabel(reaction.symbol)"
         class="object-contain"
-        :class="props.compact ? 'w-3.5 h-3.5' : 'w-5 h-5'"
+        :class="props.compact ? 'size-3.5' : 'size-4'"
       />
-      <span v-else :class="props.compact ? 'text-sm leading-none' : 'text-base'">{{
+      <span v-else :class="props.compact ? 'text-xs leading-none' : 'text-sm leading-none'">{{
         getReactionEmoji(reaction.symbol)
       }}</span>
-      <span>{{ reaction.count }}</span>
+      <span class="numeric">{{ reaction.count }}</span>
     </button>
 
     <!-- More reactions indicator -->
     <button
       v-if="reactions.length > maxVisible"
       type="button"
-      class="inline-flex items-center bg-base-200 font-medium text-base-content/70 hover:bg-base-300"
-      :class="props.compact ? 'h-5 rounded-full px-1.5 text-[11px]' : 'h-7 rounded-box px-2 text-xs'"
+      class="inline-flex items-center font-medium text-dim transition-colors hover:text-base-content"
+      :class="[
+        props.compact ? 'h-5 rounded-full px-1.5 text-[11px]' : 'h-7 rounded-chip px-2 text-2xs',
+        props.inline ? 'bg-base-100 hover:bg-base-200' : 'bg-base-200 hover:bg-base-300',
+      ]"
       :disabled="props.readonly"
       @click.stop="showAll = !showAll"
     >
@@ -118,6 +129,8 @@ interface Props {
   maxVisible?: number;
   /** Compact chip sizing for inline preview rows. */
   compact?: boolean;
+  /** Icon-only trigger & raised-card ground chips for inline post action bars. */
+  inline?: boolean;
   /** Display-only chips (no toggle). */
   readonly?: boolean;
 }
@@ -126,6 +139,7 @@ const props = withDefaults(defineProps<Props>(), {
   showAddButton: true,
   maxVisible: 5,
   compact: false,
+  inline: false,
   readonly: false,
 });
 

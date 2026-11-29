@@ -156,10 +156,10 @@
             </span>
 
             <template v-if="post.realm">
-              <IconChevronRight class="h-3 w-3 shrink-0 text-base-content/40" />
+              <IconChevronRight class="h-3 w-3 shrink-0 text-faint" />
               <NuxtLink
                 :to="`/realms/${post.realm.slug}`"
-                class="flex items-center gap-1 truncate text-xs text-base-content/60 hover:underline"
+                class="flex items-center gap-1 truncate text-xs text-dim hover:underline"
                 @click.stop
               >
                 <span>{{ post.realm.name }}</span>
@@ -167,7 +167,7 @@
             </template>
           </div>
 
-          <div class="flex items-center gap-2 text-xs text-base-content/40">
+          <div class="flex items-center gap-2 text-2xs text-faint">
             <span>{{ formatDate(post.publishedAt, isDetail) }}</span>
             <span v-if="hasEdits" class="flex items-center gap-0.5">
               <IconPenLine class="h-3 w-3" />
@@ -179,11 +179,11 @@
         <!-- Menu -->
         <div ref="menuWrapper" class="relative shrink-0">
           <button
-            class="btn btn-quiet btn-xs px-1"
+            class="btn btn-quiet btn-xs px-1.5 text-faint hover:text-base-content"
             aria-label="Post options"
             @click.stop="showMenu = !showMenu"
           >
-            <IconMoreHorizontal class="h-5 w-5" />
+            <IconMoreHorizontal class="size-4" />
           </button>
           <div
             v-if="showMenu"
@@ -322,14 +322,14 @@
 
       <div
         v-if="post.tags.length > 0"
-        class="mt-3 flex flex-wrap gap-1.5"
+        class="mt-3 flex flex-wrap items-center gap-1.5"
         :class="chainColumn"
       >
         <NuxtLink
           v-for="tag in displayTags"
           :key="tag.id"
           :to="`/tags/${tag.slug}`"
-          class="chip"
+          class="chip !px-2.5 !py-1 !text-[11px]"
           @click.stop
         >
           {{ tag.name ?? "#" + tag.slug }}
@@ -408,7 +408,7 @@
       <!-- Metadata -->
       <div
         v-if="metadataItems.length > 0"
-        class="mt-2 flex flex-wrap items-center gap-2 text-xs text-base-content/50"
+        class="mt-2.5 flex flex-wrap items-center gap-2.5 text-2xs text-faint"
         :class="chainColumn"
       >
         <span
@@ -416,56 +416,51 @@
           :key="idx"
           class="inline-flex items-center gap-1"
         >
-          <component :is="item.icon" class="h-3.5 w-3.5" />
+          <component :is="item.icon" class="size-3.5" />
           <span>{{ item.label }}</span>
         </span>
       </div>
 
-      <PostReactionList
-        :reactions="formattedReactions"
-        :post-id="post.id"
-        class="mt-2"
-        :class="chainColumn"
-        @react="handleReact"
-        @remove="handleRemoveReaction"
-      />
+      <!-- Unified engagement row: primary actions and reactions share one
+           horizontal rhythm on the card's ground so the footer stays calm. -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-1.5" :class="chainColumn">
+        <button
+          type="button"
+          class="btn btn-xs h-7 gap-1.5 rounded-chip bg-base-100 px-2.5 text-2xs text-faint hover:text-base-content"
+          :aria-label="t('post.replyBtn')"
+          @click.stop="handleReply"
+        >
+          <IconMessageCircle class="size-3.5" aria-hidden="true" />
+          <span class="numeric">{{ formatNumber(post.repliesCount) }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-xs h-7 gap-1.5 rounded-chip bg-base-100 px-2.5 text-2xs"
+          :class="hasBoosted ? 'bg-primary/15 text-primary' : 'text-faint hover:text-base-content'"
+          :aria-pressed="hasBoosted"
+          :aria-label="t('post.boost')"
+          @click.stop="handleBoost"
+        >
+          <IconRepeat2 class="size-3.5" aria-hidden="true" />
+          <span class="numeric">{{ formatNumber(boostedCount) }}</span>
+        </button>
+
+        <PostReactionList
+          :reactions="formattedReactions"
+          :post-id="post.id"
+          inline
+          @react="handleReact"
+          @remove="handleRemoveReaction"
+        />
+      </div>
 
       <PostReplyPreview
         v-if="!isDetail && post.repliesCount > 0"
         :post-id="post.id"
         :total-replies="post.repliesCount"
-        class="mt-2"
+        class="mt-3"
         :class="chainColumn"
       />
-
-      <!-- Actions: each count is its own chip on the card's ground, so the
-           affordances read as objects you can press rather than as a caption
-           under the post. No bar, no rule — just the page tone against the
-           card's raised one. -->
-      <div class="mt-3 flex items-center justify-between" :class="chainColumn">
-        <div class="flex items-center gap-1">
-          <button
-            type="button"
-            class="btn btn-xs gap-1.5 bg-base-100 text-faint hover:text-base-content"
-            :aria-label="t('post.replyBtn')"
-            @click.stop="handleReply"
-          >
-            <IconMessageCircle class="size-3.5" aria-hidden="true" />
-            <span class="numeric">{{ formatNumber(post.repliesCount) }}</span>
-          </button>
-          <button
-            type="button"
-            class="btn btn-xs gap-1.5 bg-base-100"
-            :class="hasBoosted ? 'text-primary' : 'text-faint hover:text-base-content'"
-            :aria-pressed="hasBoosted"
-            :aria-label="t('post.boost')"
-            @click.stop="handleBoost"
-          >
-            <IconRepeat2 class="size-3.5" aria-hidden="true" />
-            <span class="numeric">{{ formatNumber(boostedCount) }}</span>
-          </button>
-        </div>
-      </div>
 
       <!--
         Chain members follow the card, in publication order, as one continuous
@@ -615,7 +610,7 @@ const rootClass = computed(() => {
   return "plate transition-colors";
 });
 
-const bodyClass = computed(() => (isFeed.value ? "px-4 py-4" : "p-5"));
+const bodyClass = computed(() => (isFeed.value ? "px-4 py-4 sm:px-5" : "p-5"));
 
 const emit = defineEmits<{
   boost: [post: Post];

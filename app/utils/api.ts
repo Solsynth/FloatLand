@@ -181,7 +181,7 @@ export type { Wallet, WalletStats, Transaction, Fund, WalletPinStatus, AfdianChe
 // Global API configuration
 export const API_BASE = "api.solian.app";
 /** The console that owns sign-in for the whole network. */
-export const SIGN_IN_ORIGIN = "https://solarpass.one";
+export const SIGN_IN_ORIGIN = "https://id.solian.app";
 export const API_BASE_URL = `https://${API_BASE}`;
 /** Realtime socket. Same host as the API, so the session cookie rides along. */
 export const WS_ENDPOINT = `wss://${API_BASE}/ws`;

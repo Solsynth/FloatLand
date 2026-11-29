@@ -37,12 +37,12 @@
     <!-- Multi-item carousel -->
     <div
       v-else
-      class="flex gap-3 overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      class="scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-1"
     >
       <div
         v-for="(item, idx) in items"
         :key="itemKey(item, idx)"
-        class="shrink-0"
+        class="shrink-0 snap-start"
         :class="discoveryType === 'post' ? 'w-[18.5rem] max-w-[88vw]' : 'w-64 max-w-[80vw]'"
       >
         <component

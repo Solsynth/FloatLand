@@ -2,17 +2,25 @@
   <NuxtLayout name="app">
     <div class="page-measure min-w-0">
 
+      <AppPromoBanner />
+
       <!--
         The composer is the page's one permanent invitation, and it belongs in
-        the reading column: writing sits in the same stack as reading. The
-        search affordance that used to accompany it lives in the app bar, so
-        the rail itself is gone and the feed owns the full measure.
+        the reading column: writing sits in the same stack as reading.
       -->
-      <section v-if="isAuthenticated" class="card-raised mb-3 p-4">
-        <form class="flex items-start gap-2.5" @submit.prevent="submitInlinePost">
+      <section
+        v-if="isAuthenticated"
+        class="card-raised mb-4 transition-colors"
+        :class="inlineComposeExpanded ? 'p-4' : 'px-4 py-3'"
+      >
+        <form
+          class="flex gap-3"
+          :class="inlineComposeExpanded ? 'items-start' : 'items-center'"
+          @submit.prevent="submitInlinePost"
+        >
           <button
             type="button"
-            class="shrink-0"
+            class="shrink-0 rounded-full transition-opacity hover:opacity-85"
             :title="t('compose.selectPublisher')"
             :aria-label="t('compose.selectPublisher')"
             @click="publisherModalOpen = true"
@@ -51,18 +59,28 @@
               @input="compose.markDirty"
             >
 
-            <textarea
-              ref="contentRef"
-              v-model="composeContent"
-              :rows="inlineComposeExpanded ? 3 : 1"
-              class="w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-1 text-[13px] leading-relaxed text-base-content outline-none placeholder:text-faint"
-              :class="inlineComposeExpanded ? 'min-h-20' : 'h-7 min-h-7'"
-              :placeholder="t('home.composePlaceholder')"
-              :disabled="submitting"
-              @focus="inlineComposeExpanded = true"
-              @keydown="handleInlineKeyDown"
-              @input="handleInlineContentInput"
-            />
+            <div class="flex items-center gap-2">
+              <textarea
+                ref="contentRef"
+                v-model="composeContent"
+                :rows="inlineComposeExpanded ? 3 : 1"
+                class="w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-1 text-[13.5px] leading-relaxed text-base-content outline-none placeholder:text-faint"
+                :class="inlineComposeExpanded ? 'min-h-20' : 'h-7 min-h-7'"
+                :placeholder="t('home.composePlaceholder')"
+                :disabled="submitting"
+                @focus="inlineComposeExpanded = true"
+                @keydown="handleInlineKeyDown"
+                @input="handleInlineContentInput"
+              />
+              <button
+                v-if="!inlineComposeExpanded"
+                type="button"
+                class="btn btn-quiet btn-xs shrink-0 text-faint"
+                @click="inlineComposeExpanded = true; nextTick(() => contentRef?.focus())"
+              >
+                {{ t("compose.post") }}
+              </button>
+            </div>
 
             <ComposeAttachmentGrid
               v-if="inlineComposeExpanded"
@@ -73,11 +91,11 @@
               @insert="insertInlineAttachment"
             />
 
-            <div v-if="inlineComposeExpanded" class="mt-2 flex flex-wrap items-center gap-1">
-              <div class="relative">
+            <div v-if="inlineComposeExpanded" class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-line-soft/60 pt-2.5">
+              <div ref="attachMenuRoot" class="relative">
                 <button
                   type="button"
-                  class="btn btn-xs bg-base-100 px-1.5 text-dim hover:bg-base-200 hover:text-base-content"
+                  class="btn btn-xs bg-base-100 px-2 text-dim hover:bg-base-200 hover:text-base-content"
                   :title="t('compose.attach')"
                   :disabled="!currentPublisher || submitting"
                   @click="attachMenuOpen = !attachMenuOpen"
@@ -103,7 +121,7 @@
 
               <select
                 v-model="visibility"
-                class="select select-xs ml-1 w-auto max-w-28 text-2xs text-dim"
+                class="select select-xs w-auto max-w-28 text-2xs text-dim"
                 :title="t('compose.visibility')"
                 :disabled="submitting"
                 @change="compose.markDirty"
@@ -118,7 +136,7 @@
 
               <button
                 type="button"
-                class="btn btn-xs bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
+                class="btn btn-quiet btn-xs"
                 :disabled="submitting"
                 @click="cancelInlineCompose"
               >
@@ -142,42 +160,50 @@
           @change="onLocalFilesPicked"
         >
       </section>
-      <AppPromoBanner />
 
       <!--
-        The controls above the list: which shelf you are reading, and how it
-        is ordered. Both are tonal chips so they weigh the same as a tag and
-        neither competes with the posts below.
+        Unified feed toolbar: one segmented shelf switcher on the left and,
+        when browsing Explore, a matching compact sort toggle on the right.
+        Keeping both inside segmented tracks separates feed navigation from
+        inline post tags (`.chip`).
       -->
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div class="flex flex-wrap items-center gap-1.5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div
+          class="segmented scrollbar-none max-w-full overflow-x-auto"
+          role="group"
+          :aria-label="t('nav.explore')"
+        >
           <button
             v-for="tab in timelineFilterTabs"
             :key="tab.value ?? 'explore'"
             type="button"
-            class="chip"
-            :class="timelineFilter === tab.value ? 'chip-active' : ''"
+            class="segmented-item"
+            :class="timelineFilter === tab.value ? 'segmented-item-active' : ''"
             :aria-pressed="timelineFilter === tab.value"
             @click="changeTimelineFilter(tab.value)"
           >
-            <component :is="tab.icon" class="size-3 shrink-0" aria-hidden="true" />
+            <component :is="tab.icon" class="size-3.5 shrink-0" aria-hidden="true" />
             {{ tab.label }}
           </button>
         </div>
 
-        <div v-if="timelineFilter === null" class="flex items-center gap-2">
-          <IconSlidersHorizontal class="size-3.5 shrink-0 text-faint" aria-hidden="true" />
-          <label class="eyebrow" for="ranking-mode">{{ t("home.rankingMode") }}</label>
-          <select
-            id="ranking-mode"
-            :value="timelineMode"
-            class="select select-xs w-auto text-2xs text-dim"
-            @change="changeTimelineMode"
+        <div
+          v-if="timelineFilter === null"
+          class="segmented segmented-sm"
+          role="group"
+          :aria-label="t('home.rankingMode')"
+        >
+          <button
+            v-for="mode in timelineModes"
+            :key="mode.value"
+            type="button"
+            class="segmented-item"
+            :class="timelineMode === mode.value ? 'segmented-item-active' : ''"
+            :aria-pressed="timelineMode === mode.value"
+            @click="changeTimelineMode(mode.value)"
           >
-            <option v-for="mode in timelineModes" :key="mode.value" :value="mode.value">
-              {{ mode.label }}
-            </option>
-          </select>
+            {{ mode.label }}
+          </button>
         </div>
       </div>
 
@@ -218,7 +244,7 @@
 
         <div
           ref="loadMoreSentinel"
-          class="flex flex-col items-center justify-center gap-2 rounded-card bg-base-200/40 px-6 py-4"
+          class="flex flex-col items-center justify-center gap-2 py-5"
         >
           <div v-if="fetchingMore" class="flex items-center gap-2 text-2xs text-faint">
             <span class="dot dot-live bg-primary" aria-hidden="true" />
@@ -276,7 +302,6 @@ import {
   IconImage,
   IconPaperclip,
   IconRss,
-  IconSlidersHorizontal,
   IconUsers,
   IconVideo,
   IconX,
@@ -327,8 +352,9 @@ const timelineFilterTabs = computed(() => [
   { value: "friends", label: t("home.filterFriends"), icon: IconUsers },
 ]);
 
-function changeTimelineMode(event: Event) {
-  timelineMode.value = (event.target as HTMLSelectElement).value;
+function changeTimelineMode(mode: string) {
+  if (timelineMode.value === mode) return;
+  timelineMode.value = mode;
   cursor.value = null;
   hasMore.value = true;
   void refreshAsyncData();
@@ -363,10 +389,17 @@ const inlineComposeExpanded = ref(false);
 const inlineComposeError = ref("");
 const publisherModalOpen = ref(false);
 const attachMenuOpen = ref(false);
+const attachMenuRoot = ref<HTMLElement | null>(null);
 const filePickerOpen = ref(false);
 const localFileAccept = ref("*/*");
 const contentRef = ref<HTMLTextAreaElement | null>(null);
 const localFileInput = ref<HTMLInputElement | null>(null);
+
+function closeAttachMenuOutside(event: MouseEvent) {
+  if (attachMenuOpen.value && !attachMenuRoot.value?.contains(event.target as Node)) {
+    attachMenuOpen.value = false;
+  }
+}
 
 // The attach menu is one list, so the buttons and the options that call them
 // cannot drift apart as the set of sources changes.
@@ -378,9 +411,14 @@ const attachOptions = [
 ];
 
 onMounted(() => {
+  document.addEventListener("click", closeAttachMenuOutside);
   if (isAuthenticated.value && publishers.value.length === 0) {
     void loadComposePublishers();
   }
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", closeAttachMenuOutside);
 });
 
 async function loadComposePublishers() {

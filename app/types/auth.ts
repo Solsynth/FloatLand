@@ -665,26 +665,26 @@ export const SpellInfoSchema = z.object({
 export type SpellInfo = z.infer<typeof SpellInfoSchema>;
 
 export const SnAccountStatusSchema = z.object({
-  type: z.number(),
-  label: z.string(),
-  symbol: z.string().optional(),
+  type: z.union([z.number(), z.string()]),
+  label: z.string().nullish(),
+  symbol: z.string().nullish(),
   isOnline: z.boolean(),
   isAutomated: z.boolean(),
-  appIdentifier: z.string().optional(),
+  appIdentifier: z.string().nullish(),
 });
 export type SnAccountStatus = z.infer<typeof SnAccountStatusSchema>;
 
 export const SnAccountActivitySchema = z.object({
-  type: z.number(),
-  manualId: z.string().optional(),
-  title: z.string().optional(),
-  titleUrl: z.string().optional(),
-  subtitle: z.string().optional(),
-  subtitleUrl: z.string().optional(),
-  caption: z.string().optional(),
-  largeImage: z.string().optional(),
-  smallImage: z.string().optional(),
-  meta: z.record(z.string(), z.unknown()).optional(),
+  type: z.union([z.number(), z.string()]),
+  manualId: z.string().nullish(),
+  title: z.string().nullish(),
+  titleUrl: z.string().nullish(),
+  subtitle: z.string().nullish(),
+  subtitleUrl: z.string().nullish(),
+  caption: z.string().nullish(),
+  largeImage: z.string().nullish(),
+  smallImage: z.string().nullish(),
+  meta: z.record(z.string(), z.unknown()).nullish(),
 });
 export type SnAccountActivity = z.infer<typeof SnAccountActivitySchema>;
 
@@ -692,7 +692,7 @@ export const SnAccountTimelineItemSchema = z.object({
   id: z.string(),
   eventType: z.number(),
   createdAt: z.string(),
-  status: SnAccountStatusSchema.optional(),
-  activity: SnAccountActivitySchema.optional(),
+  status: SnAccountStatusSchema.nullish(),
+  activity: SnAccountActivitySchema.nullish(),
 });
 export type SnAccountTimelineItem = z.infer<typeof SnAccountTimelineItemSchema>;

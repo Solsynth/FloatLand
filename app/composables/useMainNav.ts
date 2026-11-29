@@ -1,4 +1,10 @@
-import { IconCompass, IconBuilding, IconTag, IconFolder } from "#components";
+import {
+  IconCompass,
+  IconBuilding,
+  IconTag,
+  IconFolder,
+  IconStore,
+} from "#components";
 import type { Component } from "vue";
 
 export interface PrimaryNavItem {
@@ -9,18 +15,41 @@ export interface PrimaryNavItem {
   match: string;
 }
 
+export interface PrimaryNavGroup {
+  key: string;
+  labelKey: string;
+  items: PrimaryNavItem[];
+}
+
 /**
- * The explorer's nav. It is deliberately short: this surface reads content, so
- * every entry is a way *into* posts, and anything that is not a reading surface
- * (wallets, support, backstage consoles) does not belong here.
+ * The explorer's nav, organized into two parts:
+ * 1. Social — reading surfaces for posts, realms, categories, and tags.
+ * 2. Marketplace — public plugin & mini-app catalog.
  */
 export function useMainNav() {
-  const items = computed<PrimaryNavItem[]>(() => [
-    { icon: IconCompass, labelKey: "nav.explore", href: "/", match: "/" },
-    { icon: IconBuilding, labelKey: "nav.realms", href: "/realms", match: "/realms" },
-    { icon: IconFolder, labelKey: "nav.categories", href: "/categories", match: "/categories" },
-    { icon: IconTag, labelKey: "nav.tags", href: "/tags", match: "/tags" },
+  const groups = computed<PrimaryNavGroup[]>(() => [
+    {
+      key: "social",
+      labelKey: "nav.social",
+      items: [
+        { icon: IconCompass, labelKey: "nav.timeline", href: "/", match: "/" },
+        { icon: IconBuilding, labelKey: "nav.realms", href: "/realms", match: "/realms" },
+        { icon: IconFolder, labelKey: "nav.categories", href: "/categories", match: "/categories" },
+        { icon: IconTag, labelKey: "nav.tags", href: "/tags", match: "/tags" },
+      ],
+    },
+    {
+      key: "marketplace",
+      labelKey: "nav.marketplace",
+      items: [
+        { icon: IconStore, labelKey: "nav.marketplace", href: "/marketplace", match: "/marketplace" },
+      ],
+    },
   ]);
 
-  return { items };
+  const items = computed<PrimaryNavItem[]>(() =>
+    groups.value.flatMap((group) => group.items),
+  );
+
+  return { groups, items };
 }
