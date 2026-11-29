@@ -111,10 +111,11 @@
             v-if="shelf.items?.length"
             class="flex gap-3 overflow-x-auto pb-2 snap-x"
           >
-            <div
+            <NuxtLink
               v-for="entry in shelf.items"
               :key="entry.id"
-              class="w-32 sm:w-36 shrink-0 snap-start space-y-1.5"
+              :to="entry.catalog_item ? `/share/m/${encodeURIComponent(entry.catalog_item.urn || entry.catalog_item.id)}` : undefined"
+              class="w-32 sm:w-36 shrink-0 snap-start space-y-1.5 group block"
             >
               <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-base-200 border border-base-300/60">
                 <FileImage
@@ -141,7 +142,7 @@
                   type="button"
                   class="absolute top-1.5 right-1.5 grid h-5 w-5 cursor-pointer place-items-center rounded-md bg-black/70 text-white backdrop-blur-sm transition hover:bg-black/85"
                   aria-label="View full note"
-                  @click.stop="openNote(entry)"
+                  @click.prevent.stop="openNote(entry)"
                 >
                   <IconMessageSquare class="size-3" />
                 </button>
@@ -168,12 +169,12 @@
                   type="button"
                   class="w-full cursor-pointer text-left text-[11px] text-base-content/70 line-clamp-2 italic hover:text-base-content"
                   aria-label="View full note"
-                  @click.stop="openNote(entry)"
+                  @click.prevent.stop="openNote(entry)"
                 >
                   “{{ entry.note }}”
                 </button>
               </div>
-            </div>
+            </NuxtLink>
           </div>
         </div>
       </section>

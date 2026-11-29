@@ -3171,10 +3171,13 @@ export async function getPublicApp(slug: string): Promise<PublicApp> {
 
 import type {
   PulsarRewind,
+  PulsarReview,
+  PulsarReviewStats,
   PulsarScrobble,
   PulsarSession,
   PulsarShelf,
   PulsarStats,
+  PulsarUnifiedMedia,
 } from "~/types/pulsar";
 
 export async function fetchPulsarUserStats(name: string): Promise<PulsarStats | null> {
@@ -3238,6 +3241,113 @@ export async function fetchPulsarUserRewind(name: string, year: number): Promise
   } catch {
     return null;
   }
+}
+
+export async function fetchPulsarMedia(id: string): Promise<PulsarUnifiedMedia | null> {
+  try {
+    const res = await apiFetch(`/pulsar/m/${encodeURIComponent(id)}`, { skipAuth: true });
+    return (await res.json()) as PulsarUnifiedMedia;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarMediaReviews(
+  catalogId: string,
+  take = 20,
+): Promise<{ items: PulsarReview[]; total: number }> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId, take: String(take) });
+    const res = await apiFetch(`/pulsar/reviews?${qs.toString()}`, { skipAuth: true });
+    const total = Number(res.headers.get("X-Total") || 0);
+    const data = await res.json();
+    const items = Array.isArray(data)
+      ? (data as PulsarReview[])
+      : Array.isArray(data?.items)
+        ? (data.items as PulsarReview[])
+        : [];
+    return { items, total: total || items.length };
+  } catch {
+    return { items: [], total: 0 };
+  }
+}
+
+export async function fetchPulsarMediaReviewStats(catalogId: string): Promise<PulsarReviewStats | null> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId });
+    const res = await apiFetch(`/pulsar/reviews/stats?${qs.toString()}`, { skipAuth: true });
+    return (await res.json()) as PulsarReviewStats;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarMyReview(catalogId: string): Promise<PulsarReview | null> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId });
+    const res = await apiFetch(`/pulsar/reviews/me?${qs.toString()}`);
+    return (await res.json()) as PulsarReview;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePulsarReview(payload: {
+  catalog_id: string;
+  rating?: number;
+  body?: string;
+}): Promise<PulsarReview> {
+  const res = await apiFetch("/pulsar/reviews", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return (await res.json()) as PulsarReview;
+}
+
+export async function deletePulsarReview(reviewId: string): Promise<void> {
+  await apiFetch(`/pulsar/reviews/${encodeURIComponent(reviewId)}`, { method: "DELETE" });
+}
+
+export async function fetchPulsarMyCollections(take = 50): Promise<PulsarShelf[]> {
+  try {
+    const res = await apiFetch(`/pulsar/collections?take=${take}`);
+    const data = await res.json();
+    return Array.isArray(data)
+      ? (data as PulsarShelf[])
+      : Array.isArray(data?.items)
+        ? (data.items as PulsarShelf[])
+        : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function addPulsarFavourite(payload: {
+  catalog_id: string;
+  domain: string;
+  title: string;
+  urn?: string;
+}): Promise<void> {
+  await apiFetch("/pulsar/collections/favourites", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function removePulsarFavourite(catalogId: string): Promise<void> {
+  await apiFetch(`/pulsar/collections/favourites/${encodeURIComponent(catalogId)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function addPulsarCollectionItem(
+  collectionId: string,
+  payload: { catalog_id: string; urn?: string; title: string },
+): Promise<void> {
+  await apiFetch(`/pulsar/collections/${encodeURIComponent(collectionId)}/items`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function fetchSurvey(surveyId: string): Promise<SurveyWithStats> {

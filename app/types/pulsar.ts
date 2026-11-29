@@ -89,3 +89,59 @@ export interface PulsarRewind {
   domains?: PulsarDomainStat[]
   top_items?: PulsarRewindTopItem[]
 }
+
+export interface PulsarExternalLink {
+  platform: string
+  label: string
+  url: string
+}
+
+export interface PulsarAlbumTrack {
+  recording_mbid?: string
+  title: string
+  artist?: string
+  disc?: number
+  position?: number
+  length_ms?: number
+}
+
+export interface PulsarUnifiedMedia {
+  id: string
+  urn: string
+  domain: string
+  slug: string
+  title: string
+  subtitle?: string
+  caption?: string
+  description?: string
+  artwork_url?: string
+  banner_url?: string
+  duration_seconds?: number
+  release_date?: string
+  genres?: string[]
+  external_ids?: Record<string, string>
+  external_links?: PulsarExternalLink[]
+  tracks?: PulsarAlbumTrack[]
+  bio?: string
+  bio_source?: string
+  image_url?: string
+  share_url?: string
+  scrobble_count: number
+  active_listener_count: number
+}
+
+export interface PulsarReview {
+  id: string
+  account_id: string
+  catalog_id: string
+  rating?: number | null
+  body?: string | null
+  created_at: string
+  updated_at?: string
+}
+
+export interface PulsarReviewStats {
+  average?: number
+  average_rating?: number
+  count: number
+}
