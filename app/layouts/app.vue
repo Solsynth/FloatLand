@@ -23,13 +23,13 @@
         class="mx-auto flex h-14 w-full max-w-5xl items-center gap-5 px-page sm:px-page-wide"
       >
         <NuxtLink
-          to="/"
+          :to="brandContext.to"
           class="group flex shrink-0 items-center gap-2.5"
-          aria-label="Solar Network"
+          :aria-label="`Solar Network · ${brandContext.label}`"
         >
           <span class="brand-mark brand-mark-live h-[21px] w-[21px] shrink-0" aria-hidden="true" />
           <span class="text-[12.5px] font-bold tracking-[0.14em] text-base-content">
-            EXPLORE
+            {{ brandContext.label }}
           </span>
         </NuxtLink>
 
@@ -299,6 +299,16 @@ const legalLinks = [
 // to be exact — otherwise the feed tab would light up on every page.
 const isActive = (match: string) =>
   match === "/" ? route.path === "/" : route.path === match || route.path.startsWith(`${match}/`);
+
+const brandContext = computed(() => {
+  const activeGroup = groups.value.find((group) =>
+    group.items.some((item) => isActive(item.match)),
+  );
+  if (activeGroup?.key === "marketplace") {
+    return { label: "WATT", to: "/marketplace" };
+  }
+  return { label: "SOCIAL", to: "/" };
+});
 
 function leadItemInGroup(group: PrimaryNavGroup) {
   return group.items.find((item) => isActive(item.match)) ?? group.items[0]!;
