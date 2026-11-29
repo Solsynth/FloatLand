@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { IconChevronLeft, IconChevronRight, IconRotateCw } from "#components";
+import {
+  IconArrowDownWideNarrow,
+  IconArrowUpNarrowWide,
+  IconChevronLeft,
+  IconChevronRight,
+  IconPackage,
+  IconRotateCw,
+} from "#components";
 import type { MarketplaceApp } from "~/types/marketplace";
 import {
   fetchMarketplaceApps,
+  getProductDescription,
   getProductName,
   getPublisherDisplayName,
   getReleasePublishedAt,
@@ -28,6 +36,12 @@ const pageSize = 20;
 
 const sort = ref<"updated_at" | "name" | "created_at">("updated_at");
 const order = ref<"desc" | "asc">("desc");
+
+const sortOptions = computed(() => [
+  { value: "updated_at" as const, label: t("catalog.sortUpdated") },
+  { value: "name" as const, label: t("catalog.sortName") },
+  { value: "created_at" as const, label: t("catalog.sortCreated") },
+]);
 
 const offset = computed(() => page.value * pageSize);
 const lastPage = computed(() => Math.max(0, Math.ceil(total.value / pageSize) - 1));
@@ -56,6 +70,10 @@ function go(next: number) {
   void load();
 }
 
+function toggleOrder() {
+  order.value = order.value === "desc" ? "asc" : "desc";
+}
+
 watch([sort, order], () => {
   page.value = 0;
   void load();
@@ -63,6 +81,10 @@ watch([sort, order], () => {
 
 function productName(app: MarketplaceApp): string {
   return getProductName(app.product, locale.value);
+}
+
+function productDescription(app: MarketplaceApp): string {
+  return getProductDescription(app.product, locale.value);
 }
 
 function publisherName(app: MarketplaceApp): string {
@@ -83,107 +105,176 @@ onMounted(load);
     <div class="page-measure min-w-0">
       <PageHeader :title="t('catalog.title')" :description="t('catalog.description')">
         <template #actions>
-          <label class="flex items-center gap-1.5 text-2xs text-faint whitespace-nowrap">
-            <span>{{ t("catalog.sort") }}</span>
-            <select v-model="sort" class="select select-xs control-select">
-              <option value="updated_at">{{ t("catalog.sortUpdated") }}</option>
-              <option value="name">{{ t("catalog.sortName") }}</option>
-              <option value="created_at">{{ t("catalog.sortCreated") }}</option>
-            </select>
-          </label>
-          <label class="flex items-center gap-1.5 text-2xs text-faint whitespace-nowrap">
-            <span>{{ t("catalog.order") }}</span>
-            <select v-model="order" class="select select-xs control-select">
-              <option value="desc">{{ t("catalog.descending") }}</option>
-              <option value="asc">{{ t("catalog.ascending") }}</option>
-            </select>
-          </label>
-          <IconButton :label="t('common.refresh')" :disabled="loading" @click="load">
-            <IconRotateCw class="size-3.5" :class="{ 'animate-spin': loading }" aria-hidden="true" />
-          </IconButton>
+          <span v-if="!loading && total > 0" class="mono-id">
+            {{ t("catalog.total", { n: total }) }}
+          </span>
         </template>
       </PageHeader>
 
-      <p v-if="error" class="note note-error mb-4">{{ error }}</p>
-
-      <ConsolePanel
-        :title="t('catalog.latest')"
-        :note="loading ? undefined : t('catalog.total', { n: total })"
-      >
-        <LoadingSkeleton v-if="loading" :rows="6" variant="rows" />
-
-        <div v-else-if="!apps.length" class="py-6">
-          <p class="voice">{{ t("catalog.empty") }}</p>
-          <p class="voice mt-1 text-[12px] text-faint">{{ t("catalog.emptyBody") }}</p>
+      <!-- Unified sort & refresh bar -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div
+          class="segmented segmented-sm scrollbar-none max-w-full overflow-x-auto"
+          role="group"
+          :aria-label="t('catalog.sort')"
+        >
+          <button
+            v-for="opt in sortOptions"
+            :key="opt.value"
+            type="button"
+            class="segmented-item"
+            :class="sort === opt.value ? 'segmented-item-active' : ''"
+            :aria-pressed="sort === opt.value"
+            @click="sort = opt.value"
+          >
+            {{ opt.label }}
+          </button>
         </div>
 
-        <ul v-else class="flex flex-col gap-2">
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="btn btn-xs h-7 gap-1.5 rounded-chip bg-base-200/75 px-2.5 text-2xs text-dim hover:bg-base-300 hover:text-base-content"
+            :title="order === 'desc' ? t('catalog.descending') : t('catalog.ascending')"
+            :aria-label="order === 'desc' ? t('catalog.descending') : t('catalog.ascending')"
+            @click="toggleOrder"
+          >
+            <IconArrowDownWideNarrow v-if="order === 'desc'" class="size-3.5" aria-hidden="true" />
+            <IconArrowUpNarrowWide v-else class="size-3.5" aria-hidden="true" />
+            <span>{{ order === "desc" ? t("catalog.descending") : t("catalog.ascending") }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-quiet btn-xs h-7 px-2"
+            :title="t('common.refresh')"
+            :aria-label="t('common.refresh')"
+            :disabled="loading"
+            @click="load"
+          >
+            <IconRotateCw class="size-3.5" :class="{ 'animate-spin': loading }" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <p v-if="error" class="note note-error mb-4">{{ error }}</p>
+
+      <!-- Loading skeleton grid -->
+      <div
+        v-if="loading"
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        aria-busy="true"
+        :aria-label="t('common.loading')"
+      >
+        <div v-for="i in 6" :key="i" class="plate p-4">
+          <div class="flex items-start gap-3">
+            <span class="skeleton size-10 shrink-0 rounded-chip" aria-hidden="true" />
+            <div class="min-w-0 flex-1 space-y-2 pt-0.5">
+              <span class="skeleton h-3.5 w-32" aria-hidden="true" />
+              <span class="skeleton h-2.5 w-20" aria-hidden="true" />
+            </div>
+          </div>
+          <div class="mt-3.5 space-y-2">
+            <span class="skeleton h-2.5 w-full" aria-hidden="true" />
+            <span class="skeleton h-2.5 w-2/3" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div
+        v-else-if="!apps.length"
+        class="plate flex flex-col items-center gap-2 px-6 py-14 text-center"
+      >
+        <div class="grid size-10 place-items-center rounded-chip bg-base-100/80">
+          <IconPackage class="size-5 text-faint" aria-hidden="true" />
+        </div>
+        <p class="text-sm font-semibold text-base-content">{{ t("catalog.empty") }}</p>
+        <p class="voice max-w-xs text-xs">{{ t("catalog.emptyBody") }}</p>
+      </div>
+
+      <!-- Catalog grid -->
+      <template v-else>
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <li
             v-for="app in apps"
             :key="app.product.id"
-            class="rounded-chip bg-raised transition-colors hover:bg-raised-hover"
+            class="plate lift flex overflow-hidden transition-colors hover:bg-raised-hover"
           >
             <NuxtLink
               :to="`/marketplace/${app.product.slug || app.product.id}`"
-              class="flex items-start gap-3 p-3.5"
+              class="flex w-full flex-col p-4"
             >
-              <AppMark :picture="app.product.icon" :name="productName(app)" flat />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-baseline justify-between gap-3">
-                  <p class="min-w-0 truncate text-[13px] font-semibold text-base-content">
+              <div class="flex items-start gap-3">
+                <AppMark :picture="app.product.icon" :name="productName(app)" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-bold text-base-content">
                     {{ productName(app) }}
                   </p>
-                  <p v-if="app.latest" class="shrink-0 font-mono text-xs tabular-nums text-dim">
-                    {{ app.latest.version }}
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <p class="text-2xs text-faint">
+                  <p class="truncate text-2xs text-faint">
                     {{ t("product.by", { publisher: publisherName(app) }) }}
                   </p>
-                  <p v-if="app.latest" class="shrink-0 text-2xs text-faint">
-                    {{ t("catalog.published", { when: releaseTime(app) }) }}
-                  </p>
-                  <p v-else class="shrink-0 text-2xs text-faint">
-                    {{ t("catalog.unreleased") }}
-                  </p>
                 </div>
+              </div>
+
+              <p
+                v-if="productDescription(app)"
+                class="mt-3 line-clamp-2 text-xs leading-relaxed text-dim"
+              >
+                {{ productDescription(app) }}
+              </p>
+
+              <div class="mt-auto flex items-center justify-between gap-2 pt-3.5">
+                <span
+                  v-if="app.latest"
+                  class="chip !bg-base-100 !px-2 !py-0.5 font-mono !text-[11px] text-base-content"
+                >
+                  {{ app.latest.version }}
+                </span>
+                <span v-else class="text-2xs text-faint">
+                  {{ t("catalog.unreleased") }}
+                </span>
+
+                <span v-if="app.latest && releaseTime(app)" class="truncate text-2xs text-faint">
+                  {{ t("catalog.published", { when: releaseTime(app) }) }}
+                </span>
               </div>
             </NuxtLink>
           </li>
         </ul>
 
-        <template #footer>
-          <div class="flex items-center justify-between text-2xs text-faint">
-            <span />
-            <div class="flex items-center gap-3">
-              <span v-if="!loading" class="tabular-nums">
-                {{ Math.min(offset + 1, total) }}–{{ Math.min(offset + pageSize, total) }} / {{ total }}
-              </span>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs px-1 text-dim disabled:text-faint"
-                :aria-label="t('common.previous')"
-                :title="t('common.previous')"
-                :disabled="page === 0 || loading"
-                @click="go(page - 1)"
-              >
-                <IconChevronLeft class="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs px-1 text-dim disabled:text-faint"
-                :aria-label="t('common.next')"
-                :title="t('common.next')"
-                :disabled="page >= lastPage || loading"
-                @click="go(page + 1)"
-              >
-                <IconChevronRight class="size-4" aria-hidden="true" />
-              </button>
-            </div>
+        <!-- Pagination -->
+        <div
+          v-if="total > pageSize"
+          class="mt-5 flex items-center justify-between text-2xs text-faint"
+        >
+          <span class="mono-id">
+            {{ Math.min(offset + 1, total) }}–{{ Math.min(offset + pageSize, total) }} / {{ total }}
+          </span>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-quiet btn-xs px-1.5"
+              :aria-label="t('common.previous')"
+              :title="t('common.previous')"
+              :disabled="page === 0 || loading"
+              @click="go(page - 1)"
+            >
+              <IconChevronLeft class="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="btn btn-quiet btn-xs px-1.5"
+              :aria-label="t('common.next')"
+              :title="t('common.next')"
+              :disabled="page >= lastPage || loading"
+              @click="go(page + 1)"
+            >
+              <IconChevronRight class="size-4" aria-hidden="true" />
+            </button>
           </div>
-        </template>
-      </ConsolePanel>
+        </div>
+      </template>
     </div>
   </NuxtLayout>
 </template>

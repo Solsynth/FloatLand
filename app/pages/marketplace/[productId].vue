@@ -4,6 +4,8 @@ import {
   IconArrowLeft,
   IconDownload,
   IconExternalLink,
+  IconLayers,
+  IconFileText,
 } from "#components";
 import type {
   MarketplaceArtifact,
@@ -49,6 +51,10 @@ const description = computed(() =>
 
 const publisherName = computed(() =>
   getPublisherDisplayName(detail.value?.publisher),
+);
+
+const hasBanner = computed(() =>
+  Boolean(detail.value?.product.background?.id || detail.value?.product.background?.url),
 );
 
 const publishedChannels = computed(() =>
@@ -109,7 +115,7 @@ function targetLabel(platform?: string, arch?: string): string {
 }
 
 function artifactUrl(artifact: MarketplaceArtifact): string | undefined {
-  return getDownloadUrl(artifact);
+  return getArtifactDownloadUrl(artifact);
 }
 
 function artifactName(artifact: MarketplaceArtifact): string {
@@ -163,265 +169,277 @@ onMounted(load);
 
 <template>
   <NuxtLayout name="app">
-    <div class="min-w-0">
+    <div class="page-measure min-w-0">
+      <!-- Back link -->
+      <div class="mb-4">
+        <NuxtLink to="/marketplace" class="btn btn-quiet btn-xs gap-1.5">
+          <IconArrowLeft class="size-3.5" aria-hidden="true" />
+          <span>{{ t("product.backToCatalog") }}</span>
+        </NuxtLink>
+      </div>
+
       <!-- Error State -->
-      <p v-if="error" class="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
-        <span class="note note-error mb-4 block">{{ error }}</span>
-      </p>
+      <p v-if="error" class="note note-error mb-4">{{ error }}</p>
 
       <!-- Missing / 404 State -->
-      <div v-if="missing" class="mx-auto max-w-[1440px] px-4 py-10 sm:px-7">
+      <div v-if="missing" class="plate flex flex-col items-center gap-3 px-6 py-14 text-center">
         <p class="voice">{{ t("product.notFound") }}</p>
-        <NuxtLink to="/marketplace" class="btn btn-ghost btn-sm mt-4">
+        <NuxtLink to="/marketplace" class="btn btn-quiet btn-xs">
           {{ t("product.backToCatalog") }}
         </NuxtLink>
       </div>
 
       <!-- Loading State -->
-      <div v-else-if="loading" class="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
-        <LoadingSkeleton :rows="5" variant="rows" />
+      <div v-else-if="loading" class="space-y-4">
+        <div class="plate p-6" aria-busy="true">
+          <div class="flex items-start gap-4">
+            <span class="skeleton size-14 shrink-0 rounded-chip" aria-hidden="true" />
+            <div class="min-w-0 flex-1 space-y-2.5 pt-1">
+              <span class="skeleton h-5 w-48" aria-hidden="true" />
+              <span class="skeleton h-3 w-32" aria-hidden="true" />
+            </div>
+          </div>
+          <div class="mt-5 space-y-2">
+            <span class="skeleton h-3 w-full" aria-hidden="true" />
+            <span class="skeleton h-3 w-3/4" aria-hidden="true" />
+          </div>
+        </div>
+        <LoadingSkeleton :rows="3" variant="rows" />
       </div>
 
       <!-- Product Content -->
-      <template v-else-if="detail">
-        <!-- 16:7 Banner: snapped to screen edge -->
-        <div
-          v-if="detail.product.background?.id || detail.product.background?.url"
-          class="relative w-full aspect-[16/7] max-h-80 overflow-hidden bg-base-200"
-        >
-          <FileImage
-            :file="detail.product.background"
-            :alt="productName"
-            class="h-full w-full object-cover"
-          />
-          <!-- Seamless fade into base surface at bottom -->
+      <div v-else-if="detail" class="space-y-4">
+        <!-- Product Hero Plate -->
+        <section class="plate rise overflow-hidden">
           <div
-            class="absolute inset-0 bg-gradient-to-t from-base-100 via-base-100/30 to-transparent pointer-events-none"
-          />
-          <!-- Back button pinned inside banner -->
-          <NuxtLink
-            to="/marketplace"
-            class="absolute top-4 left-4 sm:top-6 sm:left-7 z-10 inline-flex items-center gap-1.5 rounded-full bg-base-100/80 hover:bg-base-100 backdrop-blur px-3 py-1.5 text-2xs font-medium text-base-content transition-colors"
+            v-if="hasBanner"
+            class="relative aspect-[16/6] max-h-60 w-full overflow-hidden bg-base-200"
           >
-            <IconArrowLeft class="size-3.5" aria-hidden="true" />
-            <span>{{ t("product.backToCatalog") }}</span>
-          </NuxtLink>
-        </div>
-
-        <!-- Main Page Content -->
-        <div
-          class="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-7"
-          :class="detail.product.background?.id || detail.product.background?.url ? '-mt-10 sm:-mt-14 relative z-10' : 'pt-6 sm:pt-8'"
-        >
-          <!-- Standalone back button when no banner is present -->
-          <NuxtLink
-            v-if="!detail.product.background?.id && !detail.product.background?.url"
-            to="/marketplace"
-            class="mb-6 inline-flex items-center gap-1.5 text-2xs text-faint transition-colors hover:text-dim"
-          >
-            <IconArrowLeft class="size-3.5" aria-hidden="true" />
-            <span>{{ t("product.backToCatalog") }}</span>
-          </NuxtLink>
-
-          <!-- Product Hero Header -->
-          <header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between pb-8 mb-8 border-b border-line-soft">
-            <div class="flex items-start gap-4 min-w-0 flex-1">
-              <AppMark
-                :picture="detail.product.icon"
-                :name="productName"
-                size="lg"
-                class="shrink-0 ring-4 ring-base-100 shadow-md bg-base-100"
-              />
-              <div class="min-w-0 flex-1">
-                <h1 class="title text-2xl font-bold text-base-content sm:text-3xl tracking-tight">
-                  {{ productName }}
-                </h1>
-                <p class="mt-1 text-2xs text-faint">
-                  <NuxtLink
-                    v-if="detail.publisher?.name"
-                    :to="`/publishers/${detail.publisher.name}`"
-                    class="hover:underline"
-                  >
-                    {{ t("product.by", { publisher: publisherName }) }}
-                  </NuxtLink>
-                  <span v-else>{{ t("product.by", { publisher: publisherName }) }}</span>
-                  <span class="mx-1 text-line">·</span>
-                  <span class="font-mono">{{ detail.product.slug }}</span>
-                </p>
-                <p class="voice mt-3 max-w-2xl text-sm leading-relaxed text-dim">
-                  {{ description || t("product.noDescription") }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Big Download Button with auto-selection -->
-            <div class="shrink-0 flex flex-col items-start lg:items-end gap-2">
-              <div v-if="match.release" class="text-left lg:text-right">
-                <p class="text-2xs uppercase tracking-[0.16em] text-faint">{{ t("catalog.latest") }}</p>
-                <p class="mt-0.5 font-mono text-xs text-base-content">{{ match.release.version }}</p>
-              </div>
-
-              <a
-                v-if="match.artifact && artifactUrl(match.artifact)"
-                :href="artifactUrl(match.artifact)"
-                :download="artifactName(match.artifact)"
-                class="btn btn-primary btn-md gap-2 px-6 shadow-md hover:shadow-lg transition-all text-sm font-medium w-full sm:w-auto"
-              >
-                <IconDownload class="size-4" aria-hidden="true" />
-                <span>{{ downloadButtonLabel }}</span>
-              </a>
-              <button
-                v-else
-                type="button"
-                disabled
-                class="btn btn-primary btn-md btn-disabled gap-2 px-6 w-full sm:w-auto"
-              >
-                <IconDownload class="size-4" aria-hidden="true" />
-                <span>{{ t("product.downloadUnavailable") }}</span>
-              </button>
-
-              <div
-                v-if="match.artifact"
-                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-faint"
-              >
-                <span class="chip font-mono text-dim">{{ match.targetLabel }}</span>
-                <span
-                  v-if="artifactName(match.artifact)"
-                  class="max-w-[200px] truncate"
-                  :title="artifactName(match.artifact)"
-                >
-                  {{ artifactName(match.artifact) }}
-                </span>
-                <a
-                  v-if="totalArtifactsCount > 1"
-                  href="#channels"
-                  class="link-quiet ml-1 underline hover:text-dim"
-                >
-                  {{ t("product.otherPlatforms") }}
-                </a>
-              </div>
-            </div>
-          </header>
-
-          <!-- Previews strip -->
-          <div v-if="detail.product.previews?.length" class="mb-8">
-            <div class="flex gap-3 overflow-x-auto pb-2">
-              <div
-                v-for="preview in detail.product.previews"
-                :key="preview.id || preview.url"
-                class="h-40 w-64 shrink-0 overflow-hidden rounded-box bg-base-200"
-              >
-                <FileImage :file="preview" :alt="preview.name ?? ''" class="h-full w-full object-cover" />
-              </div>
-            </div>
+            <FileImage
+              :file="detail.product.background"
+              :alt="productName"
+              class="size-full object-cover"
+            />
           </div>
 
-          <!-- Channels & Releases section -->
-          <div id="channels" class="space-y-6">
-            <ConsolePanel
-              :title="t('product.channels')"
-              :note="t('product.targets', { n: channels.length })"
-            >
-              <p v-if="!publishedChannels.length" class="voice py-4 text-[12px]">
-                {{ t("product.noReleases") }}
-              </p>
-              <ul v-else class="flex flex-col gap-2">
-                <li
-                  v-for="channel in publishedChannels"
-                  :key="channel.id"
-                  class="rounded-chip bg-raised p-3.5"
-                >
-                  <div class="flex items-baseline justify-between gap-3">
-                    <p class="min-w-0 truncate text-[13px] font-semibold text-base-content">
-                      {{ channelLabel(channel) }}
-                      <span
-                        v-if="channel.name !== channelLabel(channel)"
-                        class="ml-1.5 font-mono text-2xs text-faint font-normal"
-                      >
-                        {{ channel.name }}
-                      </span>
-                    </p>
-                    <p v-if="channel.latest" class="shrink-0 font-mono text-xs text-dim">
-                      {{ channel.latest.version }}
-                    </p>
-                  </div>
-                  <p v-if="channel.latest" class="text-2xs text-faint mt-0.5">
-                    {{ releaseTitleText(channel.latest) }}
-                    <span class="mx-1 text-line">·</span>
-                    {{ formatDate(getReleasePublishedAt(channel.latest)) }}
-                  </p>
-                  <div v-if="channel.latest?.artifacts?.length" class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <a
-                      v-for="artifact in channel.latest.artifacts"
-                      :key="artifact.id"
-                      :href="artifactUrl(artifact)"
-                      class="chip transition-colors"
-                      :class="[
-                        artifact.expired ? 'text-faint line-through' : '',
-                        artifact.id === match.artifact?.id ? 'chip-active' : '',
-                      ]"
-                      :title="artifactName(artifact)"
+          <div class="p-5 sm:p-6">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div class="flex min-w-0 flex-1 items-start gap-4">
+                <AppMark
+                  :picture="detail.product.icon"
+                  :name="productName"
+                  size="lg"
+                  class="shrink-0 bg-base-100"
+                  :class="hasBanner ? '-mt-10 ring-4 ring-raised' : ''"
+                />
+                <div class="min-w-0 flex-1">
+                  <h1 class="title text-xl text-base-content sm:text-2xl">
+                    {{ productName }}
+                  </h1>
+                  <p class="mt-1 flex flex-wrap items-center gap-x-1.5 text-2xs text-faint">
+                    <NuxtLink
+                      v-if="detail.publisher?.name"
+                      :to="`/publishers/${detail.publisher.name}`"
+                      class="transition-colors hover:text-base-content hover:underline"
                     >
-                      {{ targetLabel(artifact.platform, artifact.architecture) }}
-                    </a>
-                  </div>
-                </li>
-              </ul>
-            </ConsolePanel>
+                      {{ t("product.by", { publisher: publisherName }) }}
+                    </NuxtLink>
+                    <span v-else>{{ t("product.by", { publisher: publisherName }) }}</span>
+                    <span class="text-line">·</span>
+                    <span class="mono-id">{{ detail.product.slug }}</span>
+                  </p>
+                </div>
+              </div>
 
-            <!-- Release Notes -->
-            <ConsolePanel
-              v-if="detail.latest"
-              :title="t('product.notes')"
-              :note="releaseTitleText(detail.latest)"
-            >
-              <p class="whitespace-pre-line text-sm text-dim leading-relaxed">
-                {{ releaseNotesText(detail.latest) || t("product.noReleases") }}
-              </p>
-              <ul v-if="detail.latest.artifacts?.length" class="mt-4 space-y-1.5">
-                <li
-                  v-for="artifact in detail.latest.artifacts"
-                  :key="artifact.id"
-                  class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xs"
-                  :class="artifact.id === match.artifact?.id ? 'bg-base-200/50 -mx-2 px-2 py-1.5 rounded-chip' : ''"
+              <!-- Auto-matched Download CTA -->
+              <div class="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
+                <a
+                  v-if="match.artifact && artifactUrl(match.artifact)"
+                  :href="artifactUrl(match.artifact)"
+                  :download="artifactName(match.artifact)"
+                  class="btn btn-primary btn-sm gap-2 px-4"
                 >
-                  <span class="w-28 shrink-0 font-mono text-dim">
-                    {{ targetLabel(artifact.platform, artifact.architecture) }}
+                  <IconDownload class="size-4" aria-hidden="true" />
+                  <span>{{ downloadButtonLabel }}</span>
+                </a>
+                <button
+                  v-else
+                  type="button"
+                  disabled
+                  class="btn btn-primary btn-sm btn-disabled gap-2 px-4"
+                >
+                  <IconDownload class="size-4" aria-hidden="true" />
+                  <span>{{ t("product.downloadUnavailable") }}</span>
+                </button>
+
+                <div
+                  v-if="match.artifact || match.release"
+                  class="flex flex-wrap items-center gap-1.5 text-2xs text-faint sm:justify-end"
+                >
+                  <span
+                    v-if="match.release?.version"
+                    class="chip !bg-base-100 !px-2 !py-0.5 font-mono !text-[11px] text-dim"
+                  >
+                    {{ match.release.version }}
                   </span>
-                  <span class="min-w-0 flex-1 break-all text-faint" :title="artifactName(artifact)">
-                    {{ artifactName(artifact) }}
+                  <span
+                    v-if="match.targetLabel"
+                    class="chip !bg-base-100 !px-2 !py-0.5 font-mono !text-[11px] text-dim"
+                  >
+                    {{ match.targetLabel }}
                   </span>
                   <a
-                    v-if="artifactUrl(artifact)"
-                    :href="artifactUrl(artifact)"
-                    class="link-quiet p-1"
-                    :title="artifactName(artifact)"
-                    :download="artifactName(artifact)"
+                    v-if="totalArtifactsCount > 1"
+                    href="#channels"
+                    class="link-quiet text-2xs"
                   >
-                    <IconDownload class="size-3.5" aria-hidden="true" />
+                    {{ t("product.otherPlatforms") }}
                   </a>
-                  <span v-else class="text-faint">{{ t("product.expired") }}</span>
-                </li>
-              </ul>
-              <p class="mt-3 text-2xs text-faint">
-                {{ t("product.downloads") }}: {{ formatCount(detail.latest.downloadCount ?? detail.latest.download_count) }}
-              </p>
-            </ConsolePanel>
+                </div>
+              </div>
+            </div>
 
-            <!-- Action Links -->
-            <div class="pt-2">
-              <NuxtLink
-                v-if="detail.publisher?.name"
-                :to="`/publishers/${detail.publisher.name}`"
-                class="btn btn-quiet btn-xs"
-              >
-                <span>{{ publisherName }}</span>
-                <IconExternalLink class="size-3 ml-1" aria-hidden="true" />
-              </NuxtLink>
+            <p class="voice mt-4 text-[13.5px]">
+              {{ description || t("product.noDescription") }}
+            </p>
+          </div>
+        </section>
+
+        <!-- Previews strip -->
+        <section v-if="detail.product.previews?.length" class="plate p-4 sm:p-5">
+          <div class="scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+            <div
+              v-for="preview in detail.product.previews"
+              :key="preview.id || preview.url"
+              class="h-44 w-72 shrink-0 snap-start overflow-hidden rounded-chip bg-base-100/80"
+            >
+              <FileImage :file="preview" :alt="preview.name ?? ''" class="size-full object-cover" />
             </div>
           </div>
+        </section>
+
+        <!-- Channels & Releases -->
+        <section id="channels" class="plate p-4 sm:p-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <IconLayers class="size-4 text-primary" aria-hidden="true" />
+              <h2 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">
+                {{ t("product.channels") }}
+              </h2>
+            </div>
+            <span class="mono-id">{{ t("product.targets", { n: channels.length }) }}</span>
+          </div>
+
+          <p
+            v-if="!publishedChannels.length"
+            class="rounded-chip bg-base-100/75 px-4 py-6 text-center text-xs text-faint"
+          >
+            {{ t("product.noReleases") }}
+          </p>
+
+          <ul v-else class="space-y-2">
+            <li
+              v-for="channel in publishedChannels"
+              :key="channel.id"
+              class="rounded-chip bg-base-100/75 p-3.5"
+            >
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="min-w-0 truncate text-xs font-semibold text-base-content">
+                  {{ channelLabel(channel) }}
+                  <span
+                    v-if="channel.name !== channelLabel(channel)"
+                    class="ml-1.5 font-mono text-2xs font-normal text-faint"
+                  >
+                    {{ channel.name }}
+                  </span>
+                </p>
+                <span v-if="channel.latest" class="shrink-0 font-mono text-xs text-dim">
+                  {{ channel.latest.version }}
+                </span>
+              </div>
+              <p v-if="channel.latest" class="mt-0.5 text-2xs text-faint">
+                {{ releaseTitleText(channel.latest) }}
+                <span class="mx-1 text-line">·</span>
+                {{ formatDate(getReleasePublishedAt(channel.latest)) }}
+              </p>
+              <div v-if="channel.latest?.artifacts?.length" class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <a
+                  v-for="artifact in channel.latest.artifacts"
+                  :key="artifact.id"
+                  :href="artifactUrl(artifact)"
+                  :download="artifactName(artifact)"
+                  class="chip !bg-raised !px-2.5 !py-1 !text-[11px] transition-colors"
+                  :class="[
+                    artifact.expired ? 'text-faint line-through' : '',
+                    artifact.id === match.artifact?.id ? '!bg-primary/15 font-semibold !text-primary' : '',
+                  ]"
+                  :title="artifactName(artifact)"
+                >
+                  {{ targetLabel(artifact.platform, artifact.architecture) }}
+                </a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Release Notes -->
+        <section v-if="detail.latest" class="plate p-4 sm:p-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <IconFileText class="size-4 text-primary" aria-hidden="true" />
+              <h2 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">
+                {{ t("product.notes") }}
+              </h2>
+            </div>
+            <span class="mono-id truncate">{{ releaseTitleText(detail.latest) }}</span>
+          </div>
+
+          <p class="whitespace-pre-line text-xs leading-relaxed text-dim sm:text-[13.5px]">
+            {{ releaseNotesText(detail.latest) || t("product.noReleases") }}
+          </p>
+
+          <ul v-if="detail.latest.artifacts?.length" class="mt-4 space-y-1.5">
+            <li
+              v-for="artifact in detail.latest.artifacts"
+              :key="artifact.id"
+              class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-chip px-3 py-2 text-2xs"
+              :class="artifact.id === match.artifact?.id ? 'bg-primary/10' : 'bg-base-100/75'"
+            >
+              <span class="w-28 shrink-0 font-mono text-dim">
+                {{ targetLabel(artifact.platform, artifact.architecture) }}
+              </span>
+              <span class="min-w-0 flex-1 truncate font-mono text-faint" :title="artifactName(artifact)">
+                {{ artifactName(artifact) }}
+              </span>
+              <a
+                v-if="artifactUrl(artifact)"
+                :href="artifactUrl(artifact)"
+                class="btn btn-quiet btn-xs px-1.5"
+                :title="artifactName(artifact)"
+                :download="artifactName(artifact)"
+              >
+                <IconDownload class="size-3.5" aria-hidden="true" />
+              </a>
+              <span v-else class="text-faint">{{ t("product.expired") }}</span>
+            </li>
+          </ul>
+
+          <p class="mono-id mt-3">
+            {{ t("product.downloads") }}: {{ formatCount(detail.latest.downloadCount ?? detail.latest.download_count) }}
+          </p>
+        </section>
+
+        <!-- Publisher link -->
+        <div v-if="detail.publisher?.name" class="pt-1">
+          <NuxtLink
+            :to="`/publishers/${detail.publisher.name}`"
+            class="btn btn-quiet btn-xs gap-1.5"
+          >
+            <span>{{ publisherName }}</span>
+            <IconExternalLink class="size-3" aria-hidden="true" />
+          </NuxtLink>
         </div>
-      </template>
+      </div>
     </div>
   </NuxtLayout>
 </template>
