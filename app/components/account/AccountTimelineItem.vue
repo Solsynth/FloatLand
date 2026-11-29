@@ -148,6 +148,34 @@
         </div>
       </div>
     </template>
+    <!-- Service Event (persisted timeline event log) -->
+    <template v-else-if="item.eventType === 2">
+      <div class="flex items-center gap-3 px-4 py-3.5">
+        <div
+          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
+        >
+          <component
+            :is="serviceEventIcon"
+            class="size-4"
+          />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium text-base-content">
+            {{ serviceEventLabel }}
+          </span>
+          <div class="mt-0.5 flex items-center gap-1.5 text-2xs text-faint">
+            <span>{{ formatRelativeTime(item.createdAt) }}</span>
+            <span>·</span>
+            <span>{{ formatDateTime(item.createdAt) }}</span>
+          </div>
+        </div>
+        <div v-if="duplicateCount && duplicateCount > 1" class="flex shrink-0 items-center gap-1.5">
+          <span class="chip chip-active !px-2 !py-0.5 !text-[11px]">
+            ×{{ duplicateCount }}
+          </span>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -159,7 +187,6 @@ import {
   IconEyeOff,
   IconPlay,
   IconMusic,
-  IconHeart,
   IconMoreHorizontal,
   IconBot,
   IconClock,
@@ -179,7 +206,14 @@ import {
   IconFilm,
   IconGrid,
   IconDumbbell,
+  IconUserRoundPen,
+  IconBadgeCheck,
+  IconAudioLines,
+  IconStar,
+  IconStarOff,
+  IconSparkles,
 } from "#components";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps<{
   item: SnAccountTimelineItem;
@@ -187,10 +221,46 @@ const props = defineProps<{
   duration?: number; // duration in milliseconds
 }>();
 
+const { t } = useI18n();
+
 const isSpotify = computed(() => props.item.activity?.manualId === "spotify");
 const isSteam = computed(() => props.item.activity?.manualId === "steam");
 const steamBgLoaded = ref(false);
 const steamBgError = ref(false);
+
+// --- Service event (timeline event log) display properties ---
+// The fleet timeline protocol's known event types; unknown future types
+// degrade to a generic activity label and icon.
+const SERVICE_EVENT_ICONS: Record<string, unknown> = {
+  "profile.updated": IconUserRoundPen,
+  "realm.created": IconUsers,
+  "realm.joined": IconUsers,
+  "name.changed": IconBadgeCheck,
+  "scrobble.created": IconAudioLines,
+  "work.reviewed": IconStar,
+  "work.review_deleted": IconStarOff,
+  "work.status_updated": IconBadgeCheck,
+};
+
+const SERVICE_EVENT_LABELS: Record<string, string> = {
+  "profile.updated": "account.timelineEvent.profileUpdated",
+  "realm.created": "account.timelineEvent.realmCreated",
+  "realm.joined": "account.timelineEvent.realmJoined",
+  "name.changed": "account.timelineEvent.nameChanged",
+  "scrobble.created": "account.timelineEvent.scrobbleCreated",
+  "work.reviewed": "account.timelineEvent.workReviewed",
+  "work.review_deleted": "account.timelineEvent.workReviewDeleted",
+  "work.status_updated": "account.timelineEvent.workStatusUpdated",
+};
+
+const serviceEventIcon = computed(
+  () => SERVICE_EVENT_ICONS[props.item.event?.eventType ?? ""] ?? IconSparkles,
+);
+
+const serviceEventLabel = computed(() => {
+  const key = SERVICE_EVENT_LABELS[props.item.event?.eventType ?? ""];
+  return key ? t(key) : t("account.timelineEvent.generic");
+});
 
 // --- Activity type → icon/color/label lookup maps (Solian pattern) ---
 // Maps numeric activity types (and manualId variants) to display properties.
@@ -272,15 +342,15 @@ const ACTIVITY_LABEL_MAP: Record<string, string> = {
   other: "Activity",
 };
 
-function resolveActivityColor(type: number | undefined): string {
+function resolveActivityColor(type: string | number | undefined): string {
   return ACTIVITY_COLOR_MAP[String(type)] ?? "base-content";
 }
 
-function resolveActivityIcon(type: number | undefined) {
+function resolveActivityIcon(type: string | number | undefined) {
   return ACTIVITY_ICON_MAP[String(type)] ?? IconMoreHorizontal;
 }
 
-function resolveActivityTypeLabel(type: number | undefined): string {
+function resolveActivityTypeLabel(type: string | number | undefined): string {
   return ACTIVITY_LABEL_MAP[String(type)] ?? "Activity";
 }
 

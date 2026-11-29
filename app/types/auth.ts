@@ -675,7 +675,9 @@ export const SnAccountStatusSchema = z.object({
 export type SnAccountStatus = z.infer<typeof SnAccountStatusSchema>;
 
 export const SnAccountActivitySchema = z.object({
-  type: z.union([z.number(), z.string()]),
+  // Pulsar emits domain slugs ("music", "gaming", …); older payloads used
+  // numeric codes, so accept both.
+  type: z.union([z.string(), z.number()]).optional(),
   manualId: z.string().nullish(),
   title: z.string().nullish(),
   titleUrl: z.string().nullish(),
@@ -688,11 +690,25 @@ export const SnAccountActivitySchema = z.object({
 });
 export type SnAccountActivity = z.infer<typeof SnAccountActivitySchema>;
 
+/** One persisted service event from the account timeline event log. */
+export const SnAccountServiceEventSchema = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  /** e.g. `profile.updated`, `realm.created`, `work.reviewed`. */
+  eventType: z.string(),
+  source: z.string(),
+  payload: z.record(z.string(), z.unknown()).nullish(),
+});
+export type SnAccountServiceEvent = z.infer<typeof SnAccountServiceEventSchema>;
+
 export const SnAccountTimelineItemSchema = z.object({
   id: z.string(),
   eventType: z.number(),
   createdAt: z.string(),
   status: SnAccountStatusSchema.nullish(),
   activity: SnAccountActivitySchema.nullish(),
+  /** Set when eventType is 2 (service event) and the client declared the
+   * `timeline.service-events` capability via `X-Client-Capabilities`. */
+  event: SnAccountServiceEventSchema.nullish(),
 });
 export type SnAccountTimelineItem = z.infer<typeof SnAccountTimelineItemSchema>;

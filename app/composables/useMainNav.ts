@@ -3,7 +3,7 @@ import {
   IconBuilding,
   IconTag,
   IconFolder,
-  IconStore,
+  IconShoppingBag,
 } from "#components";
 import type { Component } from "vue";
 
@@ -24,7 +24,7 @@ export interface PrimaryNavGroup {
 /**
  * The explorer's nav, organized into two parts:
  * 1. Social — reading surfaces for posts, realms, categories, and tags.
- * 2. Marketplace — public plugin & mini-app catalog.
+ * 2. Marketplace — public catalog and releases.
  */
 export function useMainNav() {
   const groups = computed<PrimaryNavGroup[]>(() => [
@@ -42,7 +42,7 @@ export function useMainNav() {
       key: "marketplace",
       labelKey: "nav.marketplace",
       items: [
-        { icon: IconStore, labelKey: "nav.marketplace", href: "/marketplace", match: "/marketplace" },
+        { icon: IconShoppingBag, labelKey: "nav.marketplace", href: "/marketplace", match: "/marketplace" },
       ],
     },
   ]);

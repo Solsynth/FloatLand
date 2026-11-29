@@ -53,6 +53,7 @@
     "previewInViewer": "Preview in viewer"
   },
   "nav": {
+    "marketplace": "Marketplace",
     "membership": "Membership",
     "explore": "Explore",
     "timeline": "Timeline",
@@ -257,22 +258,6 @@
       "replyFailed": "Failed to send reply"
     }
   },
-  "notifications": {
-    "title": "Notifications",
-    "bellLabel": "Notifications",
-    "markAllRead": "Mark all as read",
-    "refresh": "Refresh",
-    "close": "Close",
-    "empty": "No notifications yet",
-    "endOfList": "You're all caught up!"
-  },
-  "ws": {
-    "connecting": "Connecting...",
-    "connected": "Connected",
-    "disconnected": "Disconnected",
-    "error": "Connection error",
-    "reconnect": "Retry"
-  },
   "account": {
     "seoTitle": "Account",
     "loading": "Loading account...",
@@ -308,7 +293,25 @@
     "verifiedBy": "Verified by",
     "loadingActivity": "Loading activity...",
     "automated": "Automated account",
-    "membership": "Membership"
+    "membership": "Membership",
+    "timelineEvent": {
+      "generic": "Activity",
+      "profileUpdated": "Updated their profile",
+      "realmCreated": "Created a realm",
+      "realmJoined": "Joined a realm",
+      "nameChanged": "Changed their name",
+      "scrobbleCreated": "Listened to music",
+      "workReviewed": "Reviewed a work",
+      "workReviewDeleted": "Removed a review",
+      "workStatusUpdated": "Updated a work's status",
+      "workStatus": {
+        "plan_to_watch": "Plan to watch",
+        "watching": "In progress",
+        "completed": "Completed",
+        "on_hold": "On hold",
+        "dropped": "Dropped"
+      }
+    }
   },
   "activation": {
     "title": "Account activation",
@@ -1500,7 +1503,63 @@
       "updateFailed": "Failed to update collections"
     },
     "options": "Post options",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "embed": {
+      "loadViewHint": "Click to load embedded content",
+      "openExternal": "Open in new tab",
+      "linksCount": "{count} link(s)",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "survey": "Survey",
+      "surveyUnavailable": "Survey was unavailable",
+      "surveyLoadFailed": "Failed to load survey",
+      "surveyQuestionsCount": "{count} question(s)",
+      "surveyAnswered": "Answered",
+      "surveyAnswerTitle": "Survey",
+      "surveySubmit": "Submit",
+      "surveySubmitted": "Survey submitted",
+      "surveySubmitFailed": "Failed to submit survey",
+      "fund": "Fund Envelope",
+      "fundUnavailable": "Fund envelope was unavailable",
+      "fundLoadFailed": "Failed to load fund envelope",
+      "fundRemaining": "Remaining: {amount} {currency}",
+      "fundSplit": "Split: {mode}",
+      "fundSplitEvenly": "Evenly",
+      "fundSplitRandomly": "Randomly",
+      "fundStatusCreated": "Created",
+      "fundStatusPartial": "Partial",
+      "fundStatusCompleted": "Completed",
+      "fundStatusExpired": "Expired",
+      "fundStatusUnknown": "Unknown",
+      "fundOpen": "Open",
+      "fundClaim": "Claim",
+      "fundClaiming": "Claiming...",
+      "fundClaimSuccess": "Fund claimed!",
+      "fundClaimFailed": "Failed to claim fund",
+      "location": "Location",
+      "openInMaps": "Open in Maps",
+      "calendarEvent": "Calendar Event",
+      "calendarEventUnavailable": "Calendar event was unavailable",
+      "countdownPast": "{days}d ago",
+      "countdownFuture": "in {days}d",
+      "notableDay": "Notable Day",
+      "notableDayHint": "Special date or holiday",
+      "workStatus": "Work Status",
+      "workStatusNote": "Note",
+      "domainMusic": "Music",
+      "domainGaming": "Gaming",
+      "domainVideo": "Video",
+      "domainAnime": "Anime",
+      "domainBook": "Book",
+      "domainCustom": "Custom",
+      "statusWatching": "In Progress",
+      "statusPlanToWatch": "Planned",
+      "statusCompleted": "Completed",
+      "statusOnHold": "On Hold",
+      "statusDropped": "Dropped",
+      "poll": "Poll",
+      "unsupported": "Unable to show embed: {type}"
+    }
   },
   "categories": {
     "title": "Categories & Tags",
@@ -2511,5 +2570,42 @@
       "loadingOrders": "Failed to load orders",
       "settleFailed": "Settlement failed. Please try again."
     }
+  },
+  "catalog": {
+    "title": "Marketplace",
+    "description": "Every product published to this distribution center, newest release first.",
+    "empty": "No products are published here yet.",
+    "emptyBody": "Once a publisher ships its first stable release, the product appears here.",
+    "published": "Published {when}",
+    "unreleased": "No stable release",
+    "sort": "Sort",
+    "sortUpdated": "Recently updated",
+    "sortName": "Name",
+    "sortCreated": "Recently created",
+    "order": "Order",
+    "descending": "Descending",
+    "ascending": "Ascending",
+    "error": "The marketplace did not load.",
+    "total": "{n} products",
+    "latest": "Latest stable"
+  },
+  "product": {
+    "by": "by {publisher}",
+    "noDescription": "This product has no description yet.",
+    "channels": "Channels",
+    "download": "Download",
+    "downloadFor": "Download for {platform}",
+    "downloadVersion": "Download v{version}",
+    "downloadUnavailable": "No download available",
+    "otherPlatforms": "Other platforms",
+    "expired": "Expired",
+    "noReleases": "No published releases yet.",
+    "notes": "Release notes",
+    "backToCatalog": "Back to marketplace",
+    "error": "This product did not load.",
+    "notFound": "No product answers to that address.",
+    "targets": "{n} targets",
+    "forceUpdate": "Force update",
+    "downloads": "Downloads"
   }
 }

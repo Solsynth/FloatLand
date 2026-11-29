@@ -72,6 +72,7 @@ import {
   BoostSchema,
   PublisherSubscriptionStatusSchema,
   HeatmapDataSchema,
+  SurveyWithStatsSchema,
 } from "~/types/post";
 import {
   RealmSchema,
@@ -147,6 +148,7 @@ import type {
   Reaction,
   PublisherSubscriptionStatus,
   ThreadedReplyNode,
+  SurveyWithStats,
 } from "~/types/post";
 import type {
   Realm,
@@ -183,8 +185,6 @@ export const API_BASE = "api.solian.app";
 /** The console that owns sign-in for the whole network. */
 export const SIGN_IN_ORIGIN = "https://id.solian.app";
 export const API_BASE_URL = `https://${API_BASE}`;
-/** Realtime socket. Same host as the API, so the session cookie rides along. */
-export const WS_ENDPOINT = `wss://${API_BASE}/ws`;
 
 // Helper to build API URL
 export function getApiUrl(endpoint: string): string {
@@ -1312,7 +1312,9 @@ export async function fetchAccountTimeline(
   return { posts: data, total };
 }
 
-// Account activity timeline (status updates, activities, etc.)
+// Account activity timeline (status updates, activities, service events).
+// Declares the `timeline.service-events` capability so the server includes
+// `TimelineServiceEvent` items (event type 2) this client renders.
 export async function fetchAccountActivityTimeline(
   accountName: string,
   take = 20,
@@ -1326,7 +1328,10 @@ export async function fetchAccountActivityTimeline(
   const { data, headers } = await fetchJsonZHeaders(
     `/passport/accounts/${encodeURIComponent(accountName)}/timeline?${params.toString()}`,
     SnAccountTimelineItemSchema.array(),
-    { skipAuth: true },
+    {
+      skipAuth: true,
+      headers: { "X-Client-Capabilities": "timeline.service-events" },
+    },
   );
 
   const total = parseInt(headers.get("x-total") || "0", 10);
@@ -1788,60 +1793,6 @@ export async function fetchMyBadges(): Promise<SnAccountBadge[]> {
 
 export async function activateBadge(badgeId: string): Promise<void> {
   await apiFetch(`/passport/accounts/me/badges/${badgeId}/activate`, {
-    method: "POST",
-  });
-}
-
-// Notifications
-const NotificationSchema = z.object({
-  id: z.string(),
-  topic: z.string(),
-  title: z.string(),
-  subtitle: z.string(),
-  content: z.string(),
-  link: z.string().optional(),
-  meta: z.record(z.string(), z.unknown()),
-  viewedAt: z.string().optional(),
-  createdAt: z.string(),
-});
-export type Notification = z.infer<typeof NotificationSchema>;
-
-export async function fetchNotifications(
-  offset = 0,
-  take = 20,
-): Promise<{ items: Notification[]; total: number; hasMore: boolean }> {
-  const { data, headers } = await fetchJsonZHeaders(
-    `/ring/notifications?offset=${offset}&take=${take}`,
-    NotificationSchema.array(),
-  );
-  const total = parseInt(headers.get("x-total") || "0", 10);
-  return {
-    items: data,
-    total,
-    hasMore: offset + data.length < total,
-  };
-}
-
-export async function fetchNotificationCount(): Promise<number> {
-  try {
-    const response = await apiFetch("/ring/notifications/count");
-    const data = await response.text();
-    return parseInt(data, 10) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-export async function markNotificationRead(
-  notificationId: string,
-): Promise<void> {
-  await apiFetch(`/ring/notifications/${notificationId}/read`, {
-    method: "POST",
-  });
-}
-
-export async function markAllNotificationsRead(): Promise<void> {
-  await apiFetch("/ring/notifications/all/read", {
     method: "POST",
   });
 }
@@ -2443,83 +2394,6 @@ export async function updatePublishingSettings(payload: {
   return fetchJsonZ("/sphere/account/publishing", SnPublishingSettingsSchema, {
     method: "PATCH",
     body: JSON.stringify(camelToSnake(payload)),
-  });
-}
-
-// Settings API - Notification preferences (matches Island notifications API)
-/** 0 = normal, 1 = silent, 2 = reject */
-export type SnNotificationPreferenceLevel = 0 | 1 | 2;
-
-export interface SnNotificationTopic {
-  topic: string;
-  description: string;
-}
-
-const SnNotificationPreferenceSchema = z.object({
-  id: z.string(),
-  accountId: z.string(),
-  topic: z.string(),
-  preference: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
-});
-export type SnNotificationPreference = z.infer<typeof SnNotificationPreferenceSchema>;
-
-/** Default topics from Island NotificationsApi._defaultTopics */
-export const DEFAULT_NOTIFICATION_TOPICS: SnNotificationTopic[] = [
-  { topic: "posts.mentions.new", description: "Post mentions" },
-  { topic: "post.replies", description: "Post replies" },
-  { topic: "posts.reactions.new", description: "New reactions" },
-  { topic: "posts.awards.new", description: "Post awards" },
-  {
-    topic: "subscriptions.discontinued_in_app",
-    description: "Subscription discontinued",
-  },
-  { topic: "subscriptions.begun", description: "Subscription started" },
-  { topic: "gifts.claimed", description: "Gift claimed" },
-  { topic: "wallets.transactions", description: "Wallet transactions" },
-  { topic: "auth.verification", description: "Auth verification" },
-  { topic: "invites.realms", description: "Realm invites" },
-];
-
-export async function fetchNotificationPreferences(): Promise<
-  SnNotificationPreference[]
-> {
-  return fetchJsonZ(
-    "/ring/notifications/preferences",
-    SnNotificationPreferenceSchema.array(),
-  );
-}
-
-export async function setNotificationPreference(
-  topic: string,
-  preference: SnNotificationPreferenceLevel,
-): Promise<void> {
-  await apiFetch(
-    `/ring/notifications/preferences/${encodeURIComponent(topic)}`,
-    {
-      method: "PUT",
-      body: JSON.stringify({ preference }),
-    },
-  );
-}
-
-export async function deleteNotificationPreference(
-  topic: string,
-): Promise<void> {
-  await apiFetch(
-    `/ring/notifications/preferences/${encodeURIComponent(topic)}`,
-    { method: "DELETE" },
-  );
-}
-
-export async function addCustomNotificationTopic(
-  topic: string,
-  description: string,
-): Promise<void> {
-  await apiFetch("/ring/notifications/topics", {
-    method: "POST",
-    body: JSON.stringify({ topic, description }),
   });
 }
 
@@ -3291,4 +3165,211 @@ export async function getPublicApp(slug: string): Promise<PublicApp> {
   return fetchJsonZ(`/develop/apps/${encodeURIComponent(slug)}`, PublicAppSchema, {
     skipAuth: true,
   });
+}
+
+// ─────────────────────────── Pulsar (Media & Library) ───────────────────────────
+
+import type {
+  PulsarRewind,
+  PulsarReview,
+  PulsarReviewStats,
+  PulsarScrobble,
+  PulsarSession,
+  PulsarShelf,
+  PulsarStats,
+  PulsarUnifiedMedia,
+} from "~/types/pulsar";
+
+export async function fetchPulsarUserStats(name: string): Promise<PulsarStats | null> {
+  try {
+    const res = await apiFetch(`/pulsar/users/${encodeURIComponent(name)}/stats`, { skipAuth: true });
+    return (await res.json()) as PulsarStats;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarUserNowPlaying(name: string): Promise<PulsarSession | null> {
+  try {
+    const res = await apiFetch(`/pulsar/users/${encodeURIComponent(name)}/now-playing`, { skipAuth: true });
+    const data = await res.json();
+    return data && typeof data === "object" && "title" in data ? (data as PulsarSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarUserShelves(name: string): Promise<PulsarShelf[]> {
+  try {
+    const res = await apiFetch(`/pulsar/users/${encodeURIComponent(name)}/shelves`, { skipAuth: true });
+    const data = await res.json();
+    return Array.isArray(data) ? (data as PulsarShelf[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPulsarUserHistory(
+  name: string,
+  params: { domain?: string; offset?: number; take?: number } = {},
+): Promise<{ items: PulsarScrobble[]; total: number }> {
+  try {
+    const qs = new URLSearchParams();
+    if (params.domain) qs.set("domain", params.domain);
+    if (params.offset !== undefined) qs.set("offset", String(params.offset));
+    if (params.take !== undefined) qs.set("take", String(params.take));
+    const query = qs.toString();
+    const res = await apiFetch(
+      `/pulsar/users/${encodeURIComponent(name)}/history${query ? `?${query}` : ""}`,
+      { skipAuth: true },
+    );
+    const total = Number(res.headers.get("X-Total") || 0);
+    const data = await res.json();
+    const items = Array.isArray(data) ? (data as PulsarScrobble[]) : [];
+    return { items, total: total || items.length };
+  } catch {
+    return { items: [], total: 0 };
+  }
+}
+
+export async function fetchPulsarUserRewind(name: string, year: number): Promise<PulsarRewind | null> {
+  try {
+    const res = await apiFetch(`/pulsar/users/${encodeURIComponent(name)}/rewind/${year}`, {
+      skipAuth: true,
+    });
+    return (await res.json()) as PulsarRewind;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarMedia(id: string): Promise<PulsarUnifiedMedia | null> {
+  try {
+    const res = await apiFetch(`/pulsar/m/${encodeURIComponent(id)}`, { skipAuth: true });
+    return (await res.json()) as PulsarUnifiedMedia;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarMediaReviews(
+  catalogId: string,
+  take = 20,
+): Promise<{ items: PulsarReview[]; total: number }> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId, take: String(take) });
+    const res = await apiFetch(`/pulsar/reviews?${qs.toString()}`, { skipAuth: true });
+    const total = Number(res.headers.get("X-Total") || 0);
+    const data = await res.json();
+    const items = Array.isArray(data)
+      ? (data as PulsarReview[])
+      : Array.isArray(data?.items)
+        ? (data.items as PulsarReview[])
+        : [];
+    return { items, total: total || items.length };
+  } catch {
+    return { items: [], total: 0 };
+  }
+}
+
+export async function fetchPulsarMediaReviewStats(catalogId: string): Promise<PulsarReviewStats | null> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId });
+    const res = await apiFetch(`/pulsar/reviews/stats?${qs.toString()}`, { skipAuth: true });
+    return (await res.json()) as PulsarReviewStats;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPulsarMyReview(catalogId: string): Promise<PulsarReview | null> {
+  try {
+    const qs = new URLSearchParams({ catalog_id: catalogId });
+    const res = await apiFetch(`/pulsar/reviews/me?${qs.toString()}`);
+    return (await res.json()) as PulsarReview;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePulsarReview(payload: {
+  catalog_id: string;
+  rating?: number;
+  body?: string;
+}): Promise<PulsarReview> {
+  const res = await apiFetch("/pulsar/reviews", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return (await res.json()) as PulsarReview;
+}
+
+export async function deletePulsarReview(reviewId: string): Promise<void> {
+  await apiFetch(`/pulsar/reviews/${encodeURIComponent(reviewId)}`, { method: "DELETE" });
+}
+
+export async function fetchPulsarMyCollections(take = 50): Promise<PulsarShelf[]> {
+  try {
+    const res = await apiFetch(`/pulsar/collections?take=${take}`);
+    const data = await res.json();
+    return Array.isArray(data)
+      ? (data as PulsarShelf[])
+      : Array.isArray(data?.items)
+        ? (data.items as PulsarShelf[])
+        : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function addPulsarFavourite(payload: {
+  catalog_id: string;
+  domain: string;
+  title: string;
+  urn?: string;
+}): Promise<void> {
+  await apiFetch("/pulsar/collections/favourites", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function removePulsarFavourite(catalogId: string): Promise<void> {
+  await apiFetch(`/pulsar/collections/favourites/${encodeURIComponent(catalogId)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function addPulsarCollectionItem(
+  collectionId: string,
+  payload: { catalog_id: string; urn?: string; title: string },
+): Promise<void> {
+  await apiFetch(`/pulsar/collections/${encodeURIComponent(collectionId)}/items`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchSurvey(surveyId: string): Promise<SurveyWithStats> {
+  return fetchJsonZ(`/survey/surveys/${encodeURIComponent(surveyId)}`, SurveyWithStatsSchema);
+}
+
+export async function submitSurveyAnswer(
+  surveyId: string,
+  answer: Record<string, unknown>,
+): Promise<void> {
+  await apiFetch(`/survey/surveys/${encodeURIComponent(surveyId)}/answers`, {
+    method: "POST",
+    body: JSON.stringify({ answer }),
+  });
+}
+
+export async function fetchCalendarEventById(
+  eventId: string,
+  username = "unknown",
+): Promise<CalendarEvent> {
+  return fetchJsonZ(
+    `/passport/accounts/${encodeURIComponent(username)}/calendar/events/${encodeURIComponent(eventId)}`,
+    CalendarEventSchema,
+  );
 }
