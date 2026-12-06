@@ -3170,6 +3170,7 @@ export async function getPublicApp(slug: string): Promise<PublicApp> {
 // ─────────────────────────── Pulsar (Media & Library) ───────────────────────────
 
 import type {
+  PulsarCollectionItem,
   PulsarRewind,
   PulsarReview,
   PulsarReviewStats,
@@ -3322,6 +3323,74 @@ export async function fetchPulsarMyCollections(take = 50): Promise<PulsarShelf[]
   }
 }
 
+/** One collection with its items preloaded, for finding a tracked work. */
+export async function fetchPulsarCollection(
+  collectionId: string,
+): Promise<PulsarShelf | null> {
+  try {
+    const res = await apiFetch(
+      `/pulsar/collections/${encodeURIComponent(collectionId)}`,
+    );
+    return (await res.json()) as PulsarShelf;
+  } catch {
+    return null;
+  }
+}
+
+export async function createPulsarCollection(payload: {
+  domain: string;
+  name: string;
+  kind?: string;
+  description?: string;
+  is_public?: boolean;
+}): Promise<PulsarShelf | null> {
+  try {
+    const res = await apiFetch("/pulsar/collections", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return (await res.json()) as PulsarShelf;
+  } catch {
+    return null;
+  }
+}
+
+export async function updatePulsarCollectionItem(
+  collectionId: string,
+  itemId: string,
+  payload: {
+    status?: string;
+    rating?: number;
+    note?: string;
+    progress?: number;
+    volume_progress?: number;
+  },
+): Promise<PulsarCollectionItem | null> {
+  const res = await apiFetch(
+    `/pulsar/collections/${encodeURIComponent(collectionId)}/items/${encodeURIComponent(itemId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+  return (await res.json()) as PulsarCollectionItem;
+}
+
+/** The signed-in account's favourites for a domain, with items preloaded. */
+export async function fetchPulsarFavourites(
+  domain?: string,
+): Promise<PulsarShelf | null> {
+  try {
+    const qs = domain
+      ? `?${new URLSearchParams({ domain }).toString()}`
+      : "";
+    const res = await apiFetch(`/pulsar/collections/favourites${qs}`);
+    return (await res.json()) as PulsarShelf;
+  } catch {
+    return null;
+  }
+}
+
 export async function addPulsarFavourite(payload: {
   catalog_id: string;
   domain: string;
@@ -3342,7 +3411,16 @@ export async function removePulsarFavourite(catalogId: string): Promise<void> {
 
 export async function addPulsarCollectionItem(
   collectionId: string,
-  payload: { catalog_id: string; urn?: string; title: string },
+  payload: {
+    catalog_id: string;
+    urn?: string;
+    title: string;
+    subtitle?: string;
+    artwork_url?: string;
+    status?: string;
+    rating?: number;
+    note?: string;
+  },
 ): Promise<void> {
   await apiFetch(`/pulsar/collections/${encodeURIComponent(collectionId)}/items`, {
     method: "POST",

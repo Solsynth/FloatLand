@@ -105,6 +105,11 @@ export interface PulsarAlbumTrack {
   length_ms?: number
 }
 
+export interface PulsarCreatorCredit {
+  name: string
+  role?: string
+}
+
 export interface PulsarUnifiedMedia {
   id: string
   urn: string
@@ -121,6 +126,7 @@ export interface PulsarUnifiedMedia {
   genres?: string[]
   external_ids?: Record<string, string>
   external_links?: PulsarExternalLink[]
+  creators?: PulsarCreatorCredit[]
   tracks?: PulsarAlbumTrack[]
   bio?: string
   bio_source?: string
@@ -144,4 +150,9 @@ export interface PulsarReviewStats {
   average?: number
   average_rating?: number
   count: number
+  review_count?: number
+  distribution?: Record<string, number>
+  status_counts?: Record<string, number>
+  tracker_count?: number
+  scrobble_count?: number
 }

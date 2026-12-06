@@ -36,6 +36,12 @@
 - Added ProfilePage schema
 - Added breadcrumbs: Home → Publishers → Publisher Name
 
+### 4. Pulsar Media Share (`/share/m/[id]` and `/m/[id]`)
+- Generated `PulsarMediaOgImage` card with artwork, title, rating and play counts
+- `noindex, nofollow` page metadata and robots.txt disallows: these are
+  third-party work previews, not canonical content
+- Artwork/metadata ownership disclaimer on the page and the OG card
+
 ### 4. Realms Index (`/pages/realms/index.vue`)
 - Added breadcrumbs: Home → Realms
 
@@ -61,7 +67,7 @@ Created `server/api/__sitemap__/urls.ts` that dynamically generates sitemap entr
 
 Configured in `nuxt.config.ts`:
 - Allow: `/`
-- Disallow: `/admin`, `/auth`, `/api`, `/compose`
+- Disallow: `/admin`, `/auth`, `/api`, `/compose`, `/share/m`, `/m/`
 - Sitemap reference: `https://solian.app/sitemap.xml`
 
 ## 📊 Expected SEO Benefits

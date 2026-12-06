@@ -47,6 +47,7 @@ export default defineNuxtConfig({
     "nuxt-og-image",
     "nuxt-seo-utils",
     "nuxt-schema-org",
+    "@nuxtjs/robots",
     "@nuxtjs/sitemap",
     "@unlazy/nuxt",
   ],
@@ -272,7 +273,17 @@ export default defineNuxtConfig({
   },
   sitemap: {
     gzip: true,
-    exclude: ["/admin/**", "/auth/**", "/api/**", "/compose", "/tickets/**"],
+    exclude: [
+      "/admin/**",
+      "/auth/**",
+      "/api/**",
+      "/compose",
+      "/tickets/**",
+      // Pulsar share pages are generated previews of third-party works, not
+      // canonical content. They stay reachable but out of search indexes.
+      "/share/**",
+      "/m/**",
+    ],
     defaults: {
       changefreq: "daily",
       priority: 0.7,
@@ -280,7 +291,15 @@ export default defineNuxtConfig({
   },
   robots: {
     allow: "/",
-    disallow: ["/admin", "/auth", "/api", "/compose"],
+    disallow: [
+      "/admin",
+      "/auth",
+      "/api",
+      "/compose",
+      // Pulsar share previews (/share/m/:id and the /m/:id shorthand).
+      "/share/m",
+      "/m/",
+    ],
     sitemap: "https://solian.app/sitemap.xml",
   },
   nitro: {
