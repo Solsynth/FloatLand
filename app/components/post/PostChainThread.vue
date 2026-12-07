@@ -34,7 +34,7 @@
                 : 'absolute inset-y-0 left-5 w-px bg-line/60'
             "
           />
-          <PublisherAvatar :publisher="member.publisher" size="md" linked />
+          <PublisherAvatar :publisher="member.publisher" size="md" linked class="relative z-10" />
         </span>
 
         <div class="min-w-0 flex-1 pb-3 pl-3">

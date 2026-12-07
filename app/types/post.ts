@@ -107,6 +107,46 @@ export const PostEmbedViewSchema = z.object({
 });
 export type PostEmbedView = z.infer<typeof PostEmbedViewSchema>;
 
+/**
+ * A livestream preview (GET /sphere/livestreams/{id}).
+ *
+ * Only the public projection is modelled: the endpoint strips ingest keys for
+ * anyone who is not an editor, and the card never needs them.
+ */
+export interface LivestreamSummary {
+  id: string;
+  title: string | null;
+  description: string | null;
+  slug: string | null;
+  status: number;
+  visibility: number;
+  viewerCount: number;
+  peakViewerCount: number;
+  thumbnail: unknown;
+  publisher?: {
+    id: string;
+    name: string;
+    nick: string;
+    picture?: { id: string } | null;
+  } | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  createdAt: string | null;
+}
+
+/** A notable day row (GET /passport/notable-days/{id}). */
+export interface NotableDaySummary {
+  id: string;
+  name: string;
+  description: string | null;
+  localName: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  isAllDay: boolean;
+  region: string;
+  tags: number[];
+}
+
 export const SurveyOptionSchema = z.object({
   id: z.string(),
   label: z.string(),

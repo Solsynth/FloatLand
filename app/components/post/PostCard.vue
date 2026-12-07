@@ -12,8 +12,9 @@
         post keeps the full measure.
 
         This mirrors Solian's own post row: the rail is a `Positioned` stretched
-        top-to-bottom, and `bodyInset` (44 px = 32 avatar + 12 gap) shifts every
-        row onto the column the chained children share (`post_item.dart`).
+        top-to-bottom, and a body inset shifts every row onto the column the
+        chained children share (`post_item.dart`). Our inset is 52 px because
+        this card's avatar is 40 px, not Solian's 32 px.
 
         A post showing a reference block has no rail: the avatar no longer
         starts the card, so the rail would begin above the thing it points at.
@@ -21,12 +22,14 @@
       <span
         v-if="railAbove"
         aria-hidden="true"
-        class="pointer-events-none absolute top-0 left-9 h-10 w-px bg-line/60"
+        class="pointer-events-none absolute top-0 h-10 w-px bg-line/60"
+        :class="railEdgeClass"
       />
       <span
         v-if="railBelow"
         aria-hidden="true"
-        class="pointer-events-none absolute top-10 bottom-0 left-9 w-px bg-line/60"
+        class="pointer-events-none absolute top-10 bottom-0 w-px bg-line/60"
+        :class="railEdgeClass"
       />
 
       <!-- Reference post (reply / forward) -->
@@ -134,7 +137,7 @@
       </div>
 
       <!-- Header -->
-      <div class="flex items-start gap-3">
+      <div class="relative z-10 flex items-start gap-3">
         <PublisherAvatar :publisher="post.publisher" size="md" linked @click.stop />
 
         <div class="min-w-0 flex-1">
@@ -535,23 +538,25 @@ const railBelow = computed(
 /**
  * The chain column: content the rail must not cross.
  *
- * A card taking part in a chain reserves the avatar column plus the rail's own
- * gutter, and every row past the header moves onto it, so the line runs down
- * empty paper. Solian names the same measurement `bodyInset`
- * (`post_item.dart`): 44 px = a 32 px chained avatar plus the 12 px gap that
- * separates it from the text.
+ * A card taking part in a chain reserves the avatar column plus its gap, and
+ * every row past the header moves onto it, so the line runs down empty paper.
+ * The avatar here is 40 px (`size="md"`) and the header gap is 12 px, so the
+ * column is 52 px — the same measurement `PostChainThread` uses for its
+ * `w-10` avatar plus `pl-3` body. Solian's own `bodyInset` is 44 px because
+ * its chained avatar is 32 px; copying the number instead of the relationship
+ * left every chained row 8 px left of the header it continues.
  *
  * A margin, not a padding. The two are identical for a bare paragraph, but
  * only a margin moves the *box*: an attachment or a reply preview paints its
  * own rounded surface, and padding would leave that surface starting at the
  * card edge and running under the rail, so the thread would still be drawn
- * through a card. Margin starts the card at 44 px and keeps both its corners.
+ * through a card. Margin starts the card at 52 px and keeps both its corners.
  *
  * A post with no chain keeps the full measure — reserving the gutter on every
- * card would cost a phone 44 of its 358 px and buy nothing.
+ * card would cost a phone 52 of its 358 px and buy nothing.
  */
 const chainColumn = computed(() =>
-  railAbove.value || railBelow.value ? "ml-11" : "",
+  railAbove.value || railBelow.value ? "ml-[52px]" : "",
 );
 
 const rootClass = computed(() => {
@@ -563,6 +568,20 @@ const rootClass = computed(() => {
 });
 
 const bodyClass = computed(() => (isFeed.value ? "px-4 py-4 sm:px-5" : "p-5"));
+
+/**
+ * The rail's horizontal centre.
+ *
+ * The line is absolutely positioned from the body's border box, while the
+ * avatar column starts inside its padding. The two only line up when the rail
+ * carries the body's padding plus half of the 40 px avatar — 36 px on a phone
+ * (`px-4`) and 40 px from `sm` up (`px-5`), which is also the card variant's
+ * `p-5` inset. A fixed `left-9` drifts 4 px off the avatar on wide screens and
+ * reads as a line drawn beside the thread instead of through it.
+ */
+const railEdgeClass = computed(() =>
+  isFeed.value ? "left-9 sm:left-10" : "left-10",
+);
 
 const emit = defineEmits<{
   boost: [post: Post];

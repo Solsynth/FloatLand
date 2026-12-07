@@ -149,6 +149,8 @@ import type {
   PublisherSubscriptionStatus,
   ThreadedReplyNode,
   SurveyWithStats,
+  LivestreamSummary,
+  NotableDaySummary,
 } from "~/types/post";
 import type {
   Realm,
@@ -3429,17 +3431,41 @@ export async function addPulsarCollectionItem(
 }
 
 export async function fetchSurvey(surveyId: string): Promise<SurveyWithStats> {
-  return fetchJsonZ(`/survey/surveys/${encodeURIComponent(surveyId)}`, SurveyWithStatsSchema);
+  return fetchJsonZ(
+    `/sphere/surveys/${encodeURIComponent(surveyId)}`,
+    SurveyWithStatsSchema,
+  );
 }
 
 export async function submitSurveyAnswer(
   surveyId: string,
   answer: Record<string, unknown>,
 ): Promise<void> {
-  await apiFetch(`/survey/surveys/${encodeURIComponent(surveyId)}/answers`, {
+  // Sphere's survey controller is `POST /surveys/{id}/answer` and expects the
+  // question map under `answer`. The old `/survey/.../answers` route belonged
+  // to a removed gateway and 404s before the payload is ever read.
+  await apiFetch(`/sphere/surveys/${encodeURIComponent(surveyId)}/answer`, {
     method: "POST",
     body: JSON.stringify({ answer }),
   });
+}
+
+export async function fetchLivestream(
+  livestreamId: string,
+): Promise<LivestreamSummary> {
+  return fetchJson<LivestreamSummary>(
+    `/sphere/livestreams/${encodeURIComponent(livestreamId)}`,
+    { skipAuth: true },
+  );
+}
+
+export async function fetchNotableDay(
+  notableDayId: string,
+): Promise<NotableDaySummary> {
+  return fetchJson<NotableDaySummary>(
+    `/passport/notable-days/${encodeURIComponent(notableDayId)}`,
+    { skipAuth: true },
+  );
 }
 
 export async function fetchCalendarEventById(

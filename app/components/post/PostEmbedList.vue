@@ -71,24 +71,27 @@
         :event-id="getString(embed, 'id')"
       />
 
-      <div
+      <EmbedNotableDayCard
         v-else-if="getType(embed) === 'notable_day'"
-        class="flex items-center gap-3 rounded-card bg-base-300/60 p-4"
-      >
-        <div
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent"
-        >
-          <IconPartyPopper class="h-5 w-5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm font-semibold">
-            {{ getString(embed, "name") || getString(embed, "localName") || t("post.embed.notableDay") }}
-          </div>
-          <div class="text-xs text-base-content/65">
-            {{ getString(embed, "date") || t("post.embed.notableDayHint") }}
-          </div>
-        </div>
-      </div>
+        :notable-day-id="getString(embed, 'id')"
+        :name="getString(embed, 'name')"
+        :local-name="getString(embed, 'localName')"
+        :date="getString(embed, 'date')"
+        :description="getString(embed, 'description')"
+      />
+
+      <EmbedLivestreamCard
+        v-else-if="getType(embed) === 'livestream'"
+        :livestream-id="getString(embed, 'id')"
+      />
+
+      <EmbedMeetCard
+        v-else-if="getType(embed) === 'meet'"
+        :name="getString(embed, 'name') ?? getString(embed, 'locationName')"
+        :address="getString(embed, 'address') ?? getString(embed, 'locationAddress')"
+        :notes="getString(embed, 'notes')"
+        :status="getString(embed, 'status')"
+      />
 
       <EmbedWorkStatusCard
         v-else-if="getType(embed) === 'work_status'"
@@ -119,13 +122,16 @@
 </template>
 
 <script setup lang="ts">
-import { IconLink, IconPartyPopper, IconVote } from "#components";
+import { IconLink, IconVote } from "#components";
 import EmbedLinkCard from "./embeds/EmbedLinkCard.vue";
 import EmbedSurveyCard from "./embeds/EmbedSurveyCard.vue";
 import EmbedFundCard from "./embeds/EmbedFundCard.vue";
 import EmbedLocationCard from "./embeds/EmbedLocationCard.vue";
 import EmbedCalendarEventCard from "./embeds/EmbedCalendarEventCard.vue";
 import EmbedWorkStatusCard from "./embeds/EmbedWorkStatusCard.vue";
+import EmbedNotableDayCard from "./embeds/EmbedNotableDayCard.vue";
+import EmbedLivestreamCard from "./embeds/EmbedLivestreamCard.vue";
+import EmbedMeetCard from "./embeds/EmbedMeetCard.vue";
 
 const props = withDefaults(
   defineProps<{

@@ -7,7 +7,7 @@
     <!-- Header -->
     <div class="flex items-center justify-between px-3 pt-2 pb-1">
       <span class="text-2xs font-semibold text-faint">
-        {{ totalReplies }} {{ totalReplies === 1 ? 'reply' : 'replies' }}
+        {{ repliesLabel(totalReplies) }}
       </span>
     </div>
 
@@ -57,7 +57,7 @@
             class="mt-1 inline-flex items-center gap-1 text-2xs text-faint"
           >
             <IconPaperclip class="h-3 w-3" />
-            <span>{{ featuredReply.attachments.length }} attachment(s)</span>
+            <span>{{ t("post.attachmentCount", { count: featuredReply.attachments.length }) }}</span>
           </div>
 
           <PostReactionList
@@ -140,7 +140,7 @@
             class="mt-0.5 flex items-center gap-1 text-[11px] text-base-content/45"
           >
             <IconPaperclip class="h-3 w-3" />
-            <span>{{ node.reply.attachments.length }} attachment(s)</span>
+            <span>{{ t("post.attachmentCount", { count: node.reply.attachments.length }) }}</span>
           </div>
 
           <!-- Compact reaction preview -->
@@ -161,8 +161,7 @@
             v-if="node.reply.repliesCount > 0"
             class="mt-0.5 block text-[11px] text-base-content/45"
           >
-            {{ node.reply.repliesCount }}
-            {{ node.reply.repliesCount === 1 ? 'reply' : 'replies' }}
+            {{ repliesLabel(node.reply.repliesCount) }}
           </span>
         </div>
       </div>
@@ -173,11 +172,11 @@
         class="w-full rounded-b-card px-3 py-1.5 text-xs text-primary transition-colors hover:bg-base-200"
         @click.stop="loadMore"
       >
-        Load more replies...
+        {{ t("post.loadMoreReplies") }}
       </button>
 
       <div v-if="loading" class="px-3 py-1.5 text-xs text-base-content/50">
-        Loading replies...
+        {{ t("post.loadingReplies") }}
       </div>
 
       <!-- View all link -->
@@ -187,7 +186,7 @@
         class="block rounded-b-card px-3 py-1.5 text-center text-xs text-primary transition-colors hover:bg-base-200"
         @click.stop
       >
-        View all {{ totalReplies }} replies
+        {{ t("post.viewAllReplies", { count: totalReplies }) }}
       </NuxtLink>
     </div>
   </div>
@@ -211,6 +210,12 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   initialReplies: () => [],
 });
+
+const { t } = useI18n();
+
+function repliesLabel(count: number): string {
+  return t(count === 1 ? "post.replyLabel" : "post.repliesLabel", { count });
+}
 
 const containerRef = ref<HTMLElement | null>(null);
 const replies = ref<Post[]>(props.initialReplies);
@@ -323,11 +328,11 @@ function formatRelativeTime(dateStr: string): string {
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
 
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m`;
-  if (hours < 24) return `${hours}h`;
-  if (days < 7) return `${days}d`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (minutes < 1) return t("post.justNow");
+  if (minutes < 60) return t("post.minutesAgo", { m: minutes });
+  if (hours < 24) return t("post.hoursAgo", { h: hours });
+  if (days < 7) return t("post.daysAgo", { d: days });
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 function handleMarkdownClick(e: MouseEvent) {

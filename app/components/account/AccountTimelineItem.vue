@@ -163,6 +163,12 @@
           <span class="block truncate text-sm font-medium text-base-content">
             {{ serviceEventLabel }}
           </span>
+          <span
+            v-if="serviceEventDetail"
+            class="block truncate text-xs text-dim"
+          >
+            {{ serviceEventDetail }}
+          </span>
           <div class="mt-0.5 flex items-center gap-1.5 text-2xs text-faint">
             <span>{{ formatRelativeTime(item.createdAt) }}</span>
             <span>·</span>
@@ -262,34 +268,75 @@ const serviceEventLabel = computed(() => {
   return key ? t(key) : t("account.timelineEvent.generic");
 });
 
+/**
+ * A service event names the milestone; its payload names the work or realm the
+ * milestone is about. Without this line every review, status change and realm
+ * action reads as the same generic "Activity".
+ */
+const serviceEventDetail = computed(() => {
+  const payload = props.item.event?.payload;
+  if (!payload || typeof payload !== "object") return "";
+
+  const read = (keys: string[]): string => {
+    for (const key of keys) {
+      const value = (payload as Record<string, unknown>)[key];
+      if (typeof value === "string" && value.trim() !== "") return value.trim();
+    }
+    return "";
+  };
+
+  const workTitle = read(["workTitle", "work_title"]);
+  const status = read(["status"]);
+  if (workTitle) {
+    const statusKey: Record<string, string> = {
+      plan_to_watch: "account.timelineEvent.workStatus.plan_to_watch",
+      watching: "account.timelineEvent.workStatus.watching",
+      completed: "account.timelineEvent.workStatus.completed",
+      on_hold: "account.timelineEvent.workStatus.on_hold",
+      dropped: "account.timelineEvent.workStatus.dropped",
+    };
+    const statusLabel = statusKey[status] ? t(statusKey[status]) : "";
+    return [workTitle, statusLabel].filter(Boolean).join(" · ");
+  }
+
+  const realmName = read(["name"]);
+  if (realmName) return realmName;
+
+  return "";
+});
+
 // --- Activity type → icon/color/label lookup maps (Solian pattern) ---
 // Maps numeric activity types (and manualId variants) to display properties.
 // FloatLand uses numeric types: 1=playing, 2=listening, 3=exercising.
 // Solian uses string slugs: 'gaming', 'music', 'workout', 'fitness', etc.
 
-const ACTIVITY_COLOR_MAP: Record<string, string> = {
-  "1": "info",    // playing
-  "2": "primary", // listening
-  "3": "warning", // exercising
-  gaming: "info",
-  music: "primary",
-  workout: "warning",
-  fitness: "warning",
-  coding: "info",
-  browsing: "base-content",
-  designing: "primary",
-  communicating: "base-content",
-  planning: "base-content",
-  writing_docs: "base-content",
-  code_reviewing: "info",
-  debugging: "warning",
-  meeting: "base-content",
-  building: "info",
-  reading: "base-content",
-  productivity: "base-content",
-  entertainment: "info",
-  social: "primary",
-  other: "base-content",
+/**
+ * Literal utility pairs: Tailwind only emits classes it can see in source, so
+ * `bg-${tone}/15` silently produced an unstyled icon tile.
+ */
+const ACTIVITY_TONE_MAP: Record<string, { bg: string; text: string }> = {
+  "1": { bg: "bg-info/15", text: "text-info" },
+  "2": { bg: "bg-primary/15", text: "text-primary" },
+  "3": { bg: "bg-warning/15", text: "text-warning" },
+  gaming: { bg: "bg-info/15", text: "text-info" },
+  music: { bg: "bg-primary/15", text: "text-primary" },
+  workout: { bg: "bg-warning/15", text: "text-warning" },
+  fitness: { bg: "bg-warning/15", text: "text-warning" },
+  coding: { bg: "bg-info/15", text: "text-info" },
+  browsing: { bg: "bg-base-200", text: "text-dim" },
+  designing: { bg: "bg-primary/15", text: "text-primary" },
+  communicating: { bg: "bg-base-200", text: "text-dim" },
+  planning: { bg: "bg-base-200", text: "text-dim" },
+  writing_docs: { bg: "bg-base-200", text: "text-dim" },
+  code_reviewing: { bg: "bg-info/15", text: "text-info" },
+  debugging: { bg: "bg-warning/15", text: "text-warning" },
+  meeting: { bg: "bg-base-200", text: "text-dim" },
+  building: { bg: "bg-info/15", text: "text-info" },
+  reading: { bg: "bg-base-200", text: "text-dim" },
+  productivity: { bg: "bg-base-200", text: "text-dim" },
+  entertainment: { bg: "bg-info/15", text: "text-info" },
+  social: { bg: "bg-primary/15", text: "text-primary" },
+  other: { bg: "bg-base-200", text: "text-dim" },
 };
 
 const ACTIVITY_ICON_MAP: Record<string, any> = {
@@ -342,9 +389,6 @@ const ACTIVITY_LABEL_MAP: Record<string, string> = {
   other: "Activity",
 };
 
-function resolveActivityColor(type: string | number | undefined): string {
-  return ACTIVITY_COLOR_MAP[String(type)] ?? "base-content";
-}
 
 function resolveActivityIcon(type: string | number | undefined) {
   return ACTIVITY_ICON_MAP[String(type)] ?? IconMoreHorizontal;
@@ -389,8 +433,15 @@ const statusIconClass = computed(() => {
 // --- Activity computed (using lookup maps) ---
 
 const activityIcon = computed(() => resolveActivityIcon(props.item.activity?.type));
-const activityBgClass = computed(() => `bg-${resolveActivityColor(props.item.activity?.type)}/15`);
-const activityIconClass = computed(() => `text-${resolveActivityColor(props.item.activity?.type)}`);
+const activityTone = computed(
+  () =>
+    ACTIVITY_TONE_MAP[String(props.item.activity?.type)] ?? {
+      bg: "bg-base-200",
+      text: "text-dim",
+    },
+);
+const activityBgClass = computed(() => activityTone.value.bg);
+const activityIconClass = computed(() => activityTone.value.text);
 const activityTypeLabel = computed(() => resolveActivityTypeLabel(props.item.activity?.type));
 
 const activityImageUrl = computed(() => {
