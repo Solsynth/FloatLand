@@ -1,367 +1,403 @@
 <template>
-	<NuxtLayout name="app">
-		<!-- Loading -->
-		<ConsolePanel v-if="status === 'pending'" flush>
-			<LoadingSkeleton variant="rows" :rows="5" />
-		</ConsolePanel>
+  <NuxtLayout name="app">
+    <div class="page-measure min-w-0">
+      <!-- Loading -->
+      <ConsolePanel v-if="status === 'pending'" flush>
+        <LoadingSkeleton variant="rows" :rows="6" />
+      </ConsolePanel>
 
-		<!-- Not Found -->
-		<div v-else-if="notFound" class="mx-auto max-w-2xl p-6">
-			<div class="card">
-				<div class="card-body items-center text-center">
-					<IconUsers class="text-dim w-10 h-10" />
-					<h1 class="text-xl font-bold">{{ t("realms.notFound") }}</h1>
-				</div>
-			</div>
-		</div>
+      <!-- Not Found -->
+      <div v-else-if="notFound" class="plate flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <div class="grid size-11 place-items-center rounded-chip bg-base-200/70">
+          <IconUsers class="size-5 text-faint" aria-hidden="true" />
+        </div>
+        <h1 class="title text-lg text-base-content">{{ t("realms.notFound") }}</h1>
+        <p class="voice max-w-sm text-[13px]">{{ t("realms.notFoundDesc") }}</p>
+      </div>
 
-		<!-- Error -->
-		<div v-else-if="error" class="mx-auto max-w-2xl p-6">
-			<div class="alert alert-error">
-				<span>{{ error }}</span>
-			</div>
-		</div>
+      <!-- Error -->
+      <div v-else-if="error" class="plate flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <IconAlertCircle class="size-5 text-error" aria-hidden="true" />
+        <p class="text-[13.5px] text-dim">{{ error }}</p>
+      </div>
 
-		<!-- Members List -->
-		<div v-else-if="realm" class="mx-auto max-w-4xl space-y-6">
-			<!-- Header -->
-			<div class="flex items-center gap-4 px-4 lg:px-0">
-				<NuxtLink :to="`/realms/${realm.slug}`" class="btn btn-ghost btn-square">
-					<IconArrowLeft class="w-5 h-5" />
-				</NuxtLink>
-				<div class="min-w-0 flex-1">
-					<h1 class="text-xl font-bold truncate">{{ realm.name }}</h1>
-					<p class="text-sm text-dim">
-						{{ t("realms.membersCount", { count: total }) }}
-					</p>
-				</div>
-				<button
-					v-if="canInvite"
-					class="btn btn-primary btn-sm"
-					@click="showInviteModal = true"
-				>
-					<IconUserPlus class="w-4 h-4" />
-					{{ t("realms.inviteBtn") }}
-				</button>
-			</div>
+      <!-- Members directory -->
+      <div v-else-if="realm" class="space-y-5">
+        <!-- Back + Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-3">
+            <NuxtLink
+              :to="`/realms/${realm.slug}`"
+              class="btn btn-quiet btn-xs btn-square shrink-0"
+              :aria-label="t('realms.backToRealm')"
+            >
+              <IconArrowLeft class="size-4" aria-hidden="true" />
+            </NuxtLink>
+            <div class="min-w-0">
+              <h1 class="title truncate text-xl text-base-content sm:text-2xl">
+                {{ realm.name }}
+              </h1>
+              <p class="mono-id mt-0.5 numeric">
+                {{ t("realms.membersCount", { count: total.toLocaleString() }) }}
+              </p>
+            </div>
+          </div>
+        </div>
 
-			<!-- Filters -->
-			<div class="card">
-				<div class="p-4">
-					<div class="flex flex-wrap gap-2">
-						<div class="join flex-1">
-							<input
-								v-model="searchQuery"
-								type="text"
-								:placeholder="t('realms.searchMembers')"
-								class="input input-bordered join-item w-full"
-								@keydown.enter="reloadMembers"
-							>
-							<button class="btn btn-primary join-item" @click="reloadMembers">
-								<IconSearch class="w-4 h-4" />
-							</button>
-						</div>
-						<select v-model="roleFilter" class="select select-bordered" @change="reloadMembers">
-							<option value="">{{ t("realms.allRoles") }}</option>
-							<option value="0">{{ t("realms.roleMember") }}</option>
-							<option value="1">{{ t("realms.roleModerator") }}</option>
-							<option value="2">{{ t("realms.roleAdmin") }}</option>
-							<option value="3">{{ t("realms.roleOwner") }}</option>
-						</select>
-					</div>
-				</div>
-			</div>
+        <!-- Search & Role filter -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <form class="min-w-0 flex-1" role="search" @submit.prevent="reloadMembers">
+            <TextField
+              v-model="searchQuery"
+              :placeholder="t('realms.searchMembers')"
+              :aria-label="t('realms.searchMembers')"
+              type="search"
+              size="sm"
+              bare
+              :suffix-icon="IconSearch"
+              autocomplete="off"
+              @input="onSearchInput"
+            >
+              <template #action>
+                <button
+                  v-if="searchQuery"
+                  type="button"
+                  class="field-action"
+                  :aria-label="t('common.close')"
+                  @click="clearSearch"
+                >
+                  <IconX class="size-3.5" aria-hidden="true" />
+                </button>
+              </template>
+            </TextField>
+          </form>
 
-			<!-- Members Grid -->
-			<div v-if="members.length > 0" class="grid gap-3 sm:grid-cols-2">
-				<div
-					v-for="member in members"
-					:key="member.id"
-					class="card bg-base-200/50 hover:bg-base-200 transition-colors"
-				>
-					<div class="p-4">
-						<div class="flex items-start gap-3">
-							<!-- Avatar -->
-							<NuxtLink :to="`/@${member.account?.name}`" class="shrink-0">
-								<div v-if="member.account?.profile.picture?.id" class="avatar">
-									<div class="w-12 h-12 rounded-full">
-										<FileImage
-											:file="member.account.profile.picture"
-											:alt="member.nick || member.account?.nick || member.account?.name"
-										/>
-									</div>
-								</div>
-								<div v-else class="avatar avatar-placeholder">
-									<div
-										class="w-12 h-12 rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold">
-										{{ getInitials(member.nick || member.account?.nick || member.account?.name || '?') }}
-									</div>
-								</div>
-							</NuxtLink>
+          <TabBox
+            :tabs="roleTabs"
+            :active="roleFilter"
+            :label="t('realms.allRoles')"
+            flush
+            @select="(k) => (roleFilter = k)"
+          />
+        </div>
 
-							<!-- Info -->
-							<div class="min-w-0 flex-1">
-								<div class="flex items-center gap-2 flex-wrap">
-									<NuxtLink
-										:to="`/@${member.account?.name}`"
-										class="font-semibold truncate hover:underline"
-									>
-										{{ member.nick || member.account?.nick || member.account?.name }}
-									</NuxtLink>
-									<span
-										class="chip"
-										:class="getRoleBadgeClass(member.role)"
-									>
-                                        {{ getRoleLabel(member.role) }}
-                                    </span>
-									<span
-										v-if="member.label"
-										class="chip"
-										:style="getLabelStyle(member.label)"
-									>
-                                        {{ member.label.name }}
-                                    </span>
-								</div>
-								<p class="text-sm text-dim truncate">
-									@{{ member.account?.name }}
-								</p>
-								<!-- eslint-disable vue/no-v-html -->
-								<div
-									v-if="member.bio"
-									class="prose prose-xs max-w-none break-words line-clamp-2 prose-headings:mb-1 prose-headings:text-xs prose-p:my-0.5 prose-a:text-primary prose-a:no-underline prose-code:text-primary prose-code:bg-base-200 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-xs mt-1"
-									v-html="renderMarkdown(member.bio)"
-								/>
-								<!-- eslint-enable vue/no-v-html -->
-								<div class="flex items-center gap-3 mt-2 text-xs text-faint">
-                                    <span class="flex items-center gap-1">
-                                        <IconZap class="w-3 h-3" />
-                                        {{ t("realms.lv", { level: member.level }) }}
-                                    </span>
-									<span v-if="member.experience > 0">
-                                        {{ t("realms.xp", { xp: member.experience }) }}
-                                    </span>
-								</div>
-							</div>
+        <!-- Members grid -->
+        <div v-if="filteredMembers.length > 0" class="plate overflow-hidden">
+          <div
+            class="grid gap-3 p-3.5 sm:grid-cols-2 sm:p-4"
+            :class="isLoading ? 'opacity-70' : ''"
+          >
+            <div
+              v-for="member in filteredMembers"
+              :key="member.id || member.accountId"
+              class="flex items-start gap-3 rounded-card bg-base-200/60 p-3.5 transition-colors hover:bg-base-200"
+            >
+              <!-- Avatar -->
+              <NuxtLink
+                :to="member.account?.name ? `/@${member.account.name}` : '#'"
+                class="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-base-300"
+              >
+                <FileImage
+                  v-if="member.account?.profile?.picture"
+                  :file="member.account.profile.picture"
+                  :alt="memberDisplayName(member)"
+                  class="h-full w-full object-cover"
+                  loading="lazy"
+                />
+                <div
+                  v-else
+                  class="grid h-full w-full place-items-center bg-primary/20 text-xs font-bold text-primary"
+                >
+                  {{ getInitials(memberDisplayName(member)) }}
+                </div>
+              </NuxtLink>
 
-							<!-- Actions -->
-							<div v-if="canManage && member.accountId !== currentUserId" class="dropdown dropdown-end">
-								<button class="btn btn-ghost btn-square btn-sm">
-									<IconMoreVertical class="w-4 h-4" />
-								</button>
-								<ul class="dropdown-content menu menu-sm bg-base-100 rounded-card z-10  w-40">
-									<li v-if="myRole && myRole > member.role">
-										<button @click="promoteMember(member)">
-											<IconArrowUp class="w-4 h-4" />
-											{{ t("realms.promote") }}
-										</button>
-									</li>
-									<li v-if="myRole && myRole > member.role">
-										<button @click="demoteMember(member)">
-											<IconArrowDown class="w-4 h-4" />
-											{{ t("realms.demote") }}
-										</button>
-									</li>
-									<li class="divider" />
-									<li>
-										<button class="text-error" @click="kickMember(member)">
-											<IconUserX class="w-4 h-4" />
-											{{ t("realms.remove") }}
-										</button>
-									</li>
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+              <!-- Info -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <NuxtLink
+                    :to="member.account?.name ? `/@${member.account.name}` : '#'"
+                    class="truncate text-[14px] font-bold text-base-content hover:underline"
+                  >
+                    {{ memberDisplayName(member) }}
+                  </NuxtLink>
+                  <span
+                    class="chip !py-0 text-[10.5px]"
+                    :class="getRoleChipClass(member.role)"
+                  >
+                    {{ getRoleLabel(member.role) }}
+                  </span>
+                  <span
+                    v-if="member.label"
+                    class="chip !py-0 text-[10.5px]"
+                    :style="getLabelStyle(member.label)"
+                  >
+                    {{ member.label.name }}
+                  </span>
+                </div>
 
-			<!-- Load More -->
-			<div v-if="members.length > 0" class="text-center">
-				<button
-					v-if="hasMore"
-					class="btn btn-outline"
-					:disabled="isLoading"
-					@click="loadMore"
-				>
-					<IconLoader v-if="isLoading" class="w-4 h-4 animate-spin" />
-					<span>{{ t("common.loadMore") }}</span>
-				</button>
-				<p v-else-if="members.length > 10" class="text-sm text-dim">
-					{{ t("realms.noMoreMembers") }}
-				</p>
-			</div>
+                <p v-if="member.account?.name" class="mono-id mt-0.5 truncate">
+                  @{{ member.account.name }}
+                </p>
 
-			<!-- Empty State -->
-			<div v-else class="card bg-base-200/50">
-				<div class="card-body items-center text-center py-12">
-					<IconSearch class="w-12 h-12 text-faint mb-4" />
-					<h2 class="text-lg font-bold">{{ t("realms.noMembersFound") }}</h2>
-					<p class="text-dim text-sm">
-						{{ t("realms.noMembersHint") }}
-					</p>
-				</div>
-			</div>
-		</div>
-	</NuxtLayout>
+                <!-- eslint-disable vue/no-v-html -->
+                <div
+                  v-if="member.bio"
+                  class="markdown markdown-compact mt-1.5 line-clamp-2 text-[12.5px] text-dim"
+                  v-html="renderMarkdown(member.bio)"
+                />
+                <!-- eslint-enable vue/no-v-html -->
+
+                <div class="mono-id mt-2 flex items-center gap-2.5 numeric text-[11px]">
+                  <span class="inline-flex items-center gap-1">
+                    <IconZap class="size-3 text-primary" aria-hidden="true" />
+                    {{ t("realms.lv", { level: member.level }) }}
+                  </span>
+                  <span v-if="member.experience > 0">
+                    {{ t("realms.xp", { xp: member.experience.toLocaleString() }) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex min-h-12 items-center justify-center px-4 py-4">
+            <span v-if="isLoading" class="mono-id">{{ t("common.loading") }}</span>
+            <button
+              v-else-if="hasMore"
+              type="button"
+              class="btn btn-quiet btn-xs"
+              @click="loadMore"
+            >
+              {{ t("common.loadMore") }}
+            </button>
+            <p v-else-if="members.length > 10" class="mono-id">
+              {{ t("realms.noMoreMembers") }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div v-else class="plate flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <div class="grid size-10 place-items-center rounded-chip bg-base-200/70">
+            <IconSearch class="size-5 text-faint" aria-hidden="true" />
+          </div>
+          <h2 class="text-[14px] font-bold text-base-content">
+            {{ t("realms.noMembersFound") }}
+          </h2>
+          <p class="voice max-w-sm text-[13px]">
+            {{ t("realms.noMembersHint") }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
-import type { Realm, RealmMember, RealmLabel } from '~/types/realm';
-import { fetchRealm, fetchRealmMembers, getMyRealmMembership } from '~/utils/api';
-import { renderMarkdown } from '~/utils/markdown';
+import type { Realm, RealmMember, RealmLabel } from "~/types/realm";
+import { fetchRealm, fetchRealmMembers, ApiError } from "~/utils/api";
+import { renderMarkdown } from "~/utils/markdown";
+import {
+  IconUsers,
+  IconAlertCircle,
+  IconArrowLeft,
+  IconSearch,
+  IconX,
+  IconZap,
+} from "#components";
 
 const { t } = useI18n();
-
 const route = useRoute();
-const auth = useAuth();
 const realmSlug = computed(() => route.params.slug as string);
 
-// State
 const realm = ref<Realm | null>(null);
 const members = ref<RealmMember[]>([]);
-const myMembership = ref<RealmMember | null>(null);
 const notFound = ref(false);
 const error = ref<string | null>(null);
 const isLoading = ref(false);
 const total = ref(0);
 const offset = ref(0);
 const hasMore = ref(false);
-const searchQuery = ref('');
-const roleFilter = ref('');
-const showInviteModal = ref(false);
+const searchQuery = ref("");
+const roleFilter = ref("all");
 
-const seoTitle = ref<string>("");
-const seoDescription = ref<string>("");
+const seoTitle = ref("");
+const seoDescription = ref("");
 
-defineOgImage('UniOgImage', { title: computed(() => seoTitle.value || 'Solar Network'), description: computed(() => seoDescription.value || '') })
+defineOgImage("UniOgImage", {
+  title: computed(() => seoTitle.value || "Solar Network"),
+  description: computed(() => seoDescription.value || ""),
+});
 
 useHead({
   title: computed(() => seoTitle.value || "Solar Network"),
   meta: [
-    { name: "description", content: computed(() => seoDescription.value || "Explore posts, realms, and publishers on Solar Network.") },
-    { property: "og:title", content: computed(() => seoTitle.value ? `${seoTitle.value} • Solar Network` : "Solar Network") },
-    { property: "og:description", content: computed(() => seoDescription.value || "Explore posts, realms, and publishers on Solar Network.") },
+    {
+      name: "description",
+      content: computed(
+        () =>
+          seoDescription.value ||
+          "Explore posts, realms, and publishers on Solar Network.",
+      ),
+    },
+    {
+      property: "og:title",
+      content: computed(() =>
+        seoTitle.value ? `${seoTitle.value} • Solar Network` : "Solar Network",
+      ),
+    },
+    {
+      property: "og:description",
+      content: computed(
+        () =>
+          seoDescription.value ||
+          "Explore posts, realms, and publishers on Solar Network.",
+      ),
+    },
   ],
 });
 
-// Computed
 const status = computed(() =>
-	realm.value ? 'success' : error.value ? 'error' : 'pending'
+  realm.value ? "success" : error.value || notFound.value ? "error" : "pending",
 );
-const myRole = computed(() => myMembership.value?.role ?? null);
-const currentUserId = computed(() => auth.user.value?.id ?? '');
-const canInvite = computed(() => myRole.value !== null && myRole.value >= 1);
-const canManage = computed(() => myRole.value !== null && myRole.value >= 2);
 
-// Methods
+const roleTabs = computed(() => [
+  { key: "all", label: t("realms.allRoles") },
+  { key: "owner", label: t("realms.roleOwner") },
+  { key: "mod", label: t("realms.roleModerator") },
+  { key: "member", label: t("realms.roleMember") },
+]);
+
+const filteredMembers = computed(() => {
+  if (roleFilter.value === "all") return members.value;
+  return members.value.filter((m) => {
+    if (roleFilter.value === "owner") return m.role >= 100;
+    if (roleFilter.value === "mod") return m.role >= 50 && m.role < 100;
+    return m.role < 50;
+  });
+});
+
+function memberDisplayName(member: RealmMember): string {
+  return (
+    member.nick ||
+    member.account?.nick ||
+    member.account?.name ||
+    "?"
+  );
+}
+
 function getInitials(name: string): string {
-	return name
-		.split(/\s+/)
-		.filter(Boolean)
-		.map((part) => part[0]?.toUpperCase())
-		.slice(0, 2)
-		.join('') || '?';
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0]?.toUpperCase())
+      .slice(0, 2)
+      .join("") || "?"
+  );
 }
 
+/** Solian role scale: >=100 owner, >=50 moderator, else member */
 function getRoleLabel(role: number): string {
-	const roles = [t("realms.roleMember"), t("realms.roleModerator"), t("realms.roleAdmin"), t("realms.roleOwner")];
-	return roles[role] || t("realms.roleMember");
+  if (role >= 100) return t("realms.roleOwner");
+  if (role >= 50) return t("realms.roleModerator");
+  return t("realms.roleMember");
 }
 
-function getRoleBadgeClass(role: number): string {
-	switch (role) {
-		case 3:
-			return 'badge-primary';
-		case 2:
-			return 'badge-secondary';
-		case 1:
-			return 'badge-accent';
-		default:
-			return 'badge-ghost';
-	}
+function getRoleChipClass(role: number): string {
+  if (role >= 100) return "chip-active";
+  if (role >= 50) return "text-warning";
+  return "";
 }
 
 function getLabelStyle(label: RealmLabel): Record<string, string | undefined> {
-	return {
-		backgroundColor: label.color ? `${label.color}20` : undefined,
-		borderColor: label.color || undefined,
-		color: label.color || undefined
-	};
+  return {
+    backgroundColor: label.color ? `${label.color}22` : undefined,
+    color: label.color || undefined,
+  };
+}
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+function onSearchInput() {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    reloadMembers();
+  }, 300);
+}
+
+function clearSearch() {
+  searchQuery.value = "";
+  reloadMembers();
 }
 
 async function reloadMembers() {
-	if (!realmSlug.value) return;
-	isLoading.value = true;
-	error.value = null;
-	offset.value = 0;
+  if (!realmSlug.value) return;
+  isLoading.value = true;
+  error.value = null;
+  offset.value = 0;
 
-	try {
-		const result = await fetchRealmMembers(realmSlug.value, 50, 0);
-		members.value = result.members;
-		total.value = result.total;
-		offset.value = result.members.length;
-		hasMore.value = result.members.length < result.total;
-	} catch (err) {
-		error.value = err instanceof Error ? err.message : t("realms.failedToLoadMembers");
-	} finally {
-		isLoading.value = false;
-	}
+  try {
+    const result = await fetchRealmMembers(realmSlug.value, 50, 0, {
+      accountName: searchQuery.value.trim() || undefined,
+    });
+    members.value = result.members;
+    total.value = result.total;
+    offset.value = result.members.length;
+    hasMore.value = result.members.length < result.total;
+  } catch (err) {
+    error.value =
+      err instanceof Error ? err.message : t("realms.failedToLoadMembers");
+  } finally {
+    isLoading.value = false;
+  }
 }
 
 async function loadMore() {
-	if (!hasMore.value || isLoading.value) return;
-	isLoading.value = true;
+  if (!hasMore.value || isLoading.value) return;
+  isLoading.value = true;
 
-	try {
-		const result = await fetchRealmMembers(realmSlug.value, 50, offset.value);
-		const more = result.members;
-		members.value = [...members.value, ...more];
-		offset.value += more.length;
-		hasMore.value = members.value.length < result.total;
-	} catch (err) {
-		error.value = err instanceof Error ? err.message : t("realms.failedToLoadMembers");
-	} finally {
-		isLoading.value = false;
-	}
+  try {
+    const result = await fetchRealmMembers(realmSlug.value, 50, offset.value, {
+      accountName: searchQuery.value.trim() || undefined,
+    });
+    const more = result.members;
+    members.value = [...members.value, ...more];
+    offset.value += more.length;
+    hasMore.value = members.value.length < result.total;
+  } catch (err) {
+    error.value =
+      err instanceof Error ? err.message : t("realms.failedToLoadMembers");
+  } finally {
+    isLoading.value = false;
+  }
 }
 
-async function promoteMember(_member: RealmMember) {
-	// TODO: Implement promotion API
-  await useAlert().notify('Coming soon!');
-}
-
-async function demoteMember(_member: RealmMember) {
-	// TODO: Implement demotion API
-  await useAlert().notify('Coming soon!');
-}
-
-async function kickMember(_member: RealmMember) {
-	// TODO: Implement kick API
-  await useAlert().notify('Coming soon!');
-}
-
-// Initial load
 onMounted(async () => {
-	try {
-		const [realmData, membership] = await Promise.all([
-			fetchRealm(realmSlug.value),
-			getMyRealmMembership(realmSlug.value)
-		]);
-		realm.value = realmData;
-		myMembership.value = membership;
+  try {
+    const realmData = await fetchRealm(realmSlug.value);
+    realm.value = realmData;
+    await reloadMembers();
+    seoTitle.value = t("realms.membersTitle", { name: realmData.name });
+    seoDescription.value = t("realms.seoMembersDescription", {
+      name: realmData.name,
+    });
+  } catch (err) {
+    if (
+      (err instanceof ApiError && err.status === 404) ||
+      (err instanceof Error && err.message.includes("404"))
+    ) {
+      notFound.value = true;
+    } else {
+      error.value =
+        err instanceof Error ? err.message : t("realms.failedToLoad");
+    }
+  }
+});
 
-		// Load members
-		await reloadMembers();
-
-		// SEO
-		seoTitle.value = t("realms.membersTitle", { name: realmData.name });
-		seoDescription.value = t("realms.seoMembersDescription", { name: realmData.name });
-	} catch (err) {
-		if (err instanceof Error && err.message.includes('404')) {
-			notFound.value = true;
-		} else {
-			error.value = err instanceof Error ? err.message : t("realms.failedToLoad");
-		}
-	}
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
 });
 </script>

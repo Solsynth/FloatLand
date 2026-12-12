@@ -82,6 +82,10 @@ import {
   RealmBoostLeaderboardEntrySchema,
   RealmInviteSchema,
 } from "~/types/realm";
+import {
+  ChatRoomSchema,
+  ChatMessageSchema,
+} from "~/types/chat";
 import type {
   SnAuthChallenge,
   SnAuthFactor,
@@ -160,6 +164,7 @@ import type {
   RealmBoostLeaderboardEntry,
   RealmInvite,
 } from "~/types/realm";
+import type { ChatRoom, ChatMessage } from "~/types/chat";
 import type { FlywheelAuditEntry, FlywheelOwnerApp, FlywheelOwnerBlob, FlywheelStorageQuota, Workspace, WorkspaceCustomDomain, WorkspaceCustomDomainUsage, WorkspaceMailbox, WorkspaceMailboxAlias, WorkspaceMailboxForwardingRule, WorkspaceMailboxQuota, WorkspaceMailboxUsage, WorkspaceMailCredential, WorkspaceMailCredentialCreated, WorkspaceMember, WorkspacePlanOrder, WorkspacePlanStatus, WorkspaceSendUsage } from "~/types/workspace";
 import type {
   NameChangeCardOrder,
@@ -1959,6 +1964,31 @@ export async function fetchRealms(): Promise<Realm[]> {
   return fetchJsonZ("/passport/realms", RealmSchema.array());
 }
 
+/**
+ * Discover public realms — accessible without authentication.
+ * Mirrors Solian's `GET /stargate/realms/public`.
+ */
+export async function fetchPublicRealms(
+  take = 20,
+  offset = 0,
+  query?: string,
+): Promise<{ realms: Realm[]; total: number }> {
+  const params = new URLSearchParams({
+    take: String(take),
+    offset: String(offset),
+  });
+  if (query && query.trim()) {
+    params.set("query", query.trim());
+  }
+  const { data, headers } = await fetchJsonZHeaders(
+    `/passport/realms/public?${params.toString()}`,
+    RealmSchema.array(),
+    { skipAuth: true },
+  );
+  const total = parseInt(headers.get("x-total") || "0", 10);
+  return { realms: data, total };
+}
+
 export async function createRealm(payload: {
   name: string;
   slug: string;
@@ -1994,7 +2024,7 @@ export async function deleteRealm(slug: string): Promise<void> {
 
 // Realm membership
 export async function joinRealm(slug: string): Promise<void> {
-  await apiFetch(`/passport/realms/${encodeURIComponent(slug)}/members`, {
+  await apiFetch(`/passport/realms/${encodeURIComponent(slug)}/members/me`, {
     method: "POST",
   });
 }
@@ -2025,14 +2055,19 @@ export async function fetchRealmMembers(
   slug: string,
   take = 50,
   offset = 0,
+  options: { accountName?: string } = {},
 ): Promise<{ members: RealmMember[]; total: number }> {
   const params = new URLSearchParams({
     take: String(take),
     offset: String(offset),
   });
+  if (options.accountName && options.accountName.trim()) {
+    params.set("accountName", options.accountName.trim());
+  }
   const { data, headers } = await fetchJsonZHeaders(
     `/passport/realms/${encodeURIComponent(slug)}/members?${params.toString()}`,
     RealmMemberSchema.array(),
+    { skipAuth: true },
   );
   const total = parseInt(headers.get("x-total") || "0", 10);
   return { members: data, total };
@@ -2066,8 +2101,9 @@ export async function fetchRealmBoostStatus(
   slug: string,
 ): Promise<RealmBoostStatus> {
   return fetchJsonZ(
-    `/passport/realms/${encodeURIComponent(slug)}/boost`,
+    `/passport/realms/${encodeURIComponent(slug)}/boosts`,
     RealmBoostStatusSchema,
+    { skipAuth: true },
   );
 }
 
@@ -2076,19 +2112,94 @@ export async function fetchRealmBoostLeaderboard(
   take = 20,
 ): Promise<RealmBoostLeaderboardEntry[]> {
   return fetchJsonZ(
-    `/passport/realms/${encodeURIComponent(slug)}/boost/leaderboard?take=${take}`,
+    `/passport/realms/${encodeURIComponent(slug)}/boosts/leaderboard?take=${take}`,
     RealmBoostLeaderboardEntrySchema.array(),
+    { skipAuth: true },
   );
 }
 
 export async function boostRealm(
   slug: string,
-  points: number,
+  shares: number,
   currency: string,
 ): Promise<void> {
-  await apiFetch(`/passport/realms/${encodeURIComponent(slug)}/boost`, {
+  await apiFetch(`/passport/realms/${encodeURIComponent(slug)}/boosts`, {
     method: "POST",
-    body: JSON.stringify({ points, currency }),
+    body: JSON.stringify({ shares, currency }),
+  });
+}
+
+// Realm & public chat preview (Messager)
+export async function fetchRealmChatRooms(
+  slug: string,
+): Promise<{ rooms: ChatRoom[]; requiresAuth: boolean }> {
+  try {
+    const rooms = await fetchJsonZ(
+      `/messager/realms/${encodeURIComponent(slug)}/chat`,
+      ChatRoomSchema.array(),
+    );
+    return { rooms, requiresAuth: false };
+  } catch (err) {
+    if (
+      (err instanceof ApiError && err.status === 401) ||
+      (err instanceof Error &&
+        (err.message.includes("401") ||
+          err.message.includes("Session expired") ||
+          err.message.includes("Unauthorized")))
+    ) {
+      return { rooms: [], requiresAuth: true };
+    }
+    throw err;
+  }
+}
+
+export async function fetchPublicChatRoomBySlug(
+  scope: string,
+  chatSlug: string,
+): Promise<ChatRoom | null> {
+  try {
+    return await fetchJsonZ(
+      `/messager/chat/public/${encodeURIComponent(scope)}/${encodeURIComponent(chatSlug)}`,
+      ChatRoomSchema,
+      { skipAuth: true },
+    );
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function fetchChatRoom(roomId: string): Promise<ChatRoom> {
+  return fetchJsonZ(
+    `/messager/chat/${encodeURIComponent(roomId)}`,
+    ChatRoomSchema,
+    { skipAuth: true },
+  );
+}
+
+export async function fetchChatMessages(
+  roomId: string,
+  take = 30,
+  offset = 0,
+): Promise<{ messages: ChatMessage[]; total: number }> {
+  const params = new URLSearchParams({
+    take: String(take),
+    offset: String(offset),
+  });
+  const { data, headers } = await fetchJsonZHeaders(
+    `/messager/chat/${encodeURIComponent(roomId)}/messages?${params.toString()}`,
+    ChatMessageSchema.array(),
+    { skipAuth: true },
+  );
+  const total = parseInt(headers.get("x-total") || "0", 10);
+  return { messages: data, total };
+}
+
+export async function joinChatRoom(roomId: string): Promise<void> {
+  await apiFetch(`/messager/chat/${encodeURIComponent(roomId)}/members/me`, {
+    method: "POST",
   });
 }
 

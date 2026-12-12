@@ -2,297 +2,243 @@
   <div class="w-full space-y-3">
     <!-- Mobile horizontal strip -->
     <div
-      class="flex gap-2 overflow-x-auto pb-1 xl:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      class="flex gap-2 overflow-x-auto pb-1 xl:hidden scrollbar-none"
     >
-      <div
-        class="w-40 shrink-0 rounded-box bg-primary/5 p-3"
-      >
-        <div class="mb-1.5 flex items-center gap-1.5">
-          <IconRocket class="h-3.5 w-3.5 text-primary" />
-          <span class="text-xs font-semibold">
-            {{ t("realms.lv", { level: boostStatus?.boostLevel || 0 }) }}
+      <div class="w-44 shrink-0 rounded-card bg-raised p-3">
+        <div class="mb-1 flex items-center gap-1.5">
+          <IconRocket class="size-3.5 text-primary" aria-hidden="true" />
+          <span class="text-xs font-semibold text-base-content">
+            {{ t("realms.lv", { level: boostStatus?.boostLevel ?? 0 }) }}
           </span>
         </div>
-        <div v-if="boostStatus" class="text-sm font-bold tabular-nums">
+        <div v-if="boostStatus" class="text-sm font-bold numeric text-base-content">
           {{ boostStatus.boostPoints.toLocaleString() }}
-          <span class="text-xs font-normal text-base-content/50">{{
-            t("realms.points")
-          }}</span>
+          <span class="text-xs font-normal text-faint">{{ t("realms.points") }}</span>
         </div>
-        <NuxtLink
-          :to="`/realms/${realmSlug}/boost`"
-          class="btn btn-primary btn-xs mt-2 w-full"
-        >
-          <IconZap class="h-3 w-3" />
-          {{ t("realms.boostRealm") }}
-        </NuxtLink>
+        <div v-else class="text-xs text-faint">
+          {{ t("realms.boostStatus") }}
+        </div>
       </div>
 
       <NuxtLink
         :to="`/realms/${realmSlug}/members`"
-        class="flex w-28 shrink-0 flex-col items-center justify-center rounded-box bg-base-100 p-3 transition-colors hover:bg-base-200"
+        class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
       >
-        <IconUsers class="mb-1 h-5 w-5 text-base-content/55" />
-        <span class="text-xs font-medium">{{ t("realms.membersLink") }}</span>
+        <IconUsers class="size-4 text-dim" aria-hidden="true" />
+        <span class="text-xs font-medium text-base-content">{{ t("realms.membersLink") }}</span>
       </NuxtLink>
 
       <button
-        v-if="isMember"
         type="button"
-        class="flex w-28 shrink-0 flex-col items-center justify-center rounded-box bg-base-100 p-3 transition-colors hover:bg-base-200"
-        @click="copyInviteLink"
+        class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
+        @click="emit('openChats')"
       >
-        <IconLink class="mb-1 h-5 w-5 text-base-content/55" />
-        <span class="text-xs font-medium">{{ t("realms.inviteBtn") }}</span>
+        <IconMessageSquare class="size-4 text-dim" aria-hidden="true" />
+        <span class="text-xs font-medium text-base-content">{{ t("realms.chatsTab") }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
+        @click="copyRealmLink"
+      >
+        <IconCheck v-if="showCopied" class="size-4 text-success" aria-hidden="true" />
+        <IconLink v-else class="size-4 text-dim" aria-hidden="true" />
+        <span class="text-xs font-medium text-base-content">
+          {{ showCopied ? t("realms.copied") : t("realms.shareRealm") }}
+        </span>
       </button>
     </div>
 
-    <!-- Desktop rail cards -->
+    <!-- Desktop rail plates -->
     <div class="hidden space-y-3 xl:block">
-      <!-- Boost -->
-      <div
-        class="overflow-hidden rounded-box bg-base-100"
-      >
-        <div class="bg-base-200/70 px-3 py-2.5">
-          <div class="flex items-center gap-2">
-            <IconRocket class="h-4 w-4 text-primary" />
-            <h3 class="text-sm font-semibold">{{ t("realms.boostStatus") }}</h3>
-          </div>
+      <!-- Quick navigation -->
+      <div class="plate overflow-hidden">
+        <div class="px-4 pb-2 pt-3.5">
+          <h3 class="text-[13px] font-bold text-base-content">
+            {{ t("realms.quickLinks") }}
+          </h3>
         </div>
-        <div class="p-3">
-          <div v-if="boostStatus" class="space-y-3">
-            <div class="flex items-end justify-between">
-              <div>
-                <div class="text-2xl font-bold tabular-nums">
-                  {{ boostStatus.boostLevel }}
-                </div>
-                <div class="text-[11px] text-base-content/50">
-                  {{ t("realms.currentLevel") }}
-                </div>
-              </div>
-              <div class="text-right">
-                <div class="text-lg font-semibold tabular-nums">
-                  {{ boostStatus.boostPoints.toLocaleString() }}
-                </div>
-                <div class="text-[11px] text-base-content/50">
-                  {{ t("realms.points") }}
-                </div>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div
-                class="flex justify-between text-[11px] text-base-content/50"
-              >
-                <span>{{ t("realms.progressToNextLevel") }}</span>
-                <span>{{ progressPercent }}%</span>
-              </div>
-              <progress
-                class="progress progress-primary h-1.5 w-full"
-                :value="progressPercent"
-                max="100"
-              />
-            </div>
-            <NuxtLink
-              :to="`/realms/${realmSlug}/boost`"
-              class="btn btn-primary btn-sm w-full"
-            >
-              <IconZap class="h-4 w-4" />
-              {{ t("realms.boostRealm") }}
-            </NuxtLink>
-          </div>
-          <div v-else-if="isLoadingBoost" class="py-6 text-center">
-            <span class="loading loading-spinner loading-sm" />
-          </div>
-          <div
-            v-else
-            class="py-4 text-center text-xs text-base-content/50"
-          >
-            {{ t("realms.failedToLoadBoost") }}
-          </div>
-        </div>
-      </div>
-
-      <!-- Leaderboard -->
-      <div
-        v-if="leaderboard.length > 0"
-        class="overflow-hidden rounded-box bg-base-100"
-      >
-        <div
-          class="flex items-center justify-between bg-base-200/70 px-3 py-2.5"
-        >
-          <div class="flex items-center gap-2">
-            <IconTrophy class="h-4 w-4 text-primary" />
-            <h3 class="text-sm font-semibold">{{ t("realms.topBoosters") }}</h3>
-          </div>
-          <NuxtLink
-            :to="`/realms/${realmSlug}/boost`"
-            class="text-xs text-primary hover:underline"
-          >
-            {{ t("realms.viewAll") }}
-          </NuxtLink>
-        </div>
-        <div class="space-y-1 p-1">
-          <div
-            v-for="(entry, index) in leaderboard.slice(0, 5)"
-            :key="entry.accountId"
-            class="flex items-center gap-2.5 rounded-box px-2 py-2"
-          >
-            <span
-              class="w-5 text-center text-xs font-bold text-base-content/35"
-            >
-              {{ index + 1 }}
-            </span>
-            <div class="avatar shrink-0">
-              <div class="h-7 w-7 rounded-md">
-                <FileImage
-                  v-if="entry.account?.profile?.picture"
-                  :file="entry.account.profile.picture"
-                  :alt="entry.account.nick || entry.account.name"
-                  class="h-full w-full object-cover"
-                />
-                <div
-                  v-else
-                  class="flex h-full w-full items-center justify-center bg-base-200 text-[10px] font-bold"
-                >
-                  {{
-                    getInitials(
-                      entry.account?.nick || entry.account?.name || "?",
-                    )
-                  }}
-                </div>
-              </div>
-            </div>
-            <div class="min-w-0 flex-1 truncate text-xs font-medium">
-              {{ entry.account?.nick || entry.account?.name }}
-            </div>
-            <div class="text-xs font-semibold tabular-nums text-primary">
-              {{ entry.totalPoints.toLocaleString() }}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick links -->
-      <div
-        class="overflow-hidden rounded-box bg-base-100"
-      >
-        <div class="bg-base-200/70 px-3 py-2.5">
-          <h3 class="text-sm font-semibold">{{ t("realms.quickLinks") }}</h3>
-        </div>
-        <div class="p-1.5">
+        <div class="space-y-0.5 p-2 pt-0">
           <NuxtLink
             :to="`/realms/${realmSlug}/members`"
-            class="flex items-center gap-2.5 rounded-box px-2.5 py-2 text-sm transition-colors hover:bg-base-200"
+            class="flex items-center gap-2.5 rounded-chip px-2.5 py-2 text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
           >
-            <IconUsers class="h-4 w-4 text-base-content/50" />
-            {{ t("realms.membersLink") }}
-          </NuxtLink>
-          <NuxtLink
-            v-if="isMember"
-            :to="`/realms/${realmSlug}/settings`"
-            class="flex items-center gap-2.5 rounded-box px-2.5 py-2 text-sm transition-colors hover:bg-base-200"
-          >
-            <IconSettings class="h-4 w-4 text-base-content/50" />
-            {{ t("realms.settings") }}
+            <IconUsers class="size-4 text-faint" aria-hidden="true" />
+            <span class="flex-1">{{ t("realms.membersLink") }}</span>
+            <span v-if="memberCount > 0" class="mono-id numeric">
+              {{ memberCount.toLocaleString() }}
+            </span>
           </NuxtLink>
           <button
-            v-if="isMember"
             type="button"
-            class="flex w-full items-center gap-2.5 rounded-box px-2.5 py-2 text-left text-sm transition-colors hover:bg-base-200"
-            @click="copyInviteLink"
+            class="flex w-full items-center gap-2.5 rounded-chip px-2.5 py-2 text-left text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
+            @click="emit('openChats')"
           >
-            <IconLink class="h-4 w-4 text-base-content/50" />
-            {{ t("realms.copyInviteLink") }}
+            <IconMessageSquare class="size-4 text-faint" aria-hidden="true" />
+            <span class="flex-1">{{ t("realms.publicChats") }}</span>
+          </button>
+          <button
+            type="button"
+            class="flex w-full items-center gap-2.5 rounded-chip px-2.5 py-2 text-left text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
+            @click="copyRealmLink"
+          >
+            <IconCheck v-if="showCopied" class="size-4 text-success" aria-hidden="true" />
+            <IconLink v-else class="size-4 text-faint" aria-hidden="true" />
+            <span>{{ showCopied ? t("realms.linkCopied") : t("realms.copyRealmLink") }}</span>
           </button>
         </div>
       </div>
 
-      <!-- My identity -->
-      <div
-        v-if="membership"
-        class="overflow-hidden rounded-box bg-base-100"
-      >
-        <div class="bg-base-200/70 px-3 py-2.5">
-          <h3 class="text-sm font-semibold">{{ t("realms.myIdentity") }}</h3>
+      <!-- Boost status -->
+      <div class="plate overflow-hidden">
+        <div class="flex items-center gap-2 px-4 pb-2 pt-3.5">
+          <IconRocket class="size-4 text-primary" aria-hidden="true" />
+          <h3 class="text-[13px] font-bold text-base-content">
+            {{ t("realms.boostStatus") }}
+          </h3>
         </div>
-        <div class="p-3">
-          <div class="flex items-start gap-2.5">
-            <div class="avatar shrink-0">
-              <div class="h-9 w-9 rounded-box">
-                <FileImage
-                  v-if="auth.user.value?.profile?.picture"
-                  :file="auth.user.value.profile.picture"
-                  :alt="membership.nick || auth.user.value.name"
-                  class="h-full w-full object-cover"
-                />
-                <div
-                  v-else
-                  class="flex h-full w-full items-center justify-center bg-primary text-xs font-bold text-primary-content"
-                >
-                  {{
-                    getInitials(
-                      membership.nick || auth.user.value?.name || "?",
-                    )
-                  }}
+        <div class="px-4 pb-4 pt-1">
+          <div v-if="boostStatus" class="space-y-3">
+            <div class="flex items-end justify-between">
+              <div>
+                <div class="text-2xl font-bold numeric text-base-content">
+                  {{ t("realms.lv", { level: boostStatus.boostLevel }) }}
+                </div>
+                <div class="text-[11.5px] text-faint">
+                  {{ t("realms.currentLevel") }}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-base font-bold numeric text-base-content">
+                  {{ boostStatus.boostPoints.toLocaleString() }}
+                </div>
+                <div class="text-[11.5px] text-faint">
+                  {{ t("realms.points") }}
                 </div>
               </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-medium">
-                {{
-                  membership.nick ||
-                  auth.user.value?.nick ||
-                  auth.user.value?.name
-                }}
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11.5px] text-faint">
+                <span>{{ t("realms.progressToNextLevel") }}</span>
+                <span class="numeric">{{ progressPercent }}%</span>
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1">
-                <span
-                  class="badge badge-xs"
-                  :class="getRoleBadgeClass(membership.role)"
-                >
-                  {{ getRoleLabel(membership.role) }}
-                </span>
-                <span
-                  v-if="membership.label"
-                  class="badge badge-xs badge-ghost"
-                >
-                  {{ membership.label.name }}
-                </span>
-              </div>
-              <div class="mt-1.5 text-[11px] text-base-content/45">
-                {{ t("realms.lv", { level: membership.level }) }}
-                ·
-                {{ t("realms.xp", { xp: membership.experience }) }}
-              </div>
-              <div
-                v-if="membership.levelingProgress != null"
-                class="mt-2"
-              >
-                <progress
-                  class="progress progress-primary h-1 w-full"
-                  :value="Math.round(membership.levelingProgress * 100)"
-                  max="100"
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-base-200">
+                <div
+                  class="h-full rounded-full bg-primary transition-all"
+                  :style="{ width: `${progressPercent}%` }"
                 />
               </div>
             </div>
           </div>
+          <div v-else-if="isLoadingBoost" class="py-4">
+            <LoadingSkeleton variant="rows" :rows="2" />
+          </div>
+          <p v-else class="py-2 text-xs text-faint">
+            {{ t("realms.failedToLoadBoost") }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Top boosters -->
+      <div v-if="leaderboard.length > 0" class="plate overflow-hidden">
+        <div class="flex items-center gap-2 px-4 pb-2 pt-3.5">
+          <IconTrophy class="size-4 text-primary" aria-hidden="true" />
+          <h3 class="text-[13px] font-bold text-base-content">
+            {{ t("realms.topBoosters") }}
+          </h3>
+        </div>
+        <div class="space-y-0.5 p-2 pt-0">
           <NuxtLink
-            v-if="isMember"
-            :to="`/realms/${realmSlug}/identity`"
-            class="btn btn-ghost btn-xs mt-3 w-full"
+            v-for="(entry, index) in leaderboard.slice(0, 5)"
+            :key="entry.accountId"
+            :to="entry.account?.name ? `/@${entry.account.name}` : '#'"
+            class="flex items-center gap-2.5 rounded-chip px-2 py-2 transition-colors hover:bg-base-200"
           >
-            <IconPencil class="h-3 w-3" />
-            {{ t("realms.editIdentity") }}
+            <span class="mono-id w-4 text-center numeric">
+              {{ index + 1 }}
+            </span>
+            <div class="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-base-300">
+              <FileImage
+                v-if="entry.account?.profile?.picture"
+                :file="entry.account.profile.picture"
+                :alt="entry.account.nick || entry.account.name"
+                class="h-full w-full object-cover"
+              />
+              <div
+                v-else
+                class="grid h-full w-full place-items-center bg-primary/20 text-[10px] font-bold text-primary"
+              >
+                {{ getInitials(entry.account?.nick || entry.account?.name || "?") }}
+              </div>
+            </div>
+            <div class="min-w-0 flex-1 truncate text-[12.5px] font-medium text-base-content">
+              {{ entry.account?.nick || entry.account?.name }}
+            </div>
+            <div class="text-xs font-semibold numeric text-primary">
+              {{ entry.totalPoints.toLocaleString() }}
+            </div>
           </NuxtLink>
         </div>
       </div>
-    </div>
 
-    <div
-      v-if="showCopied"
-      class="fixed bottom-4 right-4 z-50 rounded-box bg-success px-3 py-2 text-sm text-success-content shadow-sm"
-    >
-      {{ t("realms.inviteLinkCopied") }}
+      <!-- My identity -->
+      <div v-if="membership" class="plate overflow-hidden">
+        <div class="px-4 pb-2 pt-3.5">
+          <h3 class="text-[13px] font-bold text-base-content">
+            {{ t("realms.myIdentity") }}
+          </h3>
+        </div>
+        <div class="px-4 pb-4 pt-1">
+          <div class="flex items-start gap-3">
+            <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-base-300">
+              <FileImage
+                v-if="auth.user.value?.profile?.picture"
+                :file="auth.user.value.profile.picture"
+                :alt="membership.nick || auth.user.value.name"
+                class="h-full w-full object-cover"
+              />
+              <div
+                v-else
+                class="grid h-full w-full place-items-center bg-primary/20 text-xs font-bold text-primary"
+              >
+                {{ getInitials(membership.nick || auth.user.value?.name || "?") }}
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-[13.5px] font-semibold text-base-content">
+                {{ membership.nick || auth.user.value?.nick || auth.user.value?.name }}
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-1">
+                <span class="chip !py-0 text-[11px]" :class="getRoleChipClass(membership.role)">
+                  {{ getRoleLabel(membership.role) }}
+                </span>
+                <span
+                  v-if="membership.label"
+                  class="chip !py-0 text-[11px]"
+                  :style="getLabelStyle(membership.label.color)"
+                >
+                  {{ membership.label.name }}
+                </span>
+              </div>
+              <div class="mono-id mt-2 numeric">
+                {{ t("realms.lv", { level: membership.level }) }}
+                ·
+                {{ t("realms.xp", { xp: membership.experience.toLocaleString() }) }}
+              </div>
+              <div
+                v-if="membership.levelingProgress != null"
+                class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-base-200"
+              >
+                <div
+                  class="h-full rounded-full bg-primary"
+                  :style="{ width: `${Math.min(100, Math.max(0, Math.round(membership.levelingProgress * 100)))}%` }"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -302,51 +248,56 @@ import type {
   RealmBoostStatus,
   RealmBoostLeaderboardEntry,
   RealmMember,
-  RealmLabel,
 } from "~/types/realm";
 import {
   fetchRealmBoostStatus,
   fetchRealmBoostLeaderboard,
-  fetchRealmLabels,
 } from "~/utils/api";
 import {
   IconRocket,
-  IconZap,
   IconUsers,
   IconLink,
   IconTrophy,
-  IconSettings,
-  IconPencil,
+  IconMessageSquare,
+  IconCheck,
 } from "#components";
 
 const { t } = useI18n();
 
-const props = defineProps<{
-  realmSlug: string;
-  isMember: boolean;
-  membership: RealmMember | null;
+const props = withDefaults(
+  defineProps<{
+    realmSlug: string;
+    isMember: boolean;
+    membership: RealmMember | null;
+    memberCount?: number;
+  }>(),
+  { memberCount: 0 },
+);
+
+const emit = defineEmits<{
+  openChats: [];
 }>();
 
 const auth = useAuth();
 
 const boostStatus = ref<RealmBoostStatus | null>(null);
 const leaderboard = ref<RealmBoostLeaderboardEntry[]>([]);
-const labels = ref<RealmLabel[]>([]);
 const isLoadingBoost = ref(false);
 const showCopied = ref(false);
 
+// Matches Solian's `_realmBoostThresholds = [0, 10, 25, 50]`
+const BOOST_THRESHOLDS = [0, 10, 25, 50];
+
 const progressPercent = computed(() => {
   if (!boostStatus.value) return 0;
-  // Align with Flutter thresholds-ish estimate
   const level = boostStatus.value.boostLevel;
   const points = boostStatus.value.boostPoints;
-  const pointsForNextLevel = Math.pow(level + 1, 2) * 100;
-  const pointsForCurrentLevel = Math.pow(level, 2) * 100;
-  const denom = pointsForNextLevel - pointsForCurrentLevel;
-  if (denom <= 0) return 0;
-  const progress =
-    ((points - pointsForCurrentLevel) / denom) * 100;
-  return Math.min(Math.max(Math.round(progress), 0), 100);
+  if (level >= BOOST_THRESHOLDS.length - 1) return 100;
+  const currentThreshold = BOOST_THRESHOLDS[level] ?? 0;
+  const nextThreshold = BOOST_THRESHOLDS[level + 1] ?? (level + 1) * 25;
+  const span = nextThreshold - currentThreshold;
+  if (span <= 0) return 100;
+  return Math.min(100, Math.max(0, Math.round(((points - currentThreshold) / span) * 100)));
 });
 
 function getInitials(name: string): string {
@@ -360,21 +311,30 @@ function getInitials(name: string): string {
   );
 }
 
-/** Flutter role scale: >=100 owner, >=50 moderator, else member */
+/** Solian role scale: >=100 owner, >=50 moderator, else member */
 function getRoleLabel(role: number): string {
   if (role >= 100) return t("realms.roleOwner");
   if (role >= 50) return t("realms.roleModerator");
   return t("realms.roleMember");
 }
 
-function getRoleBadgeClass(role: number): string {
-  if (role >= 100) return "badge-primary";
-  if (role >= 50) return "badge-secondary";
-  return "badge-ghost";
+function getRoleChipClass(role: number): string {
+  if (role >= 100) return "chip-active";
+  if (role >= 50) return "text-warning";
+  return "";
 }
 
-function copyInviteLink() {
-  const link = `${window.location.origin}/realms/${props.realmSlug}/invite`;
+function getLabelStyle(color?: string | null) {
+  if (!color) return undefined;
+  return {
+    backgroundColor: `${color}22`,
+    color,
+  };
+}
+
+function copyRealmLink() {
+  if (!import.meta.client) return;
+  const link = `${window.location.origin}/realms/${props.realmSlug}`;
   navigator.clipboard.writeText(link);
   showCopied.value = true;
   setTimeout(() => (showCopied.value = false), 2000);
@@ -385,34 +345,17 @@ async function loadBoostData() {
   try {
     const [status, board] = await Promise.all([
       fetchRealmBoostStatus(props.realmSlug),
-      fetchRealmBoostLeaderboard(props.realmSlug, 10),
+      fetchRealmBoostLeaderboard(props.realmSlug, 10).catch(() => []),
     ]);
     boostStatus.value = status;
     leaderboard.value = board;
-  } catch (err) {
-    console.error("Failed to load boost data:", err);
+  } catch {
+    boostStatus.value = null;
   } finally {
     isLoadingBoost.value = false;
   }
 }
 
-async function loadLabels() {
-  try {
-    labels.value = await fetchRealmLabels(props.realmSlug);
-  } catch (err) {
-    console.error("Failed to load labels:", err);
-  }
-}
-
-onMounted(() => {
-  loadBoostData();
-  if (props.isMember) loadLabels();
-});
-
-watch(
-  () => props.isMember,
-  (member) => {
-    if (member) loadLabels();
-  },
-);
+onMounted(loadBoostData);
+watch(() => props.realmSlug, loadBoostData);
 </script>

@@ -1,26 +1,27 @@
 <template>
   <NuxtLayout name="app">
     <!-- Not found -->
-    <div
-      v-if="notFound"
-      class="mx-auto flex max-w-lg flex-col items-center gap-3 px-4 py-16 text-center"
-    >
-      <IconUsers class="h-10 w-10 text-faint" />
-      <h1 class="text-lg font-bold">{{ t("realms.notFound") }}</h1>
-      <p class="text-sm text-dim">{{ t("realms.notFoundDesc") }}</p>
+    <div v-if="notFound" class="page-measure">
+      <div class="plate flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <div class="grid size-11 place-items-center rounded-chip bg-base-200/70">
+          <IconUsers class="size-5 text-faint" aria-hidden="true" />
+        </div>
+        <h1 class="title text-lg text-base-content">{{ t("realms.notFound") }}</h1>
+        <p class="voice max-w-sm text-[13px]">{{ t("realms.notFoundDesc") }}</p>
+        <NuxtLink to="/realms" class="btn btn-primary btn-xs mt-1">
+          {{ t("realms.discoverTab") }}
+        </NuxtLink>
+      </div>
     </div>
 
     <!-- Error / loading skeleton -->
-    <div
-      v-else-if="!realm"
-      class="mx-auto flex max-w-lg flex-col items-center gap-3 px-4 py-16 text-center"
-    >
-      <span
-        v-if="!error"
-        class="dot animate-pulse text-faint"
-      />
-      <div v-else class="alert alert-error max-w-md">
-        <span>{{ error || t("realms.failedToLoad") }}</span>
+    <div v-else-if="!realm" class="page-measure">
+      <ConsolePanel v-if="!error" flush>
+        <LoadingSkeleton variant="feed" :rows="3" />
+      </ConsolePanel>
+      <div v-else class="plate flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <IconAlertCircle class="size-5 text-error" aria-hidden="true" />
+        <p class="text-[13.5px] text-dim">{{ error || t("realms.failedToLoad") }}</p>
       </div>
     </div>
 
@@ -30,102 +31,128 @@
       class="grid min-w-0 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-6"
     >
       <div class="min-w-0 space-y-4">
-        <!-- Header card -->
-        <section
-          class="overflow-hidden rounded-card bg-base-200/30"
-        >
-          <div class="relative h-36 w-full bg-base-200 sm:h-44">
+        <!-- Hero plate -->
+        <section class="plate overflow-hidden">
+          <div class="relative h-36 w-full overflow-hidden bg-base-200 sm:h-48">
             <FileImage
               v-if="backgroundUrl"
               :file="backgroundUrl"
               :alt="`${displayName} background`"
               class="h-full w-full object-cover"
             />
+            <div
+              v-else
+              class="h-full w-full bg-gradient-to-br from-primary/20 via-base-200 to-base-300"
+            />
+            <div
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent"
+            />
           </div>
 
-          <div class="relative px-4 pb-4 pt-0 sm:px-5">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+          <div class="relative px-4 pb-5 pt-0 sm:px-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+              <!-- Realm emblem -->
               <div
-                class="-mt-10 shrink-0 overflow-hidden rounded-card ring-4 ring-base-100 sm:-mt-12"
+                class="-mt-11 h-20 w-20 shrink-0 overflow-hidden rounded-card bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
               >
-                <div v-if="avatarUrl" class="avatar">
-                  <div class="h-20 w-20 sm:h-24 sm:w-24">
-                    <FileImage
-                      :file="avatarUrl"
-                      :alt="displayName"
-                      class="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
+                <FileImage
+                  v-if="avatarUrl"
+                  :file="avatarUrl"
+                  :alt="displayName"
+                  class="h-full w-full object-cover"
+                />
                 <div
                   v-else
-                  class="flex h-20 w-20 items-center justify-center bg-primary text-xl font-bold text-primary-content sm:h-24 sm:w-24 sm:text-2xl"
+                  class="flex h-full w-full items-center justify-center bg-primary/20 text-xl font-bold text-primary sm:text-2xl"
                 >
                   {{ getInitials(displayName) }}
                 </div>
               </div>
 
-              <div class="min-w-0 flex-1 pb-0.5">
+              <!-- Title + handle -->
+              <div class="min-w-0 flex-1 sm:pt-3">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="truncate text-xl font-bold sm:text-2xl">
+                  <h1 class="title truncate text-xl text-base-content sm:text-2xl">
                     {{ displayName }}
                   </h1>
                   <span
                     v-if="realm.verification"
-                    class="chip chip-active gap-1"
+                    class="chip chip-active !px-2.5 !py-0.5 gap-1"
                   >
-                    <IconShieldCheck class="h-3 w-3" />
-                    {{ t("realms.verified") }}
+                    <IconShieldCheck class="size-3" aria-hidden="true" />
+                    {{ realm.verification.title || t("realms.verified") }}
                   </span>
                 </div>
-                <p class="truncate text-sm text-dim">
-                  @{{ realm.slug }}
-                </p>
+                <p class="mono-id mt-0.5 truncate">@{{ realm.slug }}</p>
               </div>
 
-              <div class="flex shrink-0 gap-2">
+              <!-- Primary CTA & stats -->
+              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto">
+                <button
+                  v-if="realm.isPublic && !isMember && auth.isAuthenticated.value"
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  :disabled="isJoining"
+                  @click="handleJoin"
+                >
+                  <IconLoader v-if="isJoining" class="size-3.5 animate-spin" aria-hidden="true" />
+                  <IconUserPlus v-else class="size-3.5" aria-hidden="true" />
+                  {{ t("realms.joinRealm") }}
+                </button>
+                <a
+                  v-else-if="realm.isPublic && !auth.isAuthenticated.value"
+                  :href="signInUrl(`/realms/${realm.slug}`)"
+                  class="btn btn-primary btn-sm"
+                >
+                  <IconLogIn class="size-3.5" aria-hidden="true" />
+                  {{ t("realms.signInToJoin") }}
+                </a>
+                <span
+                  v-else-if="isMember"
+                  class="chip !bg-base-200 !px-3 !py-1.5 text-xs font-semibold text-base-content"
+                >
+                  <IconCheck class="size-3.5 text-success" aria-hidden="true" />
+                  {{ t("realms.joined") }}
+                </span>
+
                 <NuxtLink
                   :to="`/realms/${realm.slug}/members`"
-                  class="rounded-card bg-base-200 px-3 py-2 text-center transition-colors hover:bg-base-300"
+                  class="rounded-card bg-base-200/80 px-3 py-1.5 text-center transition-colors hover:bg-base-200"
                 >
-                  <div class="text-sm font-semibold tabular-nums">
-                    {{ memberCount }}
+                  <div class="text-sm font-bold numeric text-base-content">
+                    {{ memberCount.toLocaleString() }}
                   </div>
-                  <div class="text-[11px] text-dim">
+                  <div class="text-[11px] text-faint">
                     {{ t("realms.members") }}
                   </div>
                 </NuxtLink>
-                <div
-                  class="rounded-card bg-base-200 px-3 py-2 text-center"
-                >
-                  <div class="text-sm font-semibold tabular-nums">
-                    {{ total }}
+                <div class="rounded-card bg-base-200/80 px-3 py-1.5 text-center">
+                  <div class="text-sm font-bold numeric text-base-content">
+                    {{ total.toLocaleString() }}
                   </div>
-                  <div class="text-[11px] text-dim">
+                  <div class="text-[11px] text-faint">
                     {{ t("realms.posts") }}
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Description + meta -->
+            <!-- Description + metadata -->
             <div class="mt-4 space-y-3">
               <p
                 v-if="realm.description"
-                class="text-sm leading-relaxed text-base-content/75"
+                class="voice max-w-2xl whitespace-pre-line text-[13.5px]"
               >
                 {{ realm.description }}
               </p>
-              <p v-else class="text-sm text-faint">
+              <p v-else class="text-[13px] text-faint">
                 {{ t("realms.noDescription") }}
               </p>
 
               <div class="flex flex-wrap gap-1.5">
-                <span
-                  class="inline-flex items-center gap-1 rounded-card bg-base-200 px-2 py-0.5 text-[11px] font-medium text-base-content/70"
-                >
-                  <IconUsers v-if="realm.isCommunity" class="h-3 w-3" />
-                  <IconBuilding2 v-else class="h-3 w-3" />
+                <span class="chip !bg-base-200/80 text-[11.5px]">
+                  <IconUsers v-if="realm.isCommunity" class="size-3" aria-hidden="true" />
+                  <IconBuilding2 v-else class="size-3" aria-hidden="true" />
                   {{
                     realm.isCommunity
                       ? t("realms.community")
@@ -133,15 +160,15 @@
                   }}
                 </span>
                 <span
-                  class="inline-flex items-center gap-1 rounded-card px-2 py-0.5 text-[11px] font-medium"
+                  class="chip text-[11.5px]"
                   :class="
                     realm.isPublic
-                      ? 'bg-success/12 text-success'
-                      : 'bg-warning/15 text-warning'
+                      ? '!bg-success/12 text-success'
+                      : '!bg-warning/15 text-warning'
                   "
                 >
-                  <IconGlobe v-if="realm.isPublic" class="h-3 w-3" />
-                  <IconLock v-else class="h-3 w-3" />
+                  <IconGlobe v-if="realm.isPublic" class="size-3" aria-hidden="true" />
+                  <IconLock v-else class="size-3" aria-hidden="true" />
                   {{
                     realm.isPublic
                       ? t("realms.realmPublic")
@@ -150,42 +177,24 @@
                 </span>
                 <span
                   v-if="realm.boostLevel > 0"
-                  class="inline-flex items-center gap-1 rounded-card bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary"
+                  class="chip chip-active text-[11.5px]"
                 >
-                  <IconRocket class="h-3 w-3" />
+                  <IconRocket class="size-3" aria-hidden="true" />
                   {{ t("realms.lv", { level: realm.boostLevel }) }}
                 </span>
               </div>
 
               <div
-                v-if="realm.verification"
-                class="rounded-card bg-primary/10 px-3 py-2"
+                v-if="realm.verification?.description"
+                class="rounded-card bg-primary/10 px-3.5 py-2.5"
               >
-                <p class="text-sm font-medium text-primary">
+                <p class="text-[13px] font-semibold text-primary">
                   {{ realm.verification.title || t("realms.verified") }}
                 </p>
-                <p
-                  v-if="realm.verification.description"
-                  class="mt-0.5 text-xs text-dim"
-                >
+                <p class="mt-0.5 text-[12px] text-dim">
                   {{ realm.verification.description }}
                 </p>
               </div>
-
-              <button
-                v-if="realm.isPublic && !isMember"
-                type="button"
-                class="btn btn-primary btn-sm"
-                :disabled="isJoining"
-                @click="handleJoin"
-              >
-                <IconLoader
-                  v-if="isJoining"
-                  class="h-4 w-4 animate-spin"
-                />
-                <IconUserPlus v-else class="h-4 w-4" />
-                {{ t("realms.joinRealm") }}
-              </button>
             </div>
           </div>
         </section>
@@ -196,102 +205,120 @@
             :realm-slug="realm.slug"
             :is-member="isMember"
             :membership="myMembership"
+            :member-count="memberCount"
+            @open-chats="setSection('chats')"
           />
         </div>
 
-        <!-- Posts feed -->
+        <!-- Section switcher (Posts / Public Chats) -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <TabBox
+            :tabs="sectionTabs"
+            :active="activeSection"
+            :label="displayName"
+            flush
+            @select="setSection"
+          />
+        </div>
+
+        <!-- POSTS SECTION -->
         <section
-          class="overflow-hidden rounded-card bg-base-200/30"
+          v-if="activeSection === 'posts'"
+          class="plate overflow-hidden"
         >
           <!-- Filters toolbar -->
-          <div class="space-y-3 px-3 py-3 sm:px-4">
+          <div class="space-y-3 px-4 py-3.5">
             <div
               v-if="isRefreshing"
               class="flex items-center gap-2 text-xs text-dim"
             >
-              <IconLoader class="h-3.5 w-3.5 animate-spin" />
+              <IconLoader class="size-3.5 animate-spin" aria-hidden="true" />
               <span>{{ t("realms.refreshing") }}</span>
             </div>
 
-            <div class="flex rounded-card bg-base-200 p-0.5">
-              <button
-                v-for="tab in contentTabs"
-                :key="tab.key"
-                type="button"
-                class="btn btn-sm flex-1 border-0"
-                :class="
-                  contentType === tab.key
-                    ? 'btn-primary'
-                    : 'btn-ghost text-dim'
-                "
-                @click="setContentType(tab.key)"
-              >
-                {{ tab.label }}
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs gap-1 bg-base-200"
-                @click="cycleRepliesFilter"
-              >
-                <IconMessageCircle class="h-3.5 w-3.5" />
-                {{ t("realms.replies", { value: repliesLabel }) }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs gap-1 bg-base-200"
-                @click="toggleMediaOnly"
-              >
-                <IconImage class="h-3.5 w-3.5" />
-                {{
-                  t("realms.mediaOnly", {
-                    value: mediaOnly ? t("realms.on") : t("realms.off"),
-                  })
-                }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs gap-1 bg-base-200"
-                @click="toggleOrder"
-              >
-                <IconArrowDownUp class="h-3.5 w-3.5" />
-                {{
-                  t("realms.order", {
-                    value: orderDesc ? t("realms.newest") : t("realms.oldest"),
-                  })
-                }}
-              </button>
-              <div class="join ml-auto min-w-0 flex-1 sm:max-w-xs">
-                <input
-                  v-model="query"
-                  class="input input-sm join-item w-full min-w-0 bg-base-200"
-                  :placeholder="t('realms.searchPosts')"
-                  @keydown.enter="reloadWithFilters"
-                />
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex rounded-card bg-base-200/80 p-0.5">
                 <button
+                  v-for="tab in contentTabs"
+                  :key="tab.key"
                   type="button"
-                  class="btn btn-sm join-item btn-ghost bg-base-200"
-                  @click="reloadWithFilters"
+                  class="rounded-control px-3 py-1 text-2xs font-medium transition-colors"
+                  :class="
+                    contentType === tab.key
+                      ? 'bg-raised font-semibold text-base-content'
+                      : 'text-faint hover:text-base-content'
+                  "
+                  @click="setContentType(tab.key)"
                 >
-                  <IconSearch class="h-3.5 w-3.5" />
+                  {{ tab.label }}
                 </button>
               </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  class="btn btn-quiet btn-xs gap-1 bg-base-200/70"
+                  @click="cycleRepliesFilter"
+                >
+                  <IconMessageCircle class="size-3.5" aria-hidden="true" />
+                  {{ t("realms.replies", { value: repliesLabel }) }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-quiet btn-xs gap-1"
+                  :class="mediaOnly ? 'bg-primary/15 text-primary' : 'bg-base-200/70'"
+                  @click="toggleMediaOnly"
+                >
+                  <IconImage class="size-3.5" aria-hidden="true" />
+                  {{
+                    t("realms.mediaOnly", {
+                      value: mediaOnly ? t("realms.on") : t("realms.off"),
+                    })
+                  }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-quiet btn-xs gap-1 bg-base-200/70"
+                  @click="toggleOrder"
+                >
+                  <IconArrowDownUp class="size-3.5" aria-hidden="true" />
+                  {{
+                    t("realms.order", {
+                      value: orderDesc ? t("realms.newest") : t("realms.oldest"),
+                    })
+                  }}
+                </button>
+              </div>
+
+              <form
+                class="min-w-0 flex-1 sm:ml-auto sm:max-w-xs"
+                role="search"
+                @submit.prevent="reloadWithFilters"
+              >
+                <TextField
+                  v-model="query"
+                  :placeholder="t('realms.searchPosts')"
+                  :aria-label="t('realms.searchPosts')"
+                  type="search"
+                  size="xs"
+                  bare
+                  :suffix-icon="IconSearch"
+                />
+              </form>
             </div>
           </div>
 
           <div
-            v-if="error"
-            class="mx-3 rounded-card bg-error/10 px-4 py-3 text-sm text-error sm:mx-4"
+            v-if="postsError"
+            class="mx-4 mb-3 rounded-card bg-error/10 px-4 py-3 text-sm text-error"
           >
-            {{ error }}
+            {{ postsError }}
           </div>
 
           <!-- Feed posts -->
           <div
             v-if="posts.length > 0"
-            class="space-y-3 px-3 pb-3 sm:px-4 sm:pb-4"
+            class="space-y-3 px-4 pb-4"
             :class="isRefreshing ? 'opacity-60' : ''"
           >
             <PostCard
@@ -306,8 +333,8 @@
           </div>
 
           <div
-            v-else-if="!error && !isLoading"
-            class="px-4 py-12 text-center text-sm text-faint"
+            v-else-if="!postsError && !isLoadingPosts"
+            class="px-4 py-14 text-center text-sm text-faint"
           >
             {{ t("realms.noPostsWithFilters") }}
           </div>
@@ -316,29 +343,198 @@
             ref="loadMoreSentinel"
             class="flex min-h-12 flex-col items-center justify-center gap-2 px-4 py-4"
           >
-            <div
-              v-if="isLoading && posts.length > 0"
-              class="flex items-center gap-2 text-xs text-faint"
+            <span
+              v-if="isLoadingPosts && posts.length > 0"
+              class="mono-id"
             >
-              <span class="dot animate-pulse" />
-              <span>{{ t("common.loading") }}</span>
-            </div>
+              {{ t("common.loading") }}
+            </span>
             <button
               v-else-if="hasMore && posts.length > 0"
               type="button"
-              class="btn btn-ghost btn-sm text-base-content/55"
-              :disabled="isLoading"
+              class="btn btn-quiet btn-xs"
+              :disabled="isLoadingPosts"
               @click="loadMore"
             >
               {{ t("common.loadMore") }}
             </button>
             <p
               v-else-if="!hasMore && posts.length > 0"
-              class="text-xs text-base-content/35"
+              class="mono-id"
             >
               {{ t("realms.noMorePosts") }}
             </p>
           </div>
+        </section>
+
+        <!-- CHATS SECTION (Public Chat Preview) -->
+        <section v-else class="space-y-3">
+          <!-- Loading rooms -->
+          <ConsolePanel v-if="chatsLoading" flush>
+            <LoadingSkeleton variant="rows" :rows="4" />
+          </ConsolePanel>
+
+          <template v-else>
+            <!-- Room switcher strip when multiple public/visible rooms exist -->
+            <div
+              v-if="chatRooms.length > 0"
+              class="plate overflow-hidden p-3"
+            >
+              <div class="mb-2 flex items-center justify-between px-1">
+                <h2 class="text-[13px] font-bold text-base-content">
+                  {{ t("realms.channels") }}
+                </h2>
+                <span class="mono-id numeric">
+                  {{ chatRooms.length }}
+                </span>
+              </div>
+
+              <div class="grid gap-1.5 sm:grid-cols-2">
+                <button
+                  v-for="room in chatRooms"
+                  :key="room.id"
+                  type="button"
+                  class="flex items-center gap-3 rounded-card px-3 py-2.5 text-left transition-colors"
+                  :class="
+                    selectedChatRoom?.id === room.id
+                      ? 'bg-primary/15 text-base-content'
+                      : 'bg-base-200/55 hover:bg-base-200'
+                  "
+                  @click="selectChatRoom(room)"
+                >
+                  <div class="h-8 w-8 shrink-0 overflow-hidden rounded-chip bg-base-300">
+                    <FileImage
+                      v-if="room.picture"
+                      :file="room.picture"
+                      :alt="room.name || 'chat'"
+                      class="h-full w-full object-cover"
+                    />
+                    <div
+                      v-else
+                      class="grid h-full w-full place-items-center bg-primary/15 text-primary"
+                    >
+                      <IconHash v-if="room.isPublic" class="size-3.5" aria-hidden="true" />
+                      <IconLock v-else class="size-3.5" aria-hidden="true" />
+                    </div>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="truncate text-[13px] font-semibold text-base-content">
+                        {{ room.name || room.slug || t("realms.publicChat") }}
+                      </span>
+                      <span
+                        v-if="room.isPublic"
+                        class="rounded-chip bg-success/12 px-1.5 py-0 text-[10px] font-medium text-success"
+                      >
+                        {{ t("realms.realmPublic") }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="room.description"
+                      class="truncate text-[11.5px] text-faint"
+                    >
+                      {{ room.description }}
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Open public channel by slug (works even unauthorized!) -->
+            <div
+              v-if="chatsRequiresAuth"
+              class="plate flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold text-base-content">
+                  {{ t("realms.openChannelBySlugTitle") }}
+                </p>
+                <p class="text-[12px] text-dim">
+                  {{ t("realms.openChannelBySlugDesc") }}
+                </p>
+              </div>
+              <form
+                class="flex shrink-0 items-center gap-2"
+                @submit.prevent="openChannelBySlug"
+              >
+                <TextField
+                  v-model="channelSlugInput"
+                  :placeholder="t('realms.channelSlugPlaceholder')"
+                  :aria-label="t('realms.channelSlugPlaceholder')"
+                  size="xs"
+                  bare
+                  root-class="w-40"
+                />
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-xs shrink-0"
+                  :disabled="isResolvingSlug || !channelSlugInput.trim()"
+                >
+                  <IconLoader v-if="isResolvingSlug" class="size-3.5 animate-spin" aria-hidden="true" />
+                  <span>{{ t("realms.previewChannel") }}</span>
+                </button>
+              </form>
+            </div>
+
+            <div
+              v-if="channelSlugError"
+              class="rounded-card bg-error/10 px-4 py-2.5 text-[12.5px] text-error"
+            >
+              {{ channelSlugError }}
+            </div>
+
+            <!-- Active Public Chat Preview -->
+            <RealmChatPreview
+              v-if="selectedChatRoom && selectedChatRoom.isPublic"
+              :room="selectedChatRoom"
+              :realm-slug="realm.slug"
+              compact
+            />
+
+            <!-- Selected room is private -->
+            <div
+              v-else-if="selectedChatRoom && !selectedChatRoom.isPublic"
+              class="plate flex flex-col items-center gap-3 px-6 py-14 text-center"
+            >
+              <div class="grid size-10 place-items-center rounded-chip bg-base-200/70">
+                <IconLock class="size-5 text-warning" aria-hidden="true" />
+              </div>
+              <p class="text-[14px] font-semibold text-base-content">
+                {{ t("realms.privateChatTitle") }}
+              </p>
+              <p class="voice max-w-sm text-[13px]">
+                {{ t("realms.privateChatDesc") }}
+              </p>
+            </div>
+
+            <!-- Empty state when no channels found -->
+            <div
+              v-else-if="!chatsLoading"
+              class="plate flex flex-col items-center gap-3 px-6 py-14 text-center"
+            >
+              <div class="grid size-10 place-items-center rounded-chip bg-base-200/70">
+                <IconMessageSquare class="size-5 text-faint" aria-hidden="true" />
+              </div>
+              <p class="text-[14px] font-semibold text-base-content">
+                {{ t("realms.noPublicChatsTitle") }}
+              </p>
+              <p class="voice max-w-sm text-[13px]">
+                {{
+                  chatsRequiresAuth
+                    ? t("realms.noPublicChatsGuestDesc")
+                    : t("realms.noPublicChatsDesc")
+                }}
+              </p>
+              <a
+                v-if="chatsRequiresAuth && !auth.isAuthenticated.value"
+                :href="signInUrl(`/realms/${realm.slug}?tab=chats`)"
+                class="btn btn-primary btn-xs mt-1"
+              >
+                <IconLogIn class="size-3.5" aria-hidden="true" />
+                {{ t("nav.signIn") }}
+              </a>
+            </div>
+          </template>
         </section>
       </div>
 
@@ -348,6 +544,8 @@
           :realm-slug="realm.slug"
           :is-member="isMember"
           :membership="myMembership"
+          :member-count="memberCount"
+          @open-chats="setSection('chats')"
         />
       </aside>
     </div>
@@ -356,6 +554,7 @@
 
 <script setup lang="ts">
 import type { Realm, RealmMember } from "~/types/realm";
+import type { ChatRoom } from "~/types/chat";
 import type { Post } from "~/types/post";
 import {
   fetchRealm,
@@ -363,6 +562,10 @@ import {
   getMyRealmMembership,
   joinRealm,
   fetchRealmMembers,
+  fetchRealmChatRooms,
+  fetchPublicChatRoomBySlug,
+  signInUrl,
+  ApiError,
 } from "~/utils/api";
 import { getFileUrl } from "~/utils/files";
 import { useIntersectionObserver } from "@vueuse/core";
@@ -370,6 +573,7 @@ import {
   IconSearch,
   IconImage,
   IconMessageCircle,
+  IconMessageSquare,
   IconArrowDownUp,
   IconShieldCheck,
   IconUsers,
@@ -379,11 +583,18 @@ import {
   IconLoader,
   IconUserPlus,
   IconRocket,
+  IconLogIn,
+  IconCheck,
+  IconAlertCircle,
+  IconHash,
 } from "#components";
 
 const { t } = useI18n();
-
 const route = useRoute();
+const router = useRouter();
+const auth = useAuth();
+const toast = useAppToast();
+
 const realmSlug = computed(() => route.params.slug as string);
 
 const realm = ref<Realm | null>(null);
@@ -392,7 +603,8 @@ const myMembership = ref<RealmMember | null>(null);
 const memberCount = ref(0);
 const notFound = ref(false);
 const error = ref<string | null>(null);
-const isLoading = ref(false);
+const postsError = ref<string | null>(null);
+const isLoadingPosts = ref(false);
 const isRefreshing = ref(false);
 const isJoining = ref(false);
 const isMember = ref(false);
@@ -402,14 +614,33 @@ const hasMore = ref(false);
 const loadMoreSentinel = ref<HTMLElement | null>(null);
 const sentinelVisible = ref(false);
 
+const activeSection = ref<"posts" | "chats">(
+  route.query.tab === "chats" ? "chats" : "posts",
+);
+
 const contentType = ref<"all" | "posts" | "articles">("all");
 const includeReplies = ref<boolean | null>(null);
 const mediaOnly = ref(false);
 const orderDesc = ref(true);
 const query = ref("");
 
+// Public chats state
+const chatRooms = ref<ChatRoom[]>([]);
+const selectedChatRoom = ref<ChatRoom | null>(null);
+const chatsLoading = ref(false);
+const chatsLoaded = ref(false);
+const chatsRequiresAuth = ref(false);
+const channelSlugInput = ref("");
+const isResolvingSlug = ref(false);
+const channelSlugError = ref<string | null>(null);
+
 const seoTitle = ref("");
 const seoDescription = ref("");
+
+const sectionTabs = computed(() => [
+  { key: "posts", label: t("realms.postsTab") },
+  { key: "chats", label: t("realms.chatsTab") },
+]);
 
 const contentTabs = computed(() => [
   { key: "all" as const, label: t("realms.all") },
@@ -475,6 +706,89 @@ function getInitials(name: string): string {
   );
 }
 
+function setSection(key: string) {
+  const next = key === "chats" ? "chats" : "posts";
+  activeSection.value = next;
+  router.replace({
+    query: next === "chats" ? { ...route.query, tab: "chats" } : {},
+  });
+  if (next === "chats" && !chatsLoaded.value) {
+    loadRealmChats();
+  }
+}
+
+async function loadRealmChats() {
+  if (!realmSlug.value || chatsLoading.value) return;
+  chatsLoading.value = true;
+  channelSlugError.value = null;
+  try {
+    const res = await fetchRealmChatRooms(realmSlug.value);
+    chatsRequiresAuth.value = res.requiresAuth;
+    let rooms = res.rooms;
+
+    // If unauthenticated and the realm channel list requires auth, probe the
+    // requested `?chat=<slug>` or the default `general` public channel so
+    // guests can immediately preview public conversations without signing in.
+    if (res.requiresAuth && rooms.length === 0) {
+      const requestedSlug =
+        typeof route.query.chat === "string" && route.query.chat.trim()
+          ? route.query.chat.trim()
+          : "general";
+      const publicRoom = await fetchPublicChatRoomBySlug(
+        realmSlug.value,
+        requestedSlug,
+      ).catch(() => null);
+      if (publicRoom) {
+        rooms = [publicRoom];
+      }
+    }
+
+    chatRooms.value = rooms;
+    const requestedSlug =
+      typeof route.query.chat === "string" ? route.query.chat : null;
+    const matched = requestedSlug
+      ? rooms.find((r) => r.slug === requestedSlug || r.id === requestedSlug)
+      : null;
+    selectedChatRoom.value =
+      matched || rooms.find((r) => r.isPublic) || rooms[0] || null;
+    chatsLoaded.value = true;
+  } catch {
+    chatsRequiresAuth.value = !auth.isAuthenticated.value;
+    chatsLoaded.value = true;
+  } finally {
+    chatsLoading.value = false;
+  }
+}
+
+function selectChatRoom(room: ChatRoom) {
+  selectedChatRoom.value = room;
+  channelSlugError.value = null;
+}
+
+async function openChannelBySlug() {
+  const slug = channelSlugInput.value.trim().replace(/^#/, "");
+  if (!slug || isResolvingSlug.value) return;
+  isResolvingSlug.value = true;
+  channelSlugError.value = null;
+  try {
+    const found = await fetchPublicChatRoomBySlug(realmSlug.value, slug);
+    if (!found) {
+      channelSlugError.value = t("realms.channelNotFound", { slug });
+      return;
+    }
+    if (!chatRooms.value.some((r) => r.id === found.id)) {
+      chatRooms.value = [...chatRooms.value, found];
+    }
+    selectedChatRoom.value = found;
+    channelSlugInput.value = "";
+  } catch (err) {
+    channelSlugError.value =
+      err instanceof Error ? err.message : t("realms.chatLoadError");
+  } finally {
+    isResolvingSlug.value = false;
+  }
+}
+
 function cycleRepliesFilter() {
   if (includeReplies.value === null) includeReplies.value = true;
   else if (includeReplies.value === true) includeReplies.value = false;
@@ -514,9 +828,9 @@ function postQueryOptions() {
 
 async function reloadWithFilters() {
   if (!realmSlug.value) return;
-  isLoading.value = true;
+  isLoadingPosts.value = true;
   isRefreshing.value = true;
-  error.value = null;
+  postsError.value = null;
   try {
     const result = await fetchRealmPosts(
       realmSlug.value,
@@ -529,17 +843,18 @@ async function reloadWithFilters() {
     offset.value = result.posts.length;
     hasMore.value = result.posts.length < result.total;
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to load posts";
+    postsError.value =
+      err instanceof Error ? err.message : "Failed to load posts";
   } finally {
-    isLoading.value = false;
+    isLoadingPosts.value = false;
     isRefreshing.value = false;
   }
 }
 
 async function loadMore() {
-  if (!hasMore.value || isLoading.value) return;
-  isLoading.value = true;
-  error.value = null;
+  if (!hasMore.value || isLoadingPosts.value) return;
+  isLoadingPosts.value = true;
+  postsError.value = null;
   try {
     const result = await fetchRealmPosts(
       realmSlug.value,
@@ -552,10 +867,10 @@ async function loadMore() {
     offset.value += more.length;
     hasMore.value = posts.value.length < result.total;
   } catch (err) {
-    error.value =
+    postsError.value =
       err instanceof Error ? err.message : "Failed to load more posts";
   } finally {
-    isLoading.value = false;
+    isLoadingPosts.value = false;
     if (sentinelVisible.value && hasMore.value) {
       await nextTick();
       loadMore();
@@ -565,12 +880,14 @@ async function loadMore() {
 
 useIntersectionObserver(
   loadMoreSentinel,
-  ([{ isIntersecting }]) => {
+  (entries) => {
+    const isIntersecting = entries[0]?.isIntersecting ?? false;
     sentinelVisible.value = isIntersecting;
     if (
       isIntersecting &&
+      activeSection.value === "posts" &&
       hasMore.value &&
-      !isLoading.value &&
+      !isLoadingPosts.value &&
       posts.value.length > 0
     ) {
       loadMore();
@@ -580,7 +897,11 @@ useIntersectionObserver(
 );
 
 async function checkMembership() {
-  if (!realm.value?.slug) return;
+  if (!realm.value?.slug || !auth.isAuthenticated.value) {
+    myMembership.value = null;
+    isMember.value = false;
+    return;
+  }
   try {
     const membership = await getMyRealmMembership(realm.value.slug);
     myMembership.value = membership;
@@ -597,8 +918,12 @@ async function handleJoin() {
   try {
     await joinRealm(realm.value.slug);
     await checkMembership();
+    memberCount.value += 1;
+    toast.success(t("realms.joined"));
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to join realm";
+    toast.error(
+      err instanceof Error ? err.message : t("realms.failedToJoinRealm"),
+    );
   } finally {
     isJoining.value = false;
   }
@@ -623,17 +948,16 @@ function handleReply(post: Post) {
 
 onMounted(async () => {
   try {
-    const [data, membersResult] = await Promise.all([
+    const [data, membersResult, postsResult] = await Promise.all([
       fetchRealm(realmSlug.value),
       fetchRealmMembers(realmSlug.value, 1, 0).catch(() => ({
         members: [],
         total: 0,
       })),
+      fetchRealmPosts(realmSlug.value, 20, 0),
     ]);
     realm.value = data;
     memberCount.value = membersResult.total;
-
-    const postsResult = await fetchRealmPosts(realmSlug.value, 20, 0);
     posts.value = postsResult.posts;
     total.value = postsResult.total;
     offset.value = postsResult.posts.length;
@@ -643,11 +967,19 @@ onMounted(async () => {
 
     seoTitle.value = data.name;
     seoDescription.value = data.description || `Realm: ${data.name}`;
+
+    if (activeSection.value === "chats") {
+      loadRealmChats();
+    }
   } catch (err) {
-    if (err instanceof Error && err.message.includes("404")) {
+    if (
+      (err instanceof ApiError && err.status === 404) ||
+      (err instanceof Error && err.message.includes("404"))
+    ) {
       notFound.value = true;
     } else {
-      error.value = err instanceof Error ? err.message : "Failed to load realm";
+      error.value =
+        err instanceof Error ? err.message : t("realms.failedToLoad");
     }
   }
 });
