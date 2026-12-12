@@ -6,6 +6,53 @@
 }
 @plugin "@tailwindcss/typography";
 
+/* Nunito stays self-hosted: its Latin faces are small and keeping them on the
+   same origin avoids a third-party request for the app's primary typeface.
+   Noto Sans SC is loaded from the Fontsource CDN in nuxt.config instead; the
+   local copies under public/fonts are only used by nuxt-og-image. */
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito Regular"), local("Nunito"), url("/fonts/Nunito-Regular.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito Regular Italic"), local("Nunito Italic"), url("/fonts/Nunito-Italic.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito Bold"), url("/fonts/Nunito-Bold.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito Bold Italic"), url("/fonts/Nunito-BoldItalic.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito SemiBold"), url("/fonts/Nunito-SemiBold.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Nunito";
+  src: local("Nunito ExtraBold"), url("/fonts/Nunito-ExtraBold.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 800;
+  font-style: normal;
+}
+
 /* ── Themes ────────────────────────────────────────────────────────────────
    Adopted from Solian's Stargate console (`internal/stargate/web`). The ramp
    is Solian's own: a near-neutral lavender-gray at chroma ~3.5, not blue-gray
@@ -135,9 +182,11 @@
 
 @theme {
   /* Nunito is Solian's default face, so the explorer speaks in the same voice
-     as the app it reads. Mono is not a body default: it is kept for
-     machine-printed data only — ids, slugs, counts, timestamps — where a
-     fixed-width glyph is what makes the string checkable by eye. */
+     as the app it reads. Noto Sans SC covers CJK and is loaded from the
+     Fontsource CDN in nuxt.config (the local copies are only for OG images).
+     Mono is not a body default: it is kept for machine-printed data only —
+     ids, slugs, counts, timestamps — where a fixed-width glyph is what makes
+     the string checkable by eye. */
   --font-sans: "Nunito", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 

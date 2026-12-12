@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
+import { defineNuxtModule } from "nuxt/kit"
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -43,6 +44,24 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@nuxtjs/i18n",
     "@nuxt/fonts",
+    defineNuxtModule({
+      meta: { name: "fonts-og-only" },
+      setup(_options, nuxt) {
+        // @nuxt/fonts emits one global stylesheet for every `global: true`
+        // family. The page must not ship the local Noto Sans SC faces (the
+        // CDN link in app.head covers those), but nuxt-og-image reads the
+        // same template when resolving fonts for server-side renders.
+        // Dropping it from the CSS entry list leaves the template available
+        // to OG while keeping the 4 MB faces out of the page bundle.
+        // Nunito's @font-face rules live in main.css instead.
+        nuxt.hook("modules:done", () => {
+          nuxt.options.css = nuxt.options.css.filter((entry) => {
+            const src = typeof entry === "string" ? entry : entry?.src
+            return src !== "#build/nuxt-fonts-global.css"
+          })
+        })
+      },
+    }),
     "@nuxt/image",
     "nuxt-og-image",
     "nuxt-seo-utils",
@@ -113,12 +132,19 @@ export default defineNuxtConfig({
         style: "normal",
         global: true,
       },
+      // A full CJK face is ~4 MB per weight, so the page loads Noto Sans SC
+      // from Fontsource's CDN instead (see `app.head` below). These local
+      // copies are registered globally only so nuxt-og-image, which renders
+      // server-side and cannot pull the CDN stylesheet, can use them. Their
+      // generated @font-face rules are removed from the page bundle below.
+      // `preload: false` keeps the 4 MB files out of the page's preload hints.
       {
         name: "Noto Sans SC",
         src: "/fonts/NotoSansSC-Regular.woff2",
         weight: 400,
         style: "normal",
         global: true,
+        preload: false,
       },
       {
         name: "Noto Sans SC",
@@ -126,6 +152,7 @@ export default defineNuxtConfig({
         weight: 600,
         style: "normal",
         global: true,
+        preload: false,
       },
       {
         name: "Noto Sans SC",
@@ -133,6 +160,7 @@ export default defineNuxtConfig({
         weight: 700,
         style: "normal",
         global: true,
+        preload: false,
       },
       {
         name: "Noto Sans SC",
@@ -140,6 +168,7 @@ export default defineNuxtConfig({
         weight: 800,
         style: "normal",
         global: true,
+        preload: false,
       },
     ],
   },
@@ -223,6 +252,18 @@ export default defineNuxtConfig({
       link: [
         { rel: "icon", type: "image/png", href: "/favicon.png" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        // Noto Sans SC for the page comes from Fontsource on jsDelivr. Its
+        // unicode-range splits mean a reader only downloads the CJK glyph
+        // subsets the page actually uses, instead of two 4 MB faces.
+        { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossorigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.2/400.css",
+        },
+        {
+          rel: "stylesheet",
+          href: "https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.2/700.css",
+        },
       ],
       script: [
         {
