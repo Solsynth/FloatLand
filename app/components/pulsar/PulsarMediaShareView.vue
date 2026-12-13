@@ -233,6 +233,7 @@
               :href="link.url"
               target="_blank"
               rel="noopener noreferrer"
+              :title="link.direct ? `Open on ${link.label}` : `Search on ${link.label}`"
               class="btn btn-sm h-9 rounded-control px-3.5 gap-2 transition-colors"
               :class="
                 link.direct
@@ -241,7 +242,16 @@
               "
             >
               <span>{{ link.label }}</span>
-              <IconArrowUpRight class="size-3.5 opacity-70" aria-hidden="true" />
+              <IconArrowUpRight
+                v-if="link.direct"
+                class="size-3.5 opacity-80"
+                aria-hidden="true"
+              />
+              <IconSearch
+                v-else
+                class="size-3.5 opacity-55"
+                aria-hidden="true"
+              />
             </a>
           </div>
         </section>
@@ -816,6 +826,233 @@ function normalizePlatformKey(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+function buildProviderDirectLink(
+  rawProvider: string,
+  rawId: string,
+  domain: string,
+  entityHint = "",
+): WorkLinkItem | null {
+  const provider = normalizePlatformKey(rawProvider);
+  const id = rawId.trim();
+  if (!provider || !id) return null;
+
+  const hint = entityHint.toLowerCase();
+
+  switch (provider) {
+    case "apple":
+    case "applemusic":
+    case "appleid":
+    case "applemusicid":
+    case "am": {
+      // Apple Music personal library IDs (e.g. "i.mmpeeg9hg3KQX82") are private
+      // to the scrobbler's library and 404 on music.apple.com; only numeric
+      // catalog IDs resolve to a public direct link.
+      if (!/^\d+$/.test(id)) return null;
+      const kind = hint === "album" ? "album" : "song";
+      return {
+        platform: "applemusic",
+        label: "Apple Music",
+        url: `https://music.apple.com/${kind}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    }
+    case "netease":
+    case "neteaseid":
+    case "neteasecloudmusic":
+    case "ncm":
+    case "ncmid": {
+      const kind = hint === "album" ? "album" : "song";
+      return {
+        platform: "netease",
+        label: "NetEase Cloud Music",
+        url: `https://music.163.com/${kind}?id=${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    }
+    case "spotify":
+    case "spotifyid": {
+      const kind =
+        hint === "album" || hint === "artist" || hint === "episode"
+          ? hint
+          : "track";
+      return {
+        platform: "spotify",
+        label: "Spotify",
+        url: `https://open.spotify.com/${kind}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    }
+    case "qq":
+    case "qqmusic":
+    case "qqmusicid":
+      return {
+        platform: "qqmusic",
+        label: "QQ Music",
+        url: `https://y.qq.com/n/ryqq/songDetail/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "youtube":
+    case "youtubeid":
+    case "yt":
+      return {
+        platform: domain === "music" ? "youtubemusic" : "youtube",
+        label: domain === "music" ? "YouTube Music" : "YouTube",
+        url:
+          domain === "music"
+            ? `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`
+            : `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "youtubemusic":
+    case "ytm":
+      return {
+        platform: "youtubemusic",
+        label: "YouTube Music",
+        url: `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "bilibili":
+    case "bvid":
+      return {
+        platform: "bilibili",
+        label: "Bilibili",
+        url: `https://www.bilibili.com/video/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "musicbrainz":
+    case "mbid":
+    case "recordingmbid":
+    case "releasembid": {
+      const kind =
+        provider === "releasembid" || hint === "release" || hint === "album"
+          ? "release"
+          : "recording";
+      return {
+        platform: "musicbrainz",
+        label: "MusicBrainz",
+        url: `https://musicbrainz.org/${kind}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    }
+    case "anilist":
+    case "anilistid":
+      return {
+        platform: "anilist",
+        label: "AniList",
+        url: `https://anilist.co/${domain === "book" ? "manga" : "anime"}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "mal":
+    case "malid":
+    case "myanimelist":
+      return {
+        platform: "myanimelist",
+        label: "MyAnimeList",
+        url: `https://myanimelist.net/${domain === "book" ? "manga" : "anime"}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "bgm":
+    case "bangumi":
+    case "bangumiid":
+      return {
+        platform: "bangumi",
+        label: "Bangumi",
+        url: `https://bgm.tv/subject/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "imdb":
+    case "imdbid":
+      return {
+        platform: "imdb",
+        label: "IMDb",
+        url: `https://www.imdb.com/title/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "tmdb":
+    case "tmdbid": {
+      const kind = hint === "tv" || hint === "series" ? "tv" : "movie";
+      return {
+        platform: "tmdb",
+        label: "TMDB",
+        url: `https://www.themoviedb.org/${kind}/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    }
+    case "steam":
+    case "steamid":
+    case "steamappid":
+      return {
+        platform: "steam",
+        label: "Steam",
+        url: `https://store.steampowered.com/app/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "douban":
+    case "doubanid":
+      return {
+        platform: "douban",
+        label: "Douban",
+        url:
+          domain === "book"
+            ? `https://book.douban.com/subject/${encodeURIComponent(id)}/`
+            : `https://movie.douban.com/subject/${encodeURIComponent(id)}/`,
+        direct: true,
+      };
+    case "goodreads":
+    case "goodreadsid":
+      return {
+        platform: "goodreads",
+        label: "Goodreads",
+        url: `https://www.goodreads.com/book/show/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "openlibrary":
+    case "openlibraryid":
+      return {
+        platform: "openlibrary",
+        label: "Open Library",
+        url: `https://openlibrary.org/works/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    case "isbn":
+    case "isbn13":
+    case "isbn10":
+      return {
+        platform: "openlibrary",
+        label: "Open Library",
+        url: `https://openlibrary.org/isbn/${encodeURIComponent(id)}`,
+        direct: true,
+      };
+    default:
+      return null;
+  }
+}
+
+function parseUrnDirectLink(urn: string | undefined, domain: string): WorkLinkItem | null {
+  if (!urn) return null;
+  const parts = urn.split(":").map((part) => part.trim()).filter(Boolean);
+  // Typical Pulsar URNs:
+  //   pulsar:<domain>:<source>:<provider>:<id>          (e.g. pulsar:music:groovybox:netease:123456)
+  //   pulsar:<domain>:<provider>:<id>                   (e.g. pulsar:anime:bangumi:123456)
+  //   pulsar:<domain>:<provider>:<entity>:<id>          (e.g. pulsar:music:spotify:track:abc)
+  if (parts.length < 4 || parts[0] !== "pulsar") return null;
+
+  const urnDomain = parts[1] || domain;
+  const rawId = parts[parts.length - 1] || "";
+
+  // Check the segment immediately before the ID as provider first
+  const candidateProvider = parts[parts.length - 2] || "";
+  const direct = buildProviderDirectLink(candidateProvider, rawId, urnDomain);
+  if (direct) return direct;
+
+  // Fallback: check one segment earlier as provider with parts[len-2] as entity hint
+  if (parts.length >= 5) {
+    const earlierProvider = parts[parts.length - 3] || "";
+    return buildProviderDirectLink(earlierProvider, rawId, urnDomain, candidateProvider);
+  }
+  return null;
+}
+
 const workLinks = computed<WorkLinkItem[]>(() => {
   const item = media.value;
   if (!item) return [];
@@ -824,7 +1061,8 @@ const workLinks = computed<WorkLinkItem[]>(() => {
   const seenUrls = new Set<string>();
   const seenPlatforms = new Set<string>();
 
-  const pushLink = (entry: WorkLinkItem) => {
+  const pushLink = (entry: WorkLinkItem | null) => {
+    if (!entry) return;
     const key = normalizePlatformKey(entry.platform || entry.label);
     if (!entry.url || seenUrls.has(entry.url) || (key && seenPlatforms.has(key))) {
       return;
@@ -846,91 +1084,17 @@ const workLinks = computed<WorkLinkItem[]>(() => {
     }
   }
 
-  // 2. Direct links synthesized from external_ids when present
-  const ext = item.external_ids ?? {};
-  if (ext.spotify || ext.spotify_id) {
-    const sid = ext.spotify || ext.spotify_id;
-    pushLink({
-      platform: "spotify",
-      label: "Spotify",
-      url: `https://open.spotify.com/track/${encodeURIComponent(sid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.musicbrainz || ext.mbid || ext.recording_mbid) {
-    const mbid = ext.musicbrainz || ext.mbid || ext.recording_mbid;
-    pushLink({
-      platform: "musicbrainz",
-      label: "MusicBrainz",
-      url: `https://musicbrainz.org/recording/${encodeURIComponent(mbid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.anilist || ext.anilist_id) {
-    const aid = ext.anilist || ext.anilist_id;
-    pushLink({
-      platform: "anilist",
-      label: "AniList",
-      url: `https://anilist.co/anime/${encodeURIComponent(aid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.mal || ext.mal_id) {
-    const mid = ext.mal || ext.mal_id;
-    pushLink({
-      platform: "myanimelist",
-      label: "MyAnimeList",
-      url: `https://myanimelist.net/anime/${encodeURIComponent(mid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.bgm || ext.bangumi || ext.bangumi_id) {
-    const bid = ext.bgm || ext.bangumi || ext.bangumi_id;
-    pushLink({
-      platform: "bangumi",
-      label: "Bangumi",
-      url: `https://bgm.tv/subject/${encodeURIComponent(bid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.imdb || ext.imdb_id) {
-    const iid = ext.imdb || ext.imdb_id;
-    pushLink({
-      platform: "imdb",
-      label: "IMDb",
-      url: `https://www.imdb.com/title/${encodeURIComponent(iid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.tmdb || ext.tmdb_id) {
-    const tid = ext.tmdb || ext.tmdb_id;
-    pushLink({
-      platform: "tmdb",
-      label: "TMDB",
-      url: `https://www.themoviedb.org/movie/${encodeURIComponent(tid!)}`,
-      direct: true,
-    });
-  }
-  if (ext.steam || ext.steam_id || ext.steam_app_id) {
-    const appId = ext.steam || ext.steam_id || ext.steam_app_id;
-    pushLink({
-      platform: "steam",
-      label: "Steam",
-      url: `https://store.steampowered.com/app/${encodeURIComponent(appId!)}`,
-      direct: true,
-    });
-  }
-  if (ext.youtube || ext.youtube_id) {
-    const yid = ext.youtube || ext.youtube_id;
-    pushLink({
-      platform: "youtube",
-      label: "YouTube",
-      url: `https://www.youtube.com/watch?v=${encodeURIComponent(yid!)}`,
-      direct: true,
-    });
+  // 2. Direct link parsed from the Pulsar URN (e.g. pulsar:music:groovybox:netease:<id>)
+  pushLink(parseUrnDirectLink(item.urn, item.domain));
+
+  // 3. Direct links synthesized from external_ids when present
+  for (const [provider, rawId] of Object.entries(item.external_ids ?? {})) {
+    if (typeof rawId === "string" && rawId.trim()) {
+      pushLink(buildProviderDirectLink(provider, rawId, item.domain));
+    }
   }
 
-  // 3. Domain-aware discovery / lookup links so every work has immediate outbound links
+  // 4. Domain-aware search fallbacks for platforms without a direct ID
   const queryParts = [item.title, item.subtitle].filter(
     (part): part is string => Boolean(part && part.trim()),
   );
@@ -950,6 +1114,12 @@ const workLinks = computed<WorkLinkItem[]>(() => {
           platform: "spotify",
           label: "Spotify",
           url: `https://open.spotify.com/search/${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "netease",
+          label: "NetEase Cloud Music",
+          url: `https://music.163.com/#/search/m/?s=${fullQuery}`,
           direct: false,
         });
         pushLink({
