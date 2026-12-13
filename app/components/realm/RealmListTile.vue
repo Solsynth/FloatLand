@@ -40,9 +40,9 @@
 
     <!-- Body -->
     <div class="relative flex flex-1 flex-col px-4 pb-4 pt-0">
-      <div class="-mt-7 mb-2.5 flex items-end justify-between gap-2">
+      <div class="mb-2.5 flex items-start justify-between gap-2">
         <div
-          class="h-14 w-14 shrink-0 overflow-hidden rounded-card bg-base-300 ring-4 ring-base-200/90 transition-colors group-hover:ring-base-200"
+          class="-mt-7 h-14 w-14 shrink-0 overflow-hidden rounded-card bg-base-300 ring-4 ring-base-200/90 transition-colors group-hover:ring-base-200"
         >
           <FileImage
             v-if="pictureUrl"
@@ -61,7 +61,7 @@
 
         <span
           v-if="realm.boostLevel > 0"
-          class="inline-flex items-center gap-1 rounded-chip bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary"
+          class="mt-2 inline-flex items-center gap-1 rounded-chip bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary"
         >
           <IconRocket class="size-3" aria-hidden="true" />
           {{ t("realms.lv", { level: realm.boostLevel }) }}

@@ -37,7 +37,7 @@
           />
         </div>
         <div
-          class="flex flex-col gap-4 px-4 pb-5 pt-0 sm:flex-row sm:items-end sm:gap-5 sm:px-6"
+          class="flex flex-col gap-4 px-4 pb-5 pt-0 sm:flex-row sm:items-start sm:gap-5 sm:px-6"
         >
           <div class="shrink-0">
             <div v-if="avatarUrl" class="avatar">
@@ -58,7 +58,7 @@
             </div>
           </div>
 
-          <div class="min-w-0 flex-1 sm:pt-3">
+          <div class="min-w-0 flex-1 sm:pt-3.5">
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="min-w-0 max-w-full">
                 <AccountName
@@ -96,7 +96,7 @@
           </div>
 
           <!-- Actions -->
-          <div class="flex shrink-0 flex-wrap items-center gap-1.5 sm:ml-auto">
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5 sm:ml-auto sm:pt-3.5">
             <!-- Subscribe/Unsubscribe -->
             <template v-if="isAuthenticated && !isOwnPublisher">
               <button

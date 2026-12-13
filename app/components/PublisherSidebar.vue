@@ -12,10 +12,10 @@
         />
       </div>
 
-      <div class="p-4">
+      <div class="px-4 pb-4 pt-0">
         <!-- Avatar and Name -->
-        <div class="-mt-8 mb-3 flex items-center gap-3">
-          <NuxtLink :to="`/publishers/${publisher.name}`" class="shrink-0">
+        <div class="mb-3 flex items-start gap-3">
+          <NuxtLink :to="`/publishers/${publisher.name}`" class="-mt-8 shrink-0">
             <div v-if="avatarUrl" class="avatar">
               <div class="h-16 w-16 rounded-full ring-4 ring-raised">
                 <FileImage :file="avatarUrl" :alt="displayName" />
@@ -29,7 +29,7 @@
               </div>
             </div>
           </NuxtLink>
-          <div class="min-w-0 flex-1 pt-6">
+          <div class="min-w-0 flex-1 pt-2.5">
             <p class="truncate text-base font-bold text-base-content hover:underline">
               {{ displayName }}
             </p>

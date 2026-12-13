@@ -50,7 +50,7 @@
           </div>
 
           <div class="relative px-4 pb-5 pt-0 sm:px-6">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
               <!-- Realm emblem -->
               <div
                 class="-mt-11 h-20 w-20 shrink-0 overflow-hidden rounded-card bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
@@ -70,7 +70,7 @@
               </div>
 
               <!-- Title + handle -->
-              <div class="min-w-0 flex-1 sm:pt-3">
+              <div class="min-w-0 flex-1 sm:pt-3.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <h1 class="title truncate text-xl text-base-content sm:text-2xl">
                     {{ displayName }}
@@ -87,7 +87,7 @@
               </div>
 
               <!-- Primary CTA & stats -->
-              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto">
+              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:pt-3.5">
                 <button
                   v-if="realm.isPublic && !isMember && auth.isAuthenticated.value"
                   type="button"

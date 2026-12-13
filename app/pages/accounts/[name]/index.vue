@@ -49,19 +49,19 @@
         </div>
 
         <div
-          class="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end sm:gap-5 sm:px-6 sm:pb-5"
+          class="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-start sm:gap-5 sm:px-6 sm:pb-5"
         >
           <div class="shrink-0">
             <div v-if="avatarUrl" class="avatar">
               <div
-                class="-mt-10 h-22 w-22 rounded-full border-4 border-raised bg-base-300 sm:-mt-12 sm:h-26 sm:w-26"
+                class="-mt-10 h-22 w-22 rounded-full bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-26 sm:w-26"
               >
                 <FileImage :file="avatarUrl" :alt="displayName" />
               </div>
             </div>
             <div v-else class="avatar avatar-placeholder">
               <div
-                class="-mt-10 grid h-22 w-22 place-items-center rounded-full border-4 border-raised bg-base-300 text-dim sm:-mt-12 sm:h-26 sm:w-26"
+                class="-mt-10 grid h-22 w-22 place-items-center rounded-full bg-base-300 text-dim ring-4 ring-raised sm:-mt-12 sm:h-26 sm:w-26"
               >
                 <span class="text-2xl font-semibold">
                   {{ getInitials(displayName) }}
@@ -70,7 +70,7 @@
             </div>
           </div>
 
-          <div class="min-w-0 flex-1 sm:pb-1">
+          <div class="min-w-0 flex-1 sm:pt-3.5">
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="min-w-0 max-w-full">
                 <AccountName
@@ -95,7 +95,7 @@
           </div>
 
           <!-- Actions -->
-          <div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:pb-1">
+          <div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:pt-3.5">
             <template v-if="isAuthenticated && !isCurrentUser">
               <span v-if="relationship?.isBlocked" class="chip gap-1.5">
                 <IconBan class="size-3" />
