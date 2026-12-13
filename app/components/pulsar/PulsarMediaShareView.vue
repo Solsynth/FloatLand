@@ -1,45 +1,62 @@
 <template>
   <NuxtLayout name="app">
-    <div class="mx-auto w-full max-w-4xl space-y-5">
+    <div class="mx-auto w-full max-w-5xl space-y-4">
       <ConsolePanel v-if="pending && !media" flush>
         <LoadingSkeleton variant="feed" :rows="2" />
       </ConsolePanel>
 
-      <ConsolePanel v-else-if="!media" class="p-8 text-center space-y-3">
-        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-base-200 text-dim">
-          <IconMusic class="size-6" />
+      <section
+        v-else-if="!media"
+        class="plate mx-auto max-w-xl p-8 text-center space-y-3"
+      >
+        <div
+          class="mx-auto grid size-12 place-items-center rounded-control bg-base-100 text-dim"
+        >
+          <IconMusic class="size-6" aria-hidden="true" />
         </div>
-        <h1 class="text-lg font-bold">Media not found</h1>
-        <p class="text-sm text-dim">
+        <h1 class="title text-lg text-base-content">Media not found</h1>
+        <p class="voice text-sm">
           We couldn't resolve metadata for this share link.
         </p>
         <div class="pt-2">
-          <NuxtLink to="/" class="btn btn-sm btn-ghost bg-base-200 gap-1.5">
-            <IconArrowLeft class="size-4" />
+          <NuxtLink to="/" class="btn btn-sm bg-base-100 text-base-content hover:bg-base-200 gap-1.5">
+            <IconArrowLeft class="size-4" aria-hidden="true" />
             <span>Back to Home</span>
           </NuxtLink>
         </div>
-      </ConsolePanel>
+      </section>
 
       <template v-else>
-        <!-- Hero Media Card -->
+        <!-- Hero Island -->
         <article class="plate overflow-hidden">
-          <div class="relative h-44 w-full overflow-hidden bg-base-200 sm:h-56">
+          <!-- Atmospheric Banner -->
+          <div class="relative h-40 w-full overflow-hidden bg-base-200 sm:h-52">
             <FileImage
               v-if="media.banner_url"
               :src="media.banner_url"
               :alt="media.title"
               class="h-full w-full object-cover"
             />
+            <template v-else-if="coverUrl">
+              <FileImage
+                :src="coverUrl"
+                :alt="media.title"
+                aria-hidden="true"
+                class="h-full w-full scale-110 object-cover opacity-45 blur-2xl saturate-125"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-raised/70 via-base-200/20 to-transparent"
+              />
+            </template>
             <div
               v-else
-              class="h-full w-full bg-gradient-to-r from-primary/25 via-secondary/20 to-accent/25"
+              class="h-full w-full bg-gradient-to-br from-primary/20 via-base-200 to-base-300"
             />
 
             <div class="absolute right-3 top-3 flex items-center gap-1.5">
               <button
                 type="button"
-                class="btn btn-xs h-8 rounded-chip border border-white/15 bg-black/45 px-2.5 text-white backdrop-blur-sm hover:bg-black/65"
+                class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65"
                 :disabled="refreshing"
                 aria-label="Refresh media details"
                 @click="refreshAll"
@@ -47,504 +64,635 @@
                 <IconRefreshCw
                   class="size-3.5"
                   :class="{ 'animate-spin': refreshing }"
+                  aria-hidden="true"
                 />
               </button>
               <button
                 type="button"
-                class="btn btn-xs h-8 rounded-chip border border-white/15 bg-black/45 px-2.5 text-white backdrop-blur-sm hover:bg-black/65"
+                class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65 gap-1.5"
                 aria-label="Share this media"
                 @click="sharePage"
               >
-                <IconShare2 class="size-3.5" />
+                <IconCheck v-if="copiedLink" class="size-3.5 text-success" aria-hidden="true" />
+                <IconShare2 v-else class="size-3.5" aria-hidden="true" />
+                <span class="hidden sm:inline">{{ copiedLink ? "Copied" : "Share" }}</span>
               </button>
             </div>
           </div>
 
-          <div class="p-5 sm:p-7">
-            <div class="mb-6 flex flex-col gap-5 sm:-mt-20 sm:flex-row sm:items-end">
-              <FileImage
-                v-if="coverUrl"
-                :src="coverUrl"
-                :alt="media.title"
-                class="h-28 w-28 shrink-0 rounded-2xl bg-base-300 object-cover shadow-lg ring-2 ring-base-100 sm:h-32 sm:w-32"
-              />
+          <!-- Hero Body: only the cover artwork crosses the banner seam so the title always sits cleanly inside the plate -->
+          <div class="px-5 pb-6 pt-0 sm:px-7 sm:pb-7">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
               <div
-                v-else
-                class="grid h-28 w-28 shrink-0 place-items-center rounded-2xl bg-base-300 font-mono text-sm text-dim ring-2 ring-base-100 sm:h-32 sm:w-32"
+                class="-mt-14 shrink-0 overflow-hidden rounded-card bg-base-200 ring-4 ring-raised sm:-mt-16"
+                :class="coverAspectClass"
               >
-                {{ domainLabel(media.domain) }}
+                <FileImage
+                  v-if="coverUrl"
+                  :src="coverUrl"
+                  :alt="media.title"
+                  class="h-full w-full object-cover"
+                />
+                <div
+                  v-else
+                  class="grid h-full w-full place-items-center bg-base-200 text-dim"
+                >
+                  <component :is="domainIcon(media.domain)" class="size-8" aria-hidden="true" />
+                </div>
               </div>
 
-              <div class="min-w-0 flex-1 pt-2">
-                <span class="badge badge-primary badge-sm uppercase tracking-wider">
-                  {{ domainLabel(media.domain) }}
-                </span>
-                <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              <div class="min-w-0 flex-1 space-y-1.5 sm:pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="chip chip-active !px-2.5 !py-1 text-2xs">
+                    <component :is="domainIcon(media.domain)" class="size-3" aria-hidden="true" />
+                    <span>{{ domainLabel(media.domain) }}</span>
+                  </span>
+                  <span
+                    v-if="media.active_listener_count > 0"
+                    class="chip !bg-success/15 !px-2.5 !py-1 text-2xs font-semibold text-success"
+                  >
+                    <span class="dot dot-live bg-success" aria-hidden="true" />
+                    <span>{{ media.active_listener_count }} active now</span>
+                  </span>
+                </div>
+
+                <h1 class="title text-2xl leading-snug text-base-content sm:text-3xl">
                   {{ media.title }}
                 </h1>
-                <p v-if="media.subtitle" class="mt-0.5 text-base text-primary">
+
+                <p v-if="media.subtitle" class="text-base font-semibold text-primary">
                   {{ media.subtitle }}
                 </p>
+
                 <p v-if="media.caption" class="text-sm text-dim">
                   {{ media.caption }}
                 </p>
               </div>
             </div>
 
+            <!-- Summary -->
             <p
               v-if="summaryText"
-              class="mb-5 whitespace-pre-line text-sm leading-relaxed text-base-content/80"
+              class="voice mt-5 max-w-3xl whitespace-pre-line text-sm leading-relaxed"
             >
               {{ summaryText }}
             </p>
 
-            <div v-if="media.genres?.length" class="mb-5 flex flex-wrap gap-2">
+            <!-- Genres & Creators -->
+            <div
+              v-if="media.genres?.length || media.creators?.length"
+              class="mt-5 flex flex-wrap gap-2"
+            >
               <span
                 v-for="genre in media.genres"
                 :key="genre"
-                class="rounded-lg bg-base-200 px-2.5 py-1 text-xs text-dim"
+                class="chip !bg-base-100 !px-3 !py-1 text-xs text-dim"
               >
                 {{ genre }}
               </span>
-            </div>
-
-            <div v-if="media.creators?.length" class="mb-5 flex flex-wrap gap-2">
               <span
                 v-for="creator in media.creators"
                 :key="`${creator.name}-${creator.role}`"
-                class="chip !bg-base-200 !px-2.5 !py-1 text-2xs"
+                class="chip !bg-base-100 !px-3 !py-1 text-xs text-base-content"
               >
                 <span>{{ creator.name }}</span>
                 <span v-if="creator.role" class="text-faint">· {{ creator.role }}</span>
               </span>
             </div>
 
-            <div class="mb-6 grid grid-cols-2 gap-3 rounded-xl bg-base-200/70 p-4 sm:grid-cols-4">
-              <div>
-                <div class="font-mono text-lg font-bold tabular-nums">
+            <!-- Key Metrics as distinct tonal tiles -->
+            <div class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div class="rounded-control bg-base-100/80 px-4 py-3">
+                <div class="font-mono text-lg font-bold numeric text-base-content">
                   {{ Number(media.scrobble_count || 0).toLocaleString() }}
                 </div>
-                <div class="text-[11px] uppercase tracking-wider text-dim">
+                <div class="mt-0.5 text-xs text-faint">
                   Scrobbles
                 </div>
               </div>
 
-              <div v-if="media.active_listener_count > 0">
-                <div class="font-mono text-lg font-bold tabular-nums text-primary">
-                  {{ media.active_listener_count }}
+              <div v-if="media.duration_seconds" class="rounded-control bg-base-100/80 px-4 py-3">
+                <div class="font-mono text-lg font-bold numeric text-base-content">
+                  {{ formatRuntime(media.duration_seconds) }}
                 </div>
-                <div class="text-[11px] uppercase tracking-wider text-dim">
-                  Active Now
+                <div class="mt-0.5 text-xs text-faint">
+                  Duration
                 </div>
               </div>
 
-              <div v-if="media.release_date">
-                <div class="mt-1 font-mono text-sm font-semibold">
+              <div v-if="media.release_date" class="rounded-control bg-base-100/80 px-4 py-3">
+                <div class="font-mono text-base font-bold numeric text-base-content">
                   {{ media.release_date }}
                 </div>
-                <div class="text-[11px] uppercase tracking-wider text-dim">
+                <div class="mt-0.5 text-xs text-faint">
                   Released
                 </div>
               </div>
 
-              <div v-if="media.duration_seconds">
-                <div class="mt-1 font-mono text-sm font-semibold tabular-nums">
-                  {{ formatRuntime(media.duration_seconds) }}
+              <div v-if="averageRating !== null" class="rounded-control bg-base-100/80 px-4 py-3">
+                <div class="flex items-center gap-1.5 font-mono text-lg font-bold numeric text-amber-500 dark:text-amber-400">
+                  <IconStar class="size-4 fill-current" aria-hidden="true" />
+                  <span>{{ averageRating }}</span>
                 </div>
-                <div class="text-[11px] uppercase tracking-wider text-dim">
-                  Duration
+                <div class="mt-0.5 text-xs text-faint">
+                  {{ ratingCount }} {{ ratingCount === 1 ? "rating" : "ratings" }}
                 </div>
               </div>
-            </div>
-
-            <div v-if="media.external_links?.length" class="flex flex-wrap gap-2">
-              <a
-                v-for="link in media.external_links"
-                :key="link.url"
-                :href="link.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-sm btn-ghost rounded-xl bg-base-200 gap-1.5"
-              >
-                <span>{{ link.label }}</span>
-                <IconExternalLink class="size-3.5 text-dim" />
-              </a>
+              <div v-else-if="media.active_listener_count > 0" class="rounded-control bg-base-100/80 px-4 py-3">
+                <div class="font-mono text-lg font-bold numeric text-primary">
+                  {{ media.active_listener_count }}
+                </div>
+                <div class="mt-0.5 text-xs text-faint">
+                  Active now
+                </div>
+              </div>
             </div>
           </div>
         </article>
 
-        <!-- Community overview, mirroring the work page in the Solian app -->
-        <section v-if="catalogId" class="plate space-y-4 p-5 sm:p-6">
-          <div class="flex flex-wrap items-end justify-between gap-2">
+        <!-- Open / Explore Work Links Island (tinted sheet so actions stand out without borders) -->
+        <section v-if="workLinks.length" class="card-tint p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h2 class="text-xs font-mono uppercase tracking-wider text-primary">
-                Community overview
+              <h2 class="title text-sm text-base-content">
+                {{ workLinksHeading }}
               </h2>
               <p class="mt-0.5 text-xs text-dim">
-                Ratings, reviews and tracking across Solar Network.
+                Open this {{ domainLabel(media.domain).toLowerCase() }} across external platforms and catalogs.
               </p>
             </div>
-            <span class="mono-id">{{ reviewTotal }} reviews</span>
+            <span v-if="hasDirectExternalLinks" class="mono-id">
+              {{ directLinkCount }} direct
+            </span>
           </div>
 
-          <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div class="flex shrink-0 items-center gap-3 sm:w-44">
-              <span class="font-mono text-4xl font-extrabold tabular-nums">
-                {{ averageRating ?? "—" }}
-              </span>
-              <div>
-                <div class="flex items-center gap-1 text-amber-400">
-                  <IconStar class="size-4 fill-current" />
-                  <span class="text-xs font-semibold">{{ ratingCount }} ratings</span>
-                </div>
-                <div class="mono-id mt-0.5">out of 10</div>
-              </div>
-            </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a
+              v-for="link in workLinks"
+              :key="link.url"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-sm h-9 rounded-control px-3.5 gap-2 transition-colors"
+              :class="
+                link.direct
+                  ? 'bg-primary text-primary-content hover:opacity-90'
+                  : 'bg-base-100 text-base-content hover:bg-base-200'
+              "
+            >
+              <span>{{ link.label }}</span>
+              <IconArrowUpRight class="size-3.5 opacity-70" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
 
-            <div class="min-w-0 flex-1">
-              <div class="flex h-16 items-end gap-1">
-                <div
-                  v-for="bucket in ratingDistribution"
-                  :key="bucket.score"
-                  class="flex h-full flex-1 flex-col justify-end"
-                  :title="`${bucket.score}/10: ${bucket.count}`"
+        <!-- Main + Side Rail Islands -->
+        <div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <!-- Left column: Tracklist, Your activity, Reviews -->
+          <div class="min-w-0 space-y-4">
+            <!-- Album Tracklist (tonal rows, no dividers) -->
+            <section v-if="media.tracks?.length" class="plate space-y-3 p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="title flex items-center gap-2 text-sm text-base-content">
+                  <IconListMusic class="size-4 text-primary" aria-hidden="true" />
+                  <span>Tracklist</span>
+                </h2>
+                <span class="mono-id">{{ media.tracks.length }} tracks</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <template
+                  v-for="(track, idx) in media.tracks"
+                  :key="track.recording_mbid || `${track.disc}-${track.position}-${idx}`"
                 >
-                  <div
-                    class="w-full rounded-sm bg-amber-400/80"
-                    :style="{ height: `${ratingBarHeight(bucket.count)}%` }"
-                  />
-                </div>
-              </div>
-              <div class="mt-1 flex gap-1">
-                <span
-                  v-for="bucket in ratingDistribution"
-                  :key="`label-${bucket.score}`"
-                  class="flex-1 text-center text-[9px] text-faint"
-                >
-                  {{ bucket.score }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-dim">
-            <span><strong class="text-base-content">{{ reviewTotal }}</strong> reviews</span>
-            <span><strong class="text-base-content">{{ trackerCount }}</strong> trackers</span>
-            <span><strong class="text-base-content">{{ scrobbleCount }}</strong> plays</span>
-          </div>
-
-          <div v-if="statusBreakdown.length" class="flex flex-wrap gap-2">
-            <span
-              v-for="entry in statusBreakdown"
-              :key="entry.value"
-              class="chip !px-2.5 !py-1 text-2xs"
-              :class="entry.active"
-            >
-              <span class="size-1.5 rounded-full" :class="entry.dot" />
-              <span>{{ entry.label }} · {{ entry.count }}</span>
-            </span>
-          </div>
-        </section>
-
-        <!-- Album Tracklist (when available) -->
-        <section v-if="media.tracks?.length" class="plate space-y-3 p-5 sm:p-6">
-          <h2 class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-dim">
-            <IconListMusic class="size-4" />
-            <span>Tracklist ({{ media.tracks.length }})</span>
-          </h2>
-          <div class="divide-y divide-base-300/50">
-            <div
-              v-for="(track, idx) in media.tracks"
-              :key="track.recording_mbid || `${track.disc}-${track.position}-${idx}`"
-              class="flex items-center gap-3 py-2.5 text-sm"
-            >
-              <span class="w-6 shrink-0 text-right text-xs font-mono text-dim">
-                {{ track.position ?? idx + 1 }}
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="truncate font-medium">{{ track.title }}</div>
-                <div v-if="track.artist" class="truncate text-xs text-dim">
-                  {{ track.artist }}
-                </div>
-              </div>
-              <span v-if="track.length_ms" class="shrink-0 text-xs font-mono text-dim">
-                {{ formatTrackDuration(Math.round(track.length_ms / 1000)) }}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <!-- Signed-in quick track, rate and review card -->
-        <section v-if="catalogId && isAuthenticated" class="plate space-y-5 p-5 sm:p-6">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 class="text-xs font-mono uppercase tracking-wider text-primary">
-                Your activity
-              </h2>
-              <p class="mt-0.5 text-xs text-dim">
-                Track, rate and review this work without leaving the page.
-              </p>
-            </div>
-            <span
-              v-if="trackedStatusMeta"
-              class="chip !px-2.5 !py-1 text-2xs"
-              :class="trackedStatusMeta.active"
-            >
-              <span class="size-1.5 rounded-full" :class="trackedStatusMeta.dot" />
-              <span>{{ trackedStatusMeta.label }}</span>
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-dim">
-              Status
-            </span>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="status in workStatuses"
-                :key="status.value"
-                type="button"
-                class="btn btn-xs h-8 rounded-chip border px-2.5 text-2xs"
-                :class="statusPillClass(status.value)"
-                :disabled="savingStatus !== null"
-                :aria-pressed="trackedStatus === status.value"
-                @click="markStatus(status.value)"
-              >
-                <IconLoader
-                  v-if="savingStatus === status.value"
-                  class="size-3 animate-spin"
-                />
-                <span v-else class="size-1.5 rounded-full" :class="status.dot" />
-                <span>{{ status.label }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-dim">
-                Rating
-              </span>
-              <span
-                v-if="myRating !== null"
-                class="inline-flex items-center gap-1 text-xs font-bold text-amber-400"
-              >
-                <IconStar class="size-3.5 fill-current" />
-                {{ myRating }}/10
-              </span>
-            </div>
-            <div class="flex gap-1">
-              <button
-                v-for="score in 10"
-                :key="score"
-                type="button"
-                class="h-8 flex-1 rounded-chip border font-mono text-xs transition-colors"
-                :class="
-                  myRating === score
-                    ? 'border-amber-400/60 bg-amber-400/20 font-bold text-amber-400'
-                    : 'border-transparent bg-base-200 text-dim hover:text-base-content'
-                "
-                :aria-pressed="myRating === score"
-                :aria-label="`Rate ${score} out of 10`"
-                @click="selectRating(score)"
-              >
-                {{ score }}
-              </button>
-            </div>
-          </div>
-
-          <textarea
-            v-model="myBody"
-            rows="3"
-            placeholder="Share your thoughts..."
-            class="textarea textarea-bordered w-full rounded-xl bg-base-100 text-sm"
-          />
-
-          <div
-            v-if="reviewError || reviewFeedback"
-            class="text-xs"
-            :class="reviewError ? 'text-error' : 'text-primary'"
-          >
-            {{ reviewError || reviewFeedback }}
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button
-              v-if="myReview"
-              type="button"
-              class="btn btn-xs btn-ghost gap-1 text-error"
-              :disabled="savingReview"
-              @click="removeMyReview"
-            >
-              <IconTrash2 class="size-3.5" />
-              <span>Delete review</span>
-            </button>
-            <span v-else class="text-2xs text-faint">
-              Reviews are public and shown below.
-            </span>
-
-            <button
-              type="button"
-              class="btn btn-sm btn-primary rounded-xl"
-              :disabled="savingReview || !hasReviewInput || !hasReviewChanges"
-              @click="submitReview"
-            >
-              <IconLoader v-if="savingReview" class="size-3.5 animate-spin" />
-              <span>{{ myReview ? 'Update review' : 'Save review' }}</span>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 border-t border-base-300/50 pt-4">
-            <button
-              type="button"
-              class="btn btn-sm rounded-xl gap-1.5"
-              :class="isFavourited ? 'btn-primary' : 'btn-ghost bg-base-200'"
-              :disabled="savingFavourite"
-              @click="toggleFavourite"
-            >
-              <IconLoader v-if="savingFavourite" class="size-4 animate-spin" />
-              <IconHeart v-else class="size-4" :class="{ 'fill-current': isFavourited }" />
-              <span>{{ isFavourited ? 'Favourited' : 'Favourite' }}</span>
-            </button>
-
-            <div v-if="collections.length" class="flex items-center gap-2">
-              <select
-                v-model="selectedCollection"
-                class="select select-sm select-bordered rounded-xl bg-base-200"
-              >
-                <option value="" disabled>Add to collection...</option>
-                <option v-for="col in collections" :key="col.id" :value="col.id">
-                  {{ col.name }}
-                </option>
-              </select>
-              <button
-                type="button"
-                class="btn btn-sm btn-ghost rounded-xl bg-base-200 gap-1"
-                :disabled="!selectedCollection || savingCollection"
-                @click="addToCollection"
-              >
-                <IconLoader v-if="savingCollection" class="size-3.5 animate-spin" />
-                <IconPlus v-else class="size-3.5" />
-                <span>Add</span>
-              </button>
-            </div>
-
-            <span v-if="actionFeedback" class="ml-auto text-xs text-primary">
-              {{ actionFeedback }}
-            </span>
-          </div>
-        </section>
-
-        <!-- Reviews & Ratings -->
-        <section v-if="catalogId" class="plate space-y-5 p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
-                <IconMessageCircle class="size-4" />
-                <span>Reviews &amp; Ratings</span>
-              </h2>
-              <p class="mt-0.5 text-xs text-dim">
-                {{ reviewTotal }} {{ reviewTotal === 1 ? "review" : "reviews" }}
-                <span v-if="averageRating !== null">
-                  · Average
-                  <strong class="font-mono text-base-content">{{ averageRating }}/10</strong>
-                </span>
-              </p>
-            </div>
-            <span v-if="!isAuthenticated" class="text-xs text-faint">
-              Sign in to rate &amp; review
-            </span>
-          </div>
-
-          <div v-if="reviewsPending && !reviews.length" class="space-y-3">
-            <div class="h-16 animate-pulse rounded-xl bg-base-200/70" />
-            <div class="h-16 animate-pulse rounded-xl bg-base-200/70" />
-          </div>
-
-          <div v-else-if="reviews.length" class="divide-y divide-base-300/50">
-            <article
-              v-for="rev in reviews"
-              :key="rev.id"
-              class="space-y-2 py-3 first:pt-0 last:pb-0"
-            >
-              <div class="flex items-center gap-2.5">
-                <UserAvatar
-                  :picture-id="reviewAuthor(rev.account_id)?.profile?.picture?.id"
-                  :name="authorLabel(rev.account_id)"
-                  size="md"
-                />
-
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <NuxtLink
-                      v-if="reviewAuthor(rev.account_id)"
-                      :to="authorLink(rev.account_id)"
-                      class="truncate text-sm font-semibold hover:text-primary"
-                    >
-                      {{ authorLabel(rev.account_id) }}
-                    </NuxtLink>
-                    <span v-else class="truncate text-sm font-semibold">
-                      {{ authorLabel(rev.account_id) }}
+                  <a
+                    v-if="track.recording_mbid"
+                    :href="`https://musicbrainz.org/recording/${encodeURIComponent(track.recording_mbid)}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group flex items-center gap-3 rounded-chip bg-base-100/75 px-3.5 py-2.5 text-sm transition-colors hover:bg-base-100"
+                  >
+                    <span class="w-6 shrink-0 text-right font-mono text-xs numeric text-faint">
+                      {{ track.position ?? idx + 1 }}
                     </span>
-                    <span
-                      v-if="isMyReview(rev)"
-                      class="rounded-chip bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
-                    >
-                      You
+                    <div class="min-w-0 flex-1">
+                      <div class="truncate font-semibold text-base-content group-hover:text-primary">
+                        {{ track.title }}
+                      </div>
+                      <div v-if="track.artist" class="truncate text-xs text-dim">
+                        {{ track.artist }}
+                      </div>
+                    </div>
+                    <span v-if="track.length_ms" class="shrink-0 font-mono text-xs numeric text-faint">
+                      {{ formatTrackDuration(Math.round(track.length_ms / 1000)) }}
+                    </span>
+                    <IconArrowUpRight
+                      class="size-3.5 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <div
+                    v-else
+                    class="flex items-center gap-3 rounded-chip bg-base-100/75 px-3.5 py-2.5 text-sm"
+                  >
+                    <span class="w-6 shrink-0 text-right font-mono text-xs numeric text-faint">
+                      {{ track.position ?? idx + 1 }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="truncate font-semibold text-base-content">
+                        {{ track.title }}
+                      </div>
+                      <div v-if="track.artist" class="truncate text-xs text-dim">
+                        {{ track.artist }}
+                      </div>
+                    </div>
+                    <span v-if="track.length_ms" class="shrink-0 font-mono text-xs numeric text-faint">
+                      {{ formatTrackDuration(Math.round(track.length_ms / 1000)) }}
                     </span>
                   </div>
-                  <span class="text-[11px] text-faint">
-                    {{ formatReviewDate(rev.updated_at || rev.created_at) }}
-                  </span>
-                </div>
+                </template>
+              </div>
+            </section>
 
+            <!-- Signed-in quick track, rate and review island -->
+            <section v-if="catalogId && isAuthenticated" class="plate space-y-5 p-5 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 class="title text-sm text-base-content">
+                    Your activity
+                  </h2>
+                  <p class="mt-0.5 text-xs text-dim">
+                    Track, rate and review this work without leaving the page.
+                  </p>
+                </div>
                 <span
-                  v-if="rev.rating"
-                  class="inline-flex shrink-0 items-center gap-1 rounded-chip bg-amber-400/15 px-2 py-0.5 text-xs font-mono font-bold text-amber-400"
+                  v-if="trackedStatusMeta"
+                  class="chip !px-2.5 !py-1 text-2xs font-semibold"
+                  :class="trackedStatusMeta.active"
                 >
-                  <IconStar class="size-3.5 fill-current" />
-                  {{ rev.rating }}/10
+                  <span class="size-1.5 rounded-full" :class="trackedStatusMeta.dot" />
+                  <span>{{ trackedStatusMeta.label }}</span>
                 </span>
               </div>
 
-              <p
-                v-if="rev.body"
-                class="whitespace-pre-line pl-[46px] text-sm leading-relaxed text-base-content/90"
+              <!-- Status selector -->
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-dim">
+                  Status
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    v-for="status in workStatuses"
+                    :key="status.value"
+                    type="button"
+                    class="btn btn-xs h-8 rounded-chip px-3 text-2xs"
+                    :class="statusPillClass(status.value)"
+                    :disabled="savingStatus !== null"
+                    :aria-pressed="trackedStatus === status.value"
+                    @click="markStatus(status.value)"
+                  >
+                    <IconLoader
+                      v-if="savingStatus === status.value"
+                      class="size-3 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span v-else class="size-1.5 rounded-full" :class="status.dot" />
+                    <span>{{ status.label }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Rating selector -->
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-dim">
+                    Rating
+                  </span>
+                  <span
+                    v-if="myRating !== null"
+                    class="inline-flex items-center gap-1 font-mono text-xs font-bold text-amber-500 dark:text-amber-400"
+                  >
+                    <IconStar class="size-3.5 fill-current" aria-hidden="true" />
+                    {{ myRating }}/10
+                  </span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
+                  <button
+                    v-for="score in 10"
+                    :key="score"
+                    type="button"
+                    class="h-9 rounded-chip font-mono text-xs transition-colors"
+                    :class="
+                      myRating === score
+                        ? 'bg-amber-400/20 font-bold text-amber-600 dark:text-amber-400'
+                        : 'bg-base-100 text-dim hover:bg-base-200 hover:text-base-content'
+                    "
+                    :aria-pressed="myRating === score"
+                    :aria-label="`Rate ${score} out of 10`"
+                    @click="selectRating(score)"
+                  >
+                    {{ score }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Review textarea -->
+              <div class="space-y-2.5">
+                <textarea
+                  v-model="myBody"
+                  rows="3"
+                  placeholder="Share your thoughts..."
+                  class="textarea w-full rounded-control bg-base-100 p-3.5 text-sm leading-relaxed"
+                />
+
+                <div
+                  v-if="reviewError || reviewFeedback"
+                  class="note"
+                  :class="reviewError ? 'note-error' : 'note-success'"
+                >
+                  {{ reviewError || reviewFeedback }}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    v-if="myReview"
+                    type="button"
+                    class="btn btn-xs btn-ghost gap-1 text-error"
+                    :disabled="savingReview"
+                    @click="removeMyReview"
+                  >
+                    <IconTrash2 class="size-3.5" aria-hidden="true" />
+                    <span>Delete review</span>
+                  </button>
+                  <span v-else class="text-2xs text-faint">
+                    Reviews are public and shown below.
+                  </span>
+
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary rounded-control"
+                    :disabled="savingReview || !hasReviewInput || !hasReviewChanges"
+                    @click="submitReview"
+                  >
+                    <IconLoader v-if="savingReview" class="size-3.5 animate-spin" aria-hidden="true" />
+                    <span>{{ myReview ? "Update review" : "Save review" }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nested tonal tray for Favourite & Collections (replaces border-t divider) -->
+              <div class="flex flex-wrap items-center gap-2 rounded-control bg-base-100/75 p-3">
+                <button
+                  type="button"
+                  class="btn btn-sm rounded-chip gap-1.5"
+                  :class="isFavourited ? 'btn-primary' : 'bg-raised text-base-content hover:bg-raised-hover'"
+                  :disabled="savingFavourite"
+                  @click="toggleFavourite"
+                >
+                  <IconLoader v-if="savingFavourite" class="size-4 animate-spin" aria-hidden="true" />
+                  <IconHeart v-else class="size-4" :class="{ 'fill-current': isFavourited }" aria-hidden="true" />
+                  <span>{{ isFavourited ? "Favourited" : "Favourite" }}</span>
+                </button>
+
+                <div v-if="collections.length" class="flex flex-wrap items-center gap-2">
+                  <select
+                    v-model="selectedCollection"
+                    class="select select-sm rounded-chip bg-raised"
+                  >
+                    <option value="" disabled>Add to collection...</option>
+                    <option v-for="col in collections" :key="col.id" :value="col.id">
+                      {{ col.name }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-sm rounded-chip bg-raised text-base-content hover:bg-raised-hover gap-1"
+                    :disabled="!selectedCollection || savingCollection"
+                    @click="addToCollection"
+                  >
+                    <IconLoader v-if="savingCollection" class="size-3.5 animate-spin" aria-hidden="true" />
+                    <IconPlus v-else class="size-3.5" aria-hidden="true" />
+                    <span>Add</span>
+                  </button>
+                </div>
+
+                <span v-if="actionFeedback" class="ml-auto text-xs font-medium text-primary">
+                  {{ actionFeedback }}
+                </span>
+              </div>
+            </section>
+
+            <!-- Reviews & Ratings Island -->
+            <section v-if="catalogId" class="plate space-y-4 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="title flex items-center gap-2 text-sm text-base-content">
+                    <IconMessageCircle class="size-4 text-primary" aria-hidden="true" />
+                    <span>Reviews &amp; ratings</span>
+                  </h2>
+                  <p class="mt-0.5 text-xs text-dim">
+                    {{ reviewTotal }} {{ reviewTotal === 1 ? "review" : "reviews" }}
+                    <span v-if="averageRating !== null">
+                      · Average
+                      <strong class="font-mono text-base-content">{{ averageRating }}/10</strong>
+                    </span>
+                  </p>
+                </div>
+                <span v-if="!isAuthenticated" class="chip !bg-base-100 text-xs text-dim">
+                  Sign in to rate &amp; review
+                </span>
+              </div>
+
+              <div v-if="reviewsPending && !reviews.length" class="space-y-2.5">
+                <div class="h-20 animate-pulse rounded-control bg-base-100/75" />
+                <div class="h-20 animate-pulse rounded-control bg-base-100/75" />
+              </div>
+
+              <div v-else-if="reviews.length" class="space-y-2.5">
+                <article
+                  v-for="rev in reviews"
+                  :key="rev.id"
+                  class="space-y-2.5 rounded-control bg-base-100/80 p-4"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <UserAvatar
+                      :picture-id="reviewAuthor(rev.account_id)?.profile?.picture?.id"
+                      :name="authorLabel(rev.account_id)"
+                      size="md"
+                    />
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <NuxtLink
+                          v-if="reviewAuthor(rev.account_id)"
+                          :to="authorLink(rev.account_id)"
+                          class="truncate text-sm font-semibold text-base-content hover:text-primary"
+                        >
+                          {{ authorLabel(rev.account_id) }}
+                        </NuxtLink>
+                        <span v-else class="truncate text-sm font-semibold text-base-content">
+                          {{ authorLabel(rev.account_id) }}
+                        </span>
+                        <span
+                          v-if="isMyReview(rev)"
+                          class="rounded-chip bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+                        >
+                          You
+                        </span>
+                      </div>
+                      <span class="text-[11px] text-faint">
+                        {{ formatReviewDate(rev.updated_at || rev.created_at) }}
+                      </span>
+                    </div>
+
+                    <span
+                      v-if="rev.rating"
+                      class="inline-flex shrink-0 items-center gap-1 rounded-chip bg-amber-400/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-600 dark:text-amber-400"
+                    >
+                      <IconStar class="size-3.5 fill-current" aria-hidden="true" />
+                      {{ rev.rating }}/10
+                    </span>
+                  </div>
+
+                  <p
+                    v-if="rev.body"
+                    class="whitespace-pre-line pl-[46px] text-sm leading-relaxed text-base-content/90"
+                  >
+                    {{ rev.body }}
+                  </p>
+                </article>
+              </div>
+
+              <div
+                v-else
+                class="rounded-control bg-base-100/70 px-4 py-6 text-center text-xs text-dim"
               >
-                {{ rev.body }}
-              </p>
-            </article>
+                No reviews yet. Be the first to share what you think.
+              </div>
+            </section>
           </div>
 
-          <p v-else class="py-2 text-xs text-dim">
-            No reviews yet. Be the first to share what you think.
-          </p>
-        </section>
+          <!-- Right rail: Community overview & Rights notice -->
+          <aside class="min-w-0 space-y-4">
+            <!-- Community overview island -->
+            <section v-if="catalogId" class="plate space-y-4 p-5">
+              <div class="flex items-baseline justify-between gap-2">
+                <h2 class="title text-sm text-base-content">
+                  Community overview
+                </h2>
+                <span class="mono-id">{{ reviewTotal }} reviews</span>
+              </div>
 
-        <!-- Rights disclaimer -->
-        <section class="plate p-4 sm:p-5">
-          <div class="flex gap-3">
-            <IconInfo class="mt-0.5 size-4 shrink-0 text-dim" />
-            <div class="space-y-1 text-xs leading-relaxed text-dim">
-              <p class="font-semibold text-base-content/80">
-                Artwork &amp; metadata notice
-              </p>
-              <p>
-                Cover art, images, trademarks and other media metadata shown on this
-                page belong to their original authors, artists or publishers. Solar
-                Network displays them for identification and discussion only and
-                claims no ownership. For licensing or reuse, please contact the
-                original rights holder.
-              </p>
-            </div>
-          </div>
-        </section>
+              <!-- Score & histogram inside a nested tonal well -->
+              <div class="space-y-4 rounded-control bg-base-100/80 p-4">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-4xl font-extrabold numeric text-base-content">
+                    {{ averageRating ?? "—" }}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-1 text-amber-500 dark:text-amber-400">
+                      <IconStar class="size-4 fill-current" aria-hidden="true" />
+                      <span class="text-xs font-semibold">{{ ratingCount }} ratings</span>
+                    </div>
+                    <div class="mono-id mt-0.5">out of 10</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex h-14 items-end gap-1">
+                    <div
+                      v-for="bucket in ratingDistribution"
+                      :key="bucket.score"
+                      class="flex h-full flex-1 flex-col justify-end"
+                      :title="`${bucket.score}/10: ${bucket.count}`"
+                    >
+                      <div
+                        class="w-full rounded-sm bg-amber-400/80"
+                        :style="{ height: `${ratingBarHeight(bucket.count)}%` }"
+                      />
+                    </div>
+                  </div>
+                  <div class="mt-1 flex gap-1">
+                    <span
+                      v-for="bucket in ratingDistribution"
+                      :key="`label-${bucket.score}`"
+                      class="flex-1 text-center font-mono text-[9px] text-faint"
+                    >
+                      {{ bucket.score }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-chip bg-base-100/75 px-2 py-2.5">
+                  <div class="font-mono text-sm font-bold numeric text-base-content">
+                    {{ reviewTotal }}
+                  </div>
+                  <div class="text-[11px] text-faint">Reviews</div>
+                </div>
+                <div class="rounded-chip bg-base-100/75 px-2 py-2.5">
+                  <div class="font-mono text-sm font-bold numeric text-base-content">
+                    {{ trackerCount }}
+                  </div>
+                  <div class="text-[11px] text-faint">Trackers</div>
+                </div>
+                <div class="rounded-chip bg-base-100/75 px-2 py-2.5">
+                  <div class="font-mono text-sm font-bold numeric text-base-content">
+                    {{ scrobbleCount }}
+                  </div>
+                  <div class="text-[11px] text-faint">Plays</div>
+                </div>
+              </div>
+
+              <div v-if="statusBreakdown.length" class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="entry in statusBreakdown"
+                  :key="entry.value"
+                  class="chip !px-2.5 !py-1 text-2xs font-medium"
+                  :class="entry.active"
+                >
+                  <span class="size-1.5 rounded-full" :class="entry.dot" />
+                  <span>{{ entry.label }} · {{ entry.count }}</span>
+                </span>
+              </div>
+            </section>
+
+            <!-- Rights notice island -->
+            <section class="plate p-5">
+              <div class="flex gap-3">
+                <div class="grid size-7 shrink-0 place-items-center rounded-chip bg-base-100 text-dim">
+                  <IconInfo class="size-3.5" aria-hidden="true" />
+                </div>
+                <div class="space-y-1 text-xs leading-relaxed text-dim">
+                  <p class="font-semibold text-base-content/85">
+                    Artwork &amp; metadata notice
+                  </p>
+                  <p>
+                    Cover art, images, trademarks and other media metadata shown on this
+                    page belong to their original authors, artists or publishers. Solar
+                    Network displays them for identification and discussion only and
+                    claims no ownership.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
       </template>
     </div>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
+import {
+  IconBookOpen,
+  IconDisc,
+  IconFilm,
+  IconGamepad2,
+  IconMusic,
+  IconTv,
+} from "#components";
 import type { SnAccount } from "~/types/auth";
 import type {
   PulsarCollectionItem,
@@ -577,6 +725,13 @@ type WorkStatus =
   | "completed"
   | "on_hold"
   | "dropped";
+
+interface WorkLinkItem {
+  platform: string;
+  label: string;
+  url: string;
+  direct: boolean;
+}
 
 const props = defineProps<{
   id: string;
@@ -629,6 +784,293 @@ const summaryText = computed(
   () => media.value?.description?.trim() || media.value?.bio?.trim() || "",
 );
 
+const coverAspectClass = computed(() => {
+  switch (media.value?.domain) {
+    case "anime":
+    case "book":
+    case "video":
+      return "h-36 w-28 sm:h-44 sm:w-32";
+    default:
+      return "h-28 w-28 sm:h-36 sm:w-36";
+  }
+});
+
+const workLinksHeading = computed(() => {
+  switch (media.value?.domain) {
+    case "music":
+      return "Listen & explore";
+    case "anime":
+    case "video":
+      return "Watch & explore";
+    case "book":
+      return "Read & explore";
+    case "game":
+    case "gaming":
+      return "Play & explore";
+    default:
+      return "Open this work";
+  }
+});
+
+function normalizePlatformKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+const workLinks = computed<WorkLinkItem[]>(() => {
+  const item = media.value;
+  if (!item) return [];
+
+  const result: WorkLinkItem[] = [];
+  const seenUrls = new Set<string>();
+  const seenPlatforms = new Set<string>();
+
+  const pushLink = (entry: WorkLinkItem) => {
+    const key = normalizePlatformKey(entry.platform || entry.label);
+    if (!entry.url || seenUrls.has(entry.url) || (key && seenPlatforms.has(key))) {
+      return;
+    }
+    seenUrls.add(entry.url);
+    if (key) seenPlatforms.add(key);
+    result.push(entry);
+  };
+
+  // 1. Direct external_links returned by the API
+  for (const link of item.external_links ?? []) {
+    if (link?.url) {
+      pushLink({
+        platform: link.platform || link.label,
+        label: link.label || link.platform,
+        url: link.url,
+        direct: true,
+      });
+    }
+  }
+
+  // 2. Direct links synthesized from external_ids when present
+  const ext = item.external_ids ?? {};
+  if (ext.spotify || ext.spotify_id) {
+    const sid = ext.spotify || ext.spotify_id;
+    pushLink({
+      platform: "spotify",
+      label: "Spotify",
+      url: `https://open.spotify.com/track/${encodeURIComponent(sid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.musicbrainz || ext.mbid || ext.recording_mbid) {
+    const mbid = ext.musicbrainz || ext.mbid || ext.recording_mbid;
+    pushLink({
+      platform: "musicbrainz",
+      label: "MusicBrainz",
+      url: `https://musicbrainz.org/recording/${encodeURIComponent(mbid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.anilist || ext.anilist_id) {
+    const aid = ext.anilist || ext.anilist_id;
+    pushLink({
+      platform: "anilist",
+      label: "AniList",
+      url: `https://anilist.co/anime/${encodeURIComponent(aid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.mal || ext.mal_id) {
+    const mid = ext.mal || ext.mal_id;
+    pushLink({
+      platform: "myanimelist",
+      label: "MyAnimeList",
+      url: `https://myanimelist.net/anime/${encodeURIComponent(mid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.bgm || ext.bangumi || ext.bangumi_id) {
+    const bid = ext.bgm || ext.bangumi || ext.bangumi_id;
+    pushLink({
+      platform: "bangumi",
+      label: "Bangumi",
+      url: `https://bgm.tv/subject/${encodeURIComponent(bid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.imdb || ext.imdb_id) {
+    const iid = ext.imdb || ext.imdb_id;
+    pushLink({
+      platform: "imdb",
+      label: "IMDb",
+      url: `https://www.imdb.com/title/${encodeURIComponent(iid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.tmdb || ext.tmdb_id) {
+    const tid = ext.tmdb || ext.tmdb_id;
+    pushLink({
+      platform: "tmdb",
+      label: "TMDB",
+      url: `https://www.themoviedb.org/movie/${encodeURIComponent(tid!)}`,
+      direct: true,
+    });
+  }
+  if (ext.steam || ext.steam_id || ext.steam_app_id) {
+    const appId = ext.steam || ext.steam_id || ext.steam_app_id;
+    pushLink({
+      platform: "steam",
+      label: "Steam",
+      url: `https://store.steampowered.com/app/${encodeURIComponent(appId!)}`,
+      direct: true,
+    });
+  }
+  if (ext.youtube || ext.youtube_id) {
+    const yid = ext.youtube || ext.youtube_id;
+    pushLink({
+      platform: "youtube",
+      label: "YouTube",
+      url: `https://www.youtube.com/watch?v=${encodeURIComponent(yid!)}`,
+      direct: true,
+    });
+  }
+
+  // 3. Domain-aware discovery / lookup links so every work has immediate outbound links
+  const queryParts = [item.title, item.subtitle].filter(
+    (part): part is string => Boolean(part && part.trim()),
+  );
+  const fullQuery = encodeURIComponent(queryParts.join(" "));
+  const titleQuery = encodeURIComponent(item.title || "");
+
+  if (fullQuery) {
+    switch (item.domain) {
+      case "music":
+        pushLink({
+          platform: "applemusic",
+          label: "Apple Music",
+          url: `https://music.apple.com/search?term=${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "spotify",
+          label: "Spotify",
+          url: `https://open.spotify.com/search/${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "youtubemusic",
+          label: "YouTube Music",
+          url: `https://music.youtube.com/search?q=${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "lastfm",
+          label: "Last.fm",
+          url: `https://www.last.fm/search?q=${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "musicbrainz",
+          label: "MusicBrainz",
+          url: `https://musicbrainz.org/search?query=${fullQuery}&type=recording`,
+          direct: false,
+        });
+        break;
+      case "anime":
+        pushLink({
+          platform: "bangumi",
+          label: "Bangumi",
+          url: `https://bgm.tv/subject_search/${titleQuery}?cat=2`,
+          direct: false,
+        });
+        pushLink({
+          platform: "anilist",
+          label: "AniList",
+          url: `https://anilist.co/search/anime?search=${titleQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "myanimelist",
+          label: "MyAnimeList",
+          url: `https://myanimelist.net/anime.php?q=${titleQuery}`,
+          direct: false,
+        });
+        break;
+      case "book":
+        pushLink({
+          platform: "goodreads",
+          label: "Goodreads",
+          url: `https://www.goodreads.com/search?q=${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "openlibrary",
+          label: "Open Library",
+          url: `https://openlibrary.org/search?q=${fullQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "douban",
+          label: "Douban",
+          url: `https://search.douban.com/book/subject_search?search_text=${fullQuery}`,
+          direct: false,
+        });
+        break;
+      case "video":
+        pushLink({
+          platform: "tmdb",
+          label: "TMDB",
+          url: `https://www.themoviedb.org/search?query=${titleQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "imdb",
+          label: "IMDb",
+          url: `https://www.imdb.com/find/?q=${titleQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "letterboxd",
+          label: "Letterboxd",
+          url: `https://letterboxd.com/search/${titleQuery}/`,
+          direct: false,
+        });
+        break;
+      case "game":
+      case "gaming":
+        pushLink({
+          platform: "steam",
+          label: "Steam",
+          url: `https://store.steampowered.com/search/?term=${titleQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "igdb",
+          label: "IGDB",
+          url: `https://www.igdb.com/search?q=${titleQuery}`,
+          direct: false,
+        });
+        pushLink({
+          platform: "metacritic",
+          label: "Metacritic",
+          url: `https://www.metacritic.com/search/${titleQuery}/`,
+          direct: false,
+        });
+        break;
+      default:
+        pushLink({
+          platform: "wikipedia",
+          label: "Wikipedia",
+          url: `https://en.wikipedia.org/w/index.php?search=${fullQuery}`,
+          direct: false,
+        });
+        break;
+    }
+  }
+
+  return result;
+});
+
+const directLinkCount = computed(
+  () => workLinks.value.filter((link) => link.direct).length,
+);
+const hasDirectExternalLinks = computed(() => directLinkCount.value > 0);
+
 const seoTitle = computed(() => {
   if (!media.value) return "Media · Pulsar";
   return media.value.subtitle
@@ -646,10 +1088,13 @@ const seoDescription = computed(() => {
 
 const ogType = computed(() => {
   switch (media.value?.domain) {
-    case "music": return "music.song";
+    case "music":
+      return "music.song";
     case "video":
-    case "anime": return "video.movie";
-    default: return "website";
+    case "anime":
+      return "video.movie";
+    default:
+      return "website";
   }
 });
 
@@ -698,6 +1143,7 @@ const trackedCollection = ref<PulsarShelf | null>(null);
 const trackedItem = ref<PulsarCollectionItem | null>(null);
 const savingStatus = ref<WorkStatus | null>(null);
 const refreshing = ref(false);
+const copiedLink = ref(false);
 
 const accountCache = ref<Record<string, SnAccount | null>>({});
 
@@ -711,31 +1157,31 @@ const workStatuses: Array<{
     value: "watching",
     label: "In progress",
     dot: "bg-sky-400",
-    active: "border-sky-400/50 bg-sky-400/15 text-sky-400",
+    active: "!bg-sky-500/15 text-sky-600 dark:text-sky-400",
   },
   {
     value: "plan_to_watch",
     label: "Plan to watch",
     dot: "bg-violet-400",
-    active: "border-violet-400/50 bg-violet-400/15 text-violet-400",
+    active: "!bg-violet-500/15 text-violet-600 dark:text-violet-400",
   },
   {
     value: "completed",
     label: "Completed",
     dot: "bg-emerald-400",
-    active: "border-emerald-400/50 bg-emerald-400/15 text-emerald-400",
+    active: "!bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   },
   {
     value: "on_hold",
     label: "On hold",
     dot: "bg-amber-400",
-    active: "border-amber-400/50 bg-amber-400/15 text-amber-400",
+    active: "!bg-amber-500/15 text-amber-600 dark:text-amber-400",
   },
   {
     value: "dropped",
     label: "Dropped",
     dot: "bg-rose-400",
-    active: "border-rose-400/50 bg-rose-400/15 text-rose-400",
+    active: "!bg-rose-500/15 text-rose-600 dark:text-rose-400",
   },
 ];
 
@@ -797,13 +1243,31 @@ const hasReviewChanges = computed(() => {
 
 function ratingBarHeight(count: number): number {
   if (count <= 0) return 0;
-  return Math.max(6, (count / maxRatingBucket.value) * 100);
+  return Math.max(8, (count / maxRatingBucket.value) * 100);
 }
 
 function statusPillClass(value: WorkStatus): string {
   const status = workStatuses.find((entry) => entry.value === value);
   if (trackedStatus.value === value && status) return status.active;
-  return "border-base-300 bg-base-100 text-dim hover:text-base-content";
+  return "bg-base-100 text-dim hover:bg-base-200 hover:text-base-content";
+}
+
+function domainIcon(domain: string) {
+  switch (domain) {
+    case "music":
+      return IconMusic;
+    case "anime":
+      return IconTv;
+    case "book":
+      return IconBookOpen;
+    case "video":
+      return IconFilm;
+    case "game":
+    case "gaming":
+      return IconGamepad2;
+    default:
+      return IconDisc;
+  }
 }
 
 async function loadReviewAccounts(list: PulsarReview[]) {
@@ -1104,7 +1568,11 @@ async function sharePage() {
   }
   try {
     await navigator.clipboard.writeText(url);
+    copiedLink.value = true;
     actionFeedback.value = "Link copied.";
+    setTimeout(() => {
+      copiedLink.value = false;
+    }, 2000);
   } catch {
     actionFeedback.value = url;
   }
@@ -1112,13 +1580,19 @@ async function sharePage() {
 
 function domainLabel(domain: string): string {
   switch (domain) {
-    case "music": return "Music";
-    case "anime": return "Anime";
-    case "book": return "Book";
-    case "video": return "Video";
+    case "music":
+      return "Music";
+    case "anime":
+      return "Anime";
+    case "book":
+      return "Book";
+    case "video":
+      return "Video";
     case "game":
-    case "gaming": return "Gaming";
-    default: return domain || "Media";
+    case "gaming":
+      return "Gaming";
+    default:
+      return domain || "Media";
   }
 }
 

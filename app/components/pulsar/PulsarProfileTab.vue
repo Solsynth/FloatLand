@@ -117,7 +117,7 @@
               :to="entry.catalog_item ? `/share/m/${encodeURIComponent(entry.catalog_item.urn || entry.catalog_item.id)}` : undefined"
               class="w-32 sm:w-36 shrink-0 snap-start space-y-1.5 group block"
             >
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-base-200 border border-base-300/60">
+              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-base-200">
                 <FileImage
                   v-if="entry.catalog_item?.artwork_url"
                   :src="entry.catalog_item.artwork_url"
@@ -197,17 +197,20 @@
           </div>
         </div>
 
-        <div v-if="historyItems.length" class="plate divide-y divide-base-300/50">
-          <div
+        <div v-if="historyItems.length" class="plate space-y-1.5 p-2.5">
+          <component
+            :is="scrobbleLink(item) ? NuxtLink : 'div'"
             v-for="item in historyItems"
             :key="item.id"
-            class="flex items-center gap-3 p-3"
+            :to="scrobbleLink(item)"
+            class="flex items-center gap-3 rounded-chip bg-base-100/75 p-2.5 transition-colors"
+            :class="scrobbleLink(item) ? 'hover:bg-base-100 group' : ''"
           >
             <FileImage
               v-if="scrobbleArtwork(item)"
               :src="scrobbleArtwork(item)"
               :alt="item.title"
-              class="h-12 w-12 rounded-xl object-cover shrink-0 bg-base-300"
+              class="h-12 w-12 rounded-xl object-cover shrink-0 bg-base-200"
             />
             <div v-else class="grid h-12 w-12 place-items-center rounded-xl bg-base-200 text-xs font-bold text-dim shrink-0">
               {{ domainLabel(item.domain).slice(0, 1) }}
@@ -216,7 +219,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class="badge badge-xs badge-ghost shrink-0">{{ domainLabel(item.domain) }}</span>
-                <span class="text-sm font-semibold truncate">{{ item.title }}</span>
+                <span class="text-sm font-semibold truncate group-hover:text-primary">{{ item.title }}</span>
               </div>
               <div v-if="item.subtitle" class="text-xs text-dim truncate">{{ item.subtitle }}</div>
             </div>
@@ -224,7 +227,7 @@
             <span class="text-xs font-mono text-dim shrink-0">
               {{ scrobbleTime(item) }}
             </span>
-          </div>
+          </component>
         </div>
         <div v-else class="py-6 text-center text-sm text-dim">
           No scrobbles recorded yet.
@@ -293,6 +296,7 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type {
   PulsarCollectionItem,
   PulsarRewind,
@@ -471,6 +475,12 @@ function formatScrobbleTime(iso: string): string {
 
 function scrobbleArtwork(item: PulsarScrobble): string {
   return item.catalog_item?.artwork_url || item.artwork_url || ''
+}
+
+function scrobbleLink(item: PulsarScrobble): string | undefined {
+  const ref = item.catalog_item?.urn || item.catalog_item?.id || item.catalog_id
+  if (!ref || ref === '00000000-0000-0000-0000-000000000000') return undefined
+  return `/share/m/${encodeURIComponent(ref)}`
 }
 
 function scrobbleTime(item: PulsarScrobble): string {

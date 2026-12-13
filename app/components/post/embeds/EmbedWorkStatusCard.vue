@@ -23,7 +23,14 @@
           <span class="truncate">{{ t("post.embed.workStatus") }}</span>
         </div>
 
-        <div class="line-clamp-2 text-sm font-semibold leading-snug">
+        <NuxtLink
+          v-if="workPath"
+          :to="workPath"
+          class="line-clamp-2 block text-sm font-semibold leading-snug hover:text-primary"
+        >
+          {{ title }}
+        </NuxtLink>
+        <div v-else class="line-clamp-2 text-sm font-semibold leading-snug">
           {{ title }}
         </div>
 
@@ -154,6 +161,12 @@ const rating = computed(() => getInt(["rating"]));
 const progress = computed(() => getInt(["progress"]));
 const volumeProgress = computed(() => getInt(["volumeProgress", "volume_progress"]));
 const note = computed(() => getString(["note"]));
+
+const workPath = computed(() => {
+  const ref = getString(["catalogId", "catalog_id", "urn", "mediaId", "media_id"]);
+  if (!ref || ref === "00000000-0000-0000-0000-000000000000") return null;
+  return `/share/m/${encodeURIComponent(ref)}`;
+});
 
 const artworkUrl = computed(() => {
   const rawList = props.embed.artworkUrls ?? props.embed.artwork_urls;
