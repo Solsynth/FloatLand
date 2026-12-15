@@ -390,17 +390,11 @@
               </div>
 
               <div class="grid gap-1.5 sm:grid-cols-2">
-                <button
+                <NuxtLink
                   v-for="room in chatRooms"
                   :key="room.id"
-                  type="button"
-                  class="flex items-center gap-3 rounded-card px-3 py-2.5 text-left transition-colors"
-                  :class="
-                    selectedChatRoom?.id === room.id
-                      ? 'bg-primary/15 text-base-content'
-                      : 'bg-base-200/55 hover:bg-base-200'
-                  "
-                  @click="selectChatRoom(room)"
+                  :to="chatRoomUrl(room)"
+                  class="flex items-center gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-base-200"
                 >
                   <div class="h-8 w-8 shrink-0 overflow-hidden rounded-chip bg-base-300">
                     <FileImage
@@ -436,7 +430,7 @@
                       {{ room.description }}
                     </p>
                   </div>
-                </button>
+                </NuxtLink>
               </div>
             </div>
 
@@ -481,30 +475,6 @@
               class="rounded-card bg-error/10 px-4 py-2.5 text-[12.5px] text-error"
             >
               {{ channelSlugError }}
-            </div>
-
-            <!-- Active Public Chat Preview -->
-            <RealmChatPreview
-              v-if="selectedChatRoom && selectedChatRoom.isPublic"
-              :room="selectedChatRoom"
-              :realm-slug="realm.slug"
-              compact
-            />
-
-            <!-- Selected room is private -->
-            <div
-              v-else-if="selectedChatRoom && !selectedChatRoom.isPublic"
-              class="plate flex flex-col items-center gap-3 px-6 py-14 text-center"
-            >
-              <div class="grid size-10 place-items-center rounded-chip bg-base-200/70">
-                <IconLock class="size-5 text-warning" aria-hidden="true" />
-              </div>
-              <p class="text-[14px] font-semibold text-base-content">
-                {{ t("realms.privateChatTitle") }}
-              </p>
-              <p class="voice max-w-sm text-[13px]">
-                {{ t("realms.privateChatDesc") }}
-              </p>
             </div>
 
             <!-- Empty state when no channels found -->
@@ -626,7 +596,6 @@ const query = ref("");
 
 // Public chats state
 const chatRooms = ref<ChatRoom[]>([]);
-const selectedChatRoom = ref<ChatRoom | null>(null);
 const chatsLoading = ref(false);
 const chatsLoaded = ref(false);
 const chatsRequiresAuth = ref(false);
@@ -724,33 +693,9 @@ async function loadRealmChats() {
   try {
     const res = await fetchRealmChatRooms(realmSlug.value);
     chatsRequiresAuth.value = res.requiresAuth;
-    let rooms = res.rooms;
-
-    // If unauthenticated and the realm channel list requires auth, probe the
-    // requested `?chat=<slug>` or the default `general` public channel so
-    // guests can immediately preview public conversations without signing in.
-    if (res.requiresAuth && rooms.length === 0) {
-      const requestedSlug =
-        typeof route.query.chat === "string" && route.query.chat.trim()
-          ? route.query.chat.trim()
-          : "general";
-      const publicRoom = await fetchPublicChatRoomBySlug(
-        realmSlug.value,
-        requestedSlug,
-      ).catch(() => null);
-      if (publicRoom) {
-        rooms = [publicRoom];
-      }
-    }
+    const rooms = res.rooms;
 
     chatRooms.value = rooms;
-    const requestedSlug =
-      typeof route.query.chat === "string" ? route.query.chat : null;
-    const matched = requestedSlug
-      ? rooms.find((r) => r.slug === requestedSlug || r.id === requestedSlug)
-      : null;
-    selectedChatRoom.value =
-      matched || rooms.find((r) => r.isPublic) || rooms[0] || null;
     chatsLoaded.value = true;
   } catch {
     chatsRequiresAuth.value = !auth.isAuthenticated.value;
@@ -760,9 +705,9 @@ async function loadRealmChats() {
   }
 }
 
-function selectChatRoom(room: ChatRoom) {
-  selectedChatRoom.value = room;
-  channelSlugError.value = null;
+function chatRoomUrl(room: ChatRoom): string {
+  const target = room.slug || room.id;
+  return `/realms/${encodeURIComponent(realmSlug.value)}/chats/${encodeURIComponent(target)}`;
 }
 
 async function openChannelBySlug() {
@@ -776,11 +721,7 @@ async function openChannelBySlug() {
       channelSlugError.value = t("realms.channelNotFound", { slug });
       return;
     }
-    if (!chatRooms.value.some((r) => r.id === found.id)) {
-      chatRooms.value = [...chatRooms.value, found];
-    }
-    selectedChatRoom.value = found;
-    channelSlugInput.value = "";
+    await navigateTo(chatRoomUrl(found));
   } catch (err) {
     channelSlugError.value =
       err instanceof Error ? err.message : t("realms.chatLoadError");
