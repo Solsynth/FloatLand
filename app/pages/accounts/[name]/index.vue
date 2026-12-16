@@ -329,7 +329,7 @@
             role="tabpanel"
             class="w-full min-w-0"
           >
-            <PulsarProfileTab :username="account.name" />
+            <PulsarProfileTab :username="account.name" :is-current-user="isCurrentUser" />
           </section>
         </div>
 

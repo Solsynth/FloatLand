@@ -48,14 +48,14 @@
           </div>
         </div>
         <div v-if="rewindLoading" class="text-xs text-dim py-3">Loading rewind...</div>
-        <div v-else-if="rewind" class="space-y-3">
+        <div v-else-if="rewindPulsar" class="space-y-3">
           <div class="text-xs text-dim">
-            <span class="font-semibold text-base-content">{{ rewind.total_scrobbles }}</span> scrobbles ·
-            <span class="font-semibold text-base-content">{{ formatDuration(rewind.total_seconds) }}</span>
+            <span class="font-semibold text-base-content">{{ rewindPulsar.total_scrobbles }}</span> scrobbles ·
+            <span class="font-semibold text-base-content">{{ formatDuration(rewindPulsar.total_seconds) }}</span>
           </div>
-          <div v-if="rewind.top_items?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div v-if="rewindPulsar.top_items?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div
-              v-for="(item, idx) in rewind.top_items.slice(0, 6)"
+              v-for="(item, idx) in rewindPulsar.top_items.slice(0, 6)"
               :key="idx"
               class="flex items-center gap-2.5 rounded-xl bg-base-200/60 p-2"
             >
@@ -74,7 +74,10 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-xs text-dim py-2">No rewind data for {{ selectedYear }}.</div>
+        <div v-else class="text-xs text-dim py-2">
+          No public rewind data for {{ selectedYear }}.
+          <NuxtLink v-if="isCurrentUser" to="/rewind" class="link">Manage yours</NuxtLink>
+        </div>
       </section>
 
       <!-- Now Playing -->
@@ -299,12 +302,12 @@
 import { NuxtLink } from '#components'
 import type {
   PulsarCollectionItem,
-  PulsarRewind,
   PulsarScrobble,
   PulsarSession,
   PulsarShelf,
   PulsarStats,
 } from '~/types/pulsar'
+import type { RewindEntry, RewindPulsarPayload } from '~/types/rewind'
 import {
   fetchPulsarUserHistory,
   fetchPulsarUserNowPlaying,
@@ -315,6 +318,7 @@ import {
 
 const props = defineProps<{
   username: string
+  isCurrentUser?: boolean
 }>()
 
 const currentYear = new Date().getFullYear()
@@ -322,7 +326,8 @@ const rewindYears = [currentYear, currentYear - 1, currentYear - 2]
 const selectedYear = ref(currentYear)
 const rewindOpen = ref(false)
 const rewindLoading = ref(false)
-const rewind = ref<PulsarRewind | null>(null)
+const rewind = ref<RewindEntry | null>(null)
+const rewindPulsar = computed<RewindPulsarPayload | null>(() => rewind.value?.data?.pulsar ?? null)
 
 const noteDialog = ref<HTMLDialogElement | null>(null)
 const activeNoteEntry = ref<PulsarCollectionItem | null>(null)
