@@ -1,11 +1,21 @@
 <template>
   <div class="space-y-4">
+    <!-- Overall summary (Persona) -->
+    <section v-if="summaries.overall" class="plate p-4 space-y-2">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconSparkles class="size-4 text-primary" />
+        Your year in a paragraph
+      </h3>
+      <p class="text-[13px] leading-relaxed">{{ summaries.overall }}</p>
+    </section>
+
     <!-- Playback (pulsar) -->
     <section v-if="payloads.pulsar" class="plate p-4 space-y-3">
       <h3 class="flex items-center gap-2 text-sm font-semibold">
         <IconHeadphones class="size-4 text-primary" />
         Listening &amp; Playing
       </h3>
+      <p v-if="sectionSummaries.pulsar" class="text-[13px] leading-relaxed">{{ sectionSummaries.pulsar }}</p>
       <div class="flex flex-wrap gap-4">
         <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
           <div class="text-lg font-extrabold tabular-nums">{{ payloads.pulsar.total_scrobbles ?? 0 }}</div>
@@ -48,6 +58,7 @@
         <IconPenLine class="size-4 text-secondary" />
         Writing &amp; Posting
       </h3>
+      <p v-if="sectionSummaries.sphere" class="text-[13px] leading-relaxed">{{ sectionSummaries.sphere }}</p>
       <div class="flex flex-wrap gap-4">
         <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
           <div class="text-lg font-extrabold tabular-nums">{{ payloads.sphere.total_post_count ?? 0 }}</div>
@@ -77,6 +88,7 @@
         <IconCalendarCheck class="size-4 text-accent" />
         Daily Rhythm
       </h3>
+      <p v-if="sectionSummaries.stargate" class="text-[13px] leading-relaxed">{{ sectionSummaries.stargate }}</p>
       <div class="flex flex-wrap gap-4">
         <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
           <div class="text-lg font-extrabold tabular-nums">{{ payloads.stargate.max_check_in_streak ?? 0 }}</div>
@@ -99,6 +111,7 @@
         <IconBell class="size-4 text-warning" />
         Notifications
       </h3>
+      <p v-if="sectionSummaries.metoer" class="text-[13px] leading-relaxed">{{ sectionSummaries.metoer }}</p>
       <div class="flex flex-wrap gap-4">
         <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
           <div class="text-lg font-extrabold tabular-nums">{{ payloads.metoer.total_count ?? 0 }}</div>
@@ -117,6 +130,7 @@
         <IconHardDrive class="size-4 text-info" />
         Files &amp; Storage
       </h3>
+      <p v-if="sectionSummaries.drive" class="text-[13px] leading-relaxed">{{ sectionSummaries.drive }}</p>
       <div class="flex flex-wrap gap-4">
         <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
           <div class="text-lg font-extrabold tabular-nums">{{ payloads.drive.file_count ?? 0 }}</div>
@@ -129,6 +143,152 @@
       </div>
     </section>
 
+    <!-- Workspaces (valve) -->
+    <section v-if="payloads.valve" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconLayers class="size-4 text-primary" />
+        Workspaces
+      </h3>
+      <p v-if="sectionSummaries.valve" class="text-[13px] leading-relaxed">{{ sectionSummaries.valve }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.valve.workspaces_owned ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Created</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.valve.workspaces_joined ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Joined</div>
+        </div>
+        <div v-if="payloads.valve.quota_grants" class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.valve.quota_granted_mb }} MB</div>
+          <div class="text-[11px] text-dim">Storage granted</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks & pages (ideask) -->
+    <section v-if="payloads.ideask" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconSquareCheck class="size-4 text-secondary" />
+        Tasks &amp; Notes
+      </h3>
+      <p v-if="sectionSummaries.ideask" class="text-[13px] leading-relaxed">{{ sectionSummaries.ideask }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.ideask.tasks_completed ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Tasks completed</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.ideask.tasks_assigned ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Assigned</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.ideask.pages_created ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Pages written</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.ideask.comments_written ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Comments</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Encrypted blobs (flywheel) -->
+    <section v-if="payloads.flywheel" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconPackage class="size-4 text-info" />
+        Encrypted Blobs
+      </h3>
+      <p v-if="sectionSummaries.flywheel" class="text-[13px] leading-relaxed">{{ sectionSummaries.flywheel }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.flywheel.revisions_uploaded ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Revisions</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.flywheel.blobs_updated ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Blobs touched</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ formatBytes(payloads.flywheel.bytes_uploaded ?? 0) }}</div>
+          <div class="text-[11px] text-dim">Uploaded</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI conversations (persona) -->
+    <section v-if="payloads.persona" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconBot class="size-4 text-accent" />
+        Conversations with AI
+      </h3>
+      <p v-if="sectionSummaries.persona" class="text-[13px] leading-relaxed">{{ sectionSummaries.persona }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.persona.conversations_started ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Conversations</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.persona.messages_sent ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Messages</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ formatCount(payloads.persona.input_tokens ?? 0) }}</div>
+          <div class="text-[11px] text-dim">Tokens in</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ formatCount(payloads.persona.output_tokens ?? 0) }}</div>
+          <div class="text-[11px] text-dim">Tokens out</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marketplace (express) -->
+    <section v-if="payloads.express" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconStore class="size-4 text-primary" />
+        Marketplace
+      </h3>
+      <p v-if="sectionSummaries.express" class="text-[13px] leading-relaxed">{{ sectionSummaries.express }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.express.reviews_written ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Reviews written</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.express.upload_keys_created ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Upload keys created</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mail (elecpostal) -->
+    <section v-if="payloads.elecpostal" class="plate p-4 space-y-3">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <IconMail class="size-4 text-secondary" />
+        Mail
+      </h3>
+      <p v-if="sectionSummaries.elecpostal" class="text-[13px] leading-relaxed">{{ sectionSummaries.elecpostal }}</p>
+      <div class="flex flex-wrap gap-4">
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.elecpostal.emails_sent ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Sent</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.elecpostal.emails_received ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Received</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ payloads.elecpostal.mailboxes_created ?? 0 }}</div>
+          <div class="text-[11px] text-dim">Mailboxes created</div>
+        </div>
+        <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold tabular-nums">{{ formatBytes(payloads.elecpostal.total_bytes ?? 0) }}</div>
+          <div class="text-[11px] text-dim">Mail volume</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Empty -->
     <div v-if="!hasAnyPayload" class="plate p-8 text-center text-sm text-dim">
       Nothing recorded for this year yet.
@@ -137,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RewindEntry } from '~/types/rewind'
+import type { RewindEntry, RewindSummaries } from '~/types/rewind'
 
 const props = defineProps<{ entry: RewindEntry }>()
 
@@ -149,8 +309,17 @@ const payloads = computed(() => {
     stargate: data.stargate,
     metoer: data.metoer,
     drive: data.drive,
+    valve: data.valve,
+    ideask: data.ideask,
+    flywheel: data.flywheel,
+    persona: data.persona,
+    express: data.express,
+    elecpostal: data.elecpostal,
   }
 })
+
+const summaries = computed<RewindSummaries>(() => props.entry.data?.summaries ?? {})
+const sectionSummaries = computed<Record<string, string>>(() => summaries.value.sections ?? {})
 
 const hasAnyPayload = computed(() => Object.values(payloads.value).some(Boolean))
 
@@ -169,5 +338,11 @@ function formatBytes(bytes: number): string {
   if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`
   if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${bytes} B`
+}
+
+function formatCount(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`
+  return String(value)
 }
 </script>
