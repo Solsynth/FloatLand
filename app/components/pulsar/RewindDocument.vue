@@ -239,11 +239,15 @@
                   class="rewind-stagger flex flex-col gap-4 rounded-card bg-tint p-4 sm:flex-row sm:items-center sm:p-5"
                 >
                   <div class="relative shrink-0">
-                    <FileImage
-                      v-if="topPulsarItem.artwork_url"
-                      :src="topPulsarItem.artwork_url"
+                    <img
+                      v-if="artworkSrc(topPulsarItem.artwork_url)"
+                      :src="artworkSrc(topPulsarItem.artwork_url)!"
                       :alt="topPulsarItem.name"
-                      class="h-20 w-20 rounded-control object-cover sm:h-24 sm:w-24"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="h-20 w-20 rounded-control bg-base-300 object-cover sm:h-24 sm:w-24"
+                      @error="markArtworkBroken(topPulsarItem.artwork_url)"
                     />
                     <div
                       v-else
@@ -285,11 +289,15 @@
                     />
                     <div class="relative z-10 flex items-center gap-3">
                       <span class="w-5 text-center font-mono text-xs font-bold text-faint">{{ idx + 2 }}</span>
-                      <FileImage
-                        v-if="item.artwork_url"
-                        :src="item.artwork_url"
+                      <img
+                        v-if="artworkSrc(item.artwork_url)"
+                        :src="artworkSrc(item.artwork_url)!"
                         :alt="item.name"
-                        class="h-11 w-11 shrink-0 rounded-chip object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        class="h-11 w-11 shrink-0 rounded-chip bg-base-300 object-cover"
+                        @error="markArtworkBroken(item.artwork_url)"
                       />
                       <div v-else class="grid h-11 w-11 shrink-0 place-items-center rounded-chip bg-base-300">
                         <IconMusic class="size-4 text-dim" />
@@ -384,22 +392,25 @@
                 </div>
               </div>
 
-              <!-- Popular post highlight if present -->
-              <div
-                v-if="payloads.sphere.most_popular_post && (payloads.sphere.most_popular_post.title || payloads.sphere.most_popular_post.content)"
-                class="rewind-stagger rounded-card bg-tint p-5 space-y-2"
+              <!-- Popular post highlight if present with readable text -->
+              <component
+                :is="popularPost.id ? NuxtLink : 'div'"
+                v-if="popularPost"
+                :to="popularPost.id ? `/posts/${popularPost.id}` : undefined"
+                class="rewind-stagger block rounded-card bg-tint p-5 space-y-2 transition-colors"
+                :class="popularPost.id ? 'hover:bg-raised-hover' : ''"
               >
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-semibold text-primary">Most resonated post</span>
-                  <span class="font-mono text-dim">{{ formatInteger(payloads.sphere.most_popular_post.upvotes) }} upvotes</span>
+                  <span class="font-mono text-dim">{{ formatInteger(popularPost.upvotes) }} upvotes</span>
                 </div>
-                <div v-if="payloads.sphere.most_popular_post.title" class="text-base font-bold text-base-content">
-                  {{ payloads.sphere.most_popular_post.title }}
+                <div v-if="popularPost.title" class="text-base font-bold text-base-content">
+                  {{ popularPost.title }}
                 </div>
-                <p v-if="payloads.sphere.most_popular_post.content" class="line-clamp-3 text-sm leading-relaxed text-dim">
-                  {{ payloads.sphere.most_popular_post.content }}
+                <p v-if="popularPost.excerpt" class="line-clamp-3 text-sm leading-relaxed text-dim">
+                  {{ popularPost.excerpt }}
                 </p>
-              </div>
+              </component>
 
               <!-- Organic weighted word cloud -->
               <div v-if="payloads.sphere.top_words?.length" class="space-y-3">
@@ -549,6 +560,21 @@
               </div>
 
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div v-if="payloads.messager.total_messages_sent" class="rounded-card bg-base-200/80 p-5">
+                  <div
+                    class="rewind-count text-3xl font-extrabold tabular-nums sm:text-4xl"
+                    :data-count="payloads.messager.total_messages_sent"
+                  >
+                    {{ formatInteger(payloads.messager.total_messages_sent) }}
+                  </div>
+                  <div class="mt-1 text-xs text-dim">
+                    Messages sent
+                    <span v-if="payloads.messager.active_chats">
+                      across {{ formatInteger(payloads.messager.active_chats) }} {{ payloads.messager.active_chats === 1 ? 'chat' : 'chats' }}
+                    </span>
+                  </div>
+                </div>
+
                 <div v-if="payloads.messager.most_messaged_chat" class="rounded-card bg-base-200/80 p-5">
                   <div
                     class="rewind-count text-3xl font-extrabold tabular-nums sm:text-4xl"
@@ -1217,7 +1243,9 @@ const hasMessagerActivity = computed(() => {
   const messager = payloads.value.messager
   if (!messager) return false
   return Boolean(
-    messager.most_messaged_chat ||
+    messager.total_messages_sent ||
+      messager.active_chats ||
+      messager.most_messaged_chat ||
       messager.most_messaged_direct_chat ||
       messager.most_called_chat ||
       messagerCallPartners.value.length,
@@ -1274,11 +1302,52 @@ function chapterIndex(key: string): number {
 }
 
 // Pulsar helpers
+const brokenArtworks = ref<Record<string, boolean>>({})
+
+function artworkSrc(url?: string | null): string | null {
+  const trimmed = url?.trim()
+  if (!trimmed || brokenArtworks.value[trimmed]) return null
+  return trimmed
+}
+
+function markArtworkBroken(url?: string | null) {
+  const trimmed = url?.trim()
+  if (!trimmed) return
+  brokenArtworks.value = { ...brokenArtworks.value, [trimmed]: true }
+}
+
 const topPulsarItem = computed(() => payloads.value.pulsar?.top_items?.[0] ?? null)
 const runnerUpPulsarItems = computed(() => payloads.value.pulsar?.top_items?.slice(1, 8) ?? [])
 const maxPulsarCount = computed(() => {
   const items = payloads.value.pulsar?.top_items ?? []
   return Math.max(1, ...items.map((i) => i.count || 0))
+})
+
+// Sphere popular post (hide if empty after trimming/stripping markdown noise)
+const NuxtLink = resolveComponent('NuxtLink')
+
+function cleanPostExcerpt(raw?: string | null): string {
+  if (!raw) return ''
+  return raw
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+const popularPost = computed(() => {
+  const post = payloads.value.sphere?.most_popular_post
+  if (!post) return null
+  const title = post.title?.trim() ?? ''
+  const excerpt = cleanPostExcerpt(post.description) || cleanPostExcerpt(post.content)
+  if (!title && !excerpt) return null
+  return {
+    id: post.id,
+    title,
+    excerpt,
+    upvotes: post.upvotes ?? 0,
+  }
 })
 
 // Sphere weighted word cloud

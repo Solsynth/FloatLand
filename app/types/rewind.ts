@@ -69,6 +69,7 @@ export interface RewindSpherePayload {
   most_popular_post?: {
     id?: string
     title?: string | null
+    description?: string | null
     slug?: string | null
     content?: string | null
     upvotes: number
@@ -117,6 +118,8 @@ export interface RewindMessagerCallPartner {
 
 // Messager's payload inside the document (messages & calls).
 export interface RewindMessagerPayload {
+  total_messages_sent?: number
+  active_chats?: number
   most_messaged_chat?: {
     chat: RewindChatRef
     message_counts: number
