@@ -217,6 +217,8 @@ import {
   IconAudioLines,
   IconStar,
   IconStarOff,
+  IconHeart,
+  IconHeartOff,
   IconSparkles,
 } from "#components";
 import { useI18n } from "vue-i18n";
@@ -246,6 +248,8 @@ const SERVICE_EVENT_ICONS: Record<string, unknown> = {
   "work.reviewed": IconStar,
   "work.review_deleted": IconStarOff,
   "work.status_updated": IconBadgeCheck,
+  "work.favorite_added": IconHeart,
+  "work.favorite_removed": IconHeartOff,
 };
 
 const SERVICE_EVENT_LABELS: Record<string, string> = {
@@ -257,6 +261,8 @@ const SERVICE_EVENT_LABELS: Record<string, string> = {
   "work.reviewed": "account.timelineEvent.workReviewed",
   "work.review_deleted": "account.timelineEvent.workReviewDeleted",
   "work.status_updated": "account.timelineEvent.workStatusUpdated",
+  "work.favorite_added": "account.timelineEvent.workFavoriteAdded",
+  "work.favorite_removed": "account.timelineEvent.workFavoriteRemoved",
 };
 
 const serviceEventIcon = computed(

@@ -304,6 +304,8 @@
       "workReviewed": "Reviewed a work",
       "workReviewDeleted": "Removed a review",
       "workStatusUpdated": "Updated a work's status",
+      "workFavoriteAdded": "Added a work to favourites",
+      "workFavoriteRemoved": "Removed a work from favourites",
       "workStatus": {
         "plan_to_watch": "Plan to watch",
         "watching": "In progress",

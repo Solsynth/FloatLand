@@ -196,6 +196,8 @@ import {
   IconDisc,
   IconFilm,
   IconGamepad2,
+  IconHeart,
+  IconHeartOff,
   IconMusic,
   IconPause,
   IconPlay,
@@ -358,7 +360,9 @@ const isWorkEvent = computed(
   () =>
     eventType.value === "work.reviewed" ||
     eventType.value === "work.review_deleted" ||
-    eventType.value === "work.status_updated",
+    eventType.value === "work.status_updated" ||
+    eventType.value === "work.favorite_added" ||
+    eventType.value === "work.favorite_removed",
 );
 
 const work = computed(
@@ -471,6 +475,8 @@ const EVENT_LABEL_KEYS: Record<string, string> = {
   "work.reviewed": "account.timelineEvent.workReviewed",
   "work.review_deleted": "account.timelineEvent.workReviewDeleted",
   "work.status_updated": "account.timelineEvent.workStatusUpdated",
+  "work.favorite_added": "account.timelineEvent.workFavoriteAdded",
+  "work.favorite_removed": "account.timelineEvent.workFavoriteRemoved",
 };
 
 
@@ -519,6 +525,20 @@ const accent = computed<{
     case "work.review_deleted":
       return {
         icon: IconStarOff,
+        bg: "bg-base-200",
+        text: "text-dim",
+        badge: "bg-base-content/50",
+      };
+    case "work.favorite_added":
+      return {
+        icon: IconHeart,
+        bg: "bg-error/15",
+        text: "text-error",
+        badge: "bg-error",
+      };
+    case "work.favorite_removed":
+      return {
+        icon: IconHeartOff,
         bg: "bg-base-200",
         text: "text-dim",
         badge: "bg-base-content/50",

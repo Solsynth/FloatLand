@@ -311,6 +311,8 @@
       "workReviewed": "评价了一个作品",
       "workReviewDeleted": "删除了一条评价",
       "workStatusUpdated": "更新了作品状态",
+      "workFavoriteAdded": "收藏了作品",
+      "workFavoriteRemoved": "取消收藏了作品",
       "workStatus": {
         "plan_to_watch": "计划中",
         "watching": "进行中",
