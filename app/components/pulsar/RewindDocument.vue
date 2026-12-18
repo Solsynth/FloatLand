@@ -740,6 +740,25 @@
                 </div>
               </div>
 
+              <!-- Chat word cloud -->
+              <div v-if="weightedChatWords.length" class="space-y-3">
+                <div class="text-xs font-semibold text-dim">Words that filled your chats</div>
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2 rounded-card bg-base-200/60 p-5">
+                  <span
+                    v-for="word in weightedChatWords"
+                    :key="word.word"
+                    class="rewind-stagger inline-flex items-baseline gap-1 font-bold tracking-tight transition-colors hover:text-primary"
+                    :style="{
+                      fontSize: `${word.fontSize}rem`,
+                      opacity: word.opacity,
+                    }"
+                  >
+                    <span>{{ word.word }}</span>
+                    <span class="font-mono text-[10px] font-normal text-faint">{{ word.count }}</span>
+                  </span>
+                </div>
+              </div>
+
               <!-- Call partners with proportional duration bars -->
               <div v-if="messagerCallPartners.length" class="space-y-2.5">
                 <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.longestCalls') }}</div>
@@ -1483,6 +1502,7 @@ const hasMessagerActivity = computed(() => {
     messager.total_messages_sent ||
       messager.active_chats ||
       messager.top_chats?.length ||
+      messager.top_words?.length ||
       messager.most_messaged_chat ||
       messager.most_messaged_direct_chat ||
       messager.most_called_chat ||
@@ -1937,6 +1957,22 @@ const maxPartnerDuration = computed(() =>
 const maxChatMessages = computed(() =>
   Math.max(1, ...(payloads.value.messager?.top_chats ?? []).map((c) => c.message_counts || 0)),
 )
+
+const weightedChatWords = computed(() => {
+  const words = payloads.value.messager?.top_words?.slice(0, 18) ?? []
+  if (!words.length) return []
+  const max = Math.max(1, ...words.map((w) => w.count))
+  const min = Math.min(...words.map((w) => w.count))
+  const span = Math.max(1, max - min)
+  return words.map((w) => {
+    const ratio = (w.count - min) / span
+    return {
+      ...w,
+      fontSize: Number((0.9 + ratio * 0.95).toFixed(2)),
+      opacity: Number((0.68 + ratio * 0.32).toFixed(2)),
+    }
+  })
+})
 
 // ─── Persona Helpers ────────────────────────────────────────────────────────
 const tokenInputPct = computed(() => {

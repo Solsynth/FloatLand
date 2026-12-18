@@ -125,6 +125,7 @@ export interface RewindMessagerPayload {
   total_messages_sent?: number
   active_chats?: number
   busiest_day?: { date: string; count: number } | null
+  top_words?: Array<{ word: string; count: number }>
   top_chats?: Array<{
     chat: RewindChatRef
     is_direct?: boolean
