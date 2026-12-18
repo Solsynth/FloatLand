@@ -66,6 +66,7 @@ export interface RewindSpherePayload {
   total_upvote_count?: number
   top_words?: Array<{ word: string; count: number }>
   most_productive_day?: { date: string; post_count: number } | null
+  monthly_posts?: Array<{ month: string; count: number }>
   most_popular_post?: {
     id?: string
     title?: string | null
@@ -96,12 +97,15 @@ export interface RewindMetoerPayload {
   total_count?: number
   unread_count?: number
   top_topic?: string | null
+  top_topics?: Array<{ topic: string; count: number }>
 }
 
 // DysonFS' payload inside the document (the uploads).
 export interface RewindDrivePayload {
   file_count?: number
   total_bytes?: number
+  type_breakdown?: Array<{ category: string; count: number; bytes: number }>
+  largest_file?: { name: string; size: number; mime_type?: string } | null
 }
 
 export interface RewindChatRef {
@@ -120,6 +124,12 @@ export interface RewindMessagerCallPartner {
 export interface RewindMessagerPayload {
   total_messages_sent?: number
   active_chats?: number
+  busiest_day?: { date: string; count: number } | null
+  top_chats?: Array<{
+    chat: RewindChatRef
+    is_direct?: boolean
+    message_counts: number
+  }>
   most_messaged_chat?: {
     chat: RewindChatRef
     message_counts: number
