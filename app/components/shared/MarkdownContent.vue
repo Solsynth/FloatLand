@@ -20,7 +20,7 @@ const props = withDefaults(
   defineProps<{
     content: string;
     /**
-     * Render a paragraph holding nothing but a Solar post link as an inline
+     * Render a paragraph holding nothing but a Solar Network post link as an inline
      * post preview card. See `renderMarkdown`.
      */
     embedPosts?: boolean;

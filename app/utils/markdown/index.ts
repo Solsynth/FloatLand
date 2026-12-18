@@ -26,7 +26,7 @@ export type { MarkdownSegment }
 
 export interface MarkdownRenderOptions {
   /**
-   * Render a paragraph holding nothing but a Solar post link as an inline post
+   * Render a paragraph holding nothing but a Solar Network post link as an inline post
    * preview instead of a link. Off by default: feed cards and reply previews
    * render through this same function, where a card inside a card reads wrong.
    */

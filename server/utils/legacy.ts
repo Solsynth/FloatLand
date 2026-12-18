@@ -394,7 +394,7 @@ export const L10N = {
       storage: "存储",
       progression: "成长",
       usernameStyle: "用户名样式",
-      billingNote: "可使用 Solar Points 或爱发电支付——网页端不提供 App Store 内购。",
+      billingNote: "可使用 SN Points 或爱发电支付——网页端不提供 App Store 内购。",
       featuresStellar: [
         "每个特权等级 +10GB 额外云存储",
         "有限用户名颜色选项",

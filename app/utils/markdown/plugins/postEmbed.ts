@@ -2,7 +2,7 @@ import type MarkdownIt from 'markdown-it'
 import type { StateCore, Token } from 'markdown-it'
 
 /**
- * Solar post URLs, the public site form and the in-app scheme. Both carry the
+ * Solar Network post URLs, the public site form and the in-app scheme. Both carry the
  * post id as their single path segment.
  */
 const SOLIAN_POST_URL =
@@ -25,7 +25,7 @@ function matchPostUrl(url: string): string | null {
 }
 
 /**
- * A paragraph holding nothing but a Solar post link is the one place a preview
+ * A paragraph holding nothing but a Solar Network post link is the one place a preview
  * card beats a bare link. Only a standalone URL qualifies: one inside a
  * sentence, or a link the author labelled, keeps its text.
  */

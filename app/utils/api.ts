@@ -1615,7 +1615,7 @@ export async function createAfdianCheckout(
 
 // ── Shop products: golds, name change card, storage quota ────────────────
 
-/** Wallet product catalog (Golden Solar Points pack and friends). */
+/** Wallet product catalog (Golden SN Points pack and friends). */
 export async function fetchWalletProductCatalog(): Promise<WalletProductCatalogItem[]> {
   try {
     return await fetchJsonZ(
@@ -1627,7 +1627,7 @@ export async function fetchWalletProductCatalog(): Promise<WalletProductCatalogI
   }
 }
 
-/** Create an Afdian checkout URL for the Golden Solar Points pack. */
+/** Create an Afdian checkout URL for the Golden SN Points pack. */
 export async function createGoldsAfdianCheckout(): Promise<AfdianCheckout> {
   const data = await fetchJsonZ(
     "/wallet/wallet-products/golds-resupply-pack/checkout/afdian",

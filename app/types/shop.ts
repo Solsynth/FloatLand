@@ -45,6 +45,6 @@ export type NameChangeCardOrder = z.infer<typeof NameChangeCardOrderSchema>;
 /** Price of one name change card, matching the server. */
 export const NAME_CHANGE_CARD_PRICE = 100;
 
-/** Catalog key of the Golden Solar Points resupply pack. */
+/** Catalog key of the Golden SN Points resupply pack. */
 export const GOLDS_RESUPPLY_CATALOG_KEY = "golds_resupply_pack";
 export const GOLDS_RESUPPLY_IDENTIFIER = "wallet.golds_resupply_pack";
