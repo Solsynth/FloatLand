@@ -23,6 +23,7 @@ interface Props {
     apiKey?: string;
 }
 
+const { t } = useI18n();
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
@@ -165,11 +166,11 @@ async function renderWidget() {
                 callback: handleSuccess,
             });
         } else {
-            error.value = "Captcha provider not configured correctly.";
+            error.value = t("captcha.providerError");
         }
     } catch (err) {
         error.value =
-            err instanceof Error ? err.message : "Failed to initialize captcha";
+            err instanceof Error ? err.message : t("captcha.initFailed");
     } finally {
         isLoading.value = false;
     }
@@ -191,7 +192,7 @@ onMounted(async () => {
         error.value =
             err instanceof Error
                 ? err.message
-                : "Failed to load captcha configuration";
+                : t("captcha.configFailed");
         isLoading.value = false;
     }
 });

@@ -6,18 +6,18 @@
         <IconLoader class="size-5 animate-spin text-primary" />
       </div>
       <div class="space-y-1">
-        <p class="text-base font-bold text-base-content">Opening {{ year }} Rewind</p>
-        <p class="text-xs text-dim">Gathering your chapters across the Solar network...</p>
+        <p class="text-base font-bold text-base-content">{{ t('rewind.yearLoadingTitle', { year }) }}</p>
+        <p class="text-xs text-dim">{{ t('rewind.yearLoadingDesc') }}</p>
       </div>
     </div>
 
     <div v-else-if="loadError" class="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-page py-16 text-center">
       <div class="plate w-full space-y-4 p-8">
-        <h1 class="text-xl font-bold">Couldn't load {{ year }} Rewind</h1>
+        <h1 class="text-xl font-bold">{{ t('rewind.yearLoadFailedTitle', { year }) }}</h1>
         <p class="text-sm text-dim">{{ loadError }}</p>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <button type="button" class="btn btn-sm btn-primary" @click="reload">Retry</button>
-          <NuxtLink to="/rewind" class="btn btn-sm btn-ghost">Back to archive</NuxtLink>
+          <button type="button" class="btn btn-sm btn-primary" @click="reload">{{ t('common.retry') }}</button>
+          <NuxtLink to="/rewind" class="btn btn-sm btn-ghost">{{ t('rewind.backToAll') }}</NuxtLink>
         </div>
       </div>
     </div>
@@ -30,15 +30,15 @@
           class="mx-auto h-36 w-36 opacity-80"
         />
         <div class="space-y-1.5">
-          <h1 class="text-2xl font-extrabold tracking-tight">{{ year }} hasn't been gathered yet</h1>
+          <h1 class="text-2xl font-extrabold tracking-tight">{{ t('rewind.notReadyTitle', { year }) }}</h1>
           <p class="text-sm leading-relaxed text-dim">
-            Generate your {{ year }} entry to assemble your listening, writing, conversations, and daily rhythm into a story.
+            {{ t('rewind.notReadyDesc', { year }) }}
           </p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
           <NuxtLink to="/rewind" class="btn btn-sm btn-primary gap-1.5">
             <IconSparkles class="size-3.5" />
-            <span>Generate {{ year }} Rewind</span>
+            <span>{{ t('rewind.createYear', { year }) }}</span>
           </NuxtLink>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-1.5 pt-2">
@@ -64,7 +64,7 @@
             class="inline-flex items-center gap-1.5 rounded-chip bg-raised/85 px-3 py-1.5 text-xs font-semibold text-dim transition-colors hover:bg-raised-hover hover:text-base-content"
           >
             <IconArrowLeft class="size-3.5" />
-            <span>All rewinds</span>
+            <span>{{ t('rewind.allYears') }}</span>
           </NuxtLink>
 
           <div class="flex flex-wrap items-center gap-1.5">
@@ -85,7 +85,7 @@
               @click="copyShare"
             >
               <IconShare2 class="size-3.5" />
-              <span>Share</span>
+              <span>{{ t('rewind.share') }}</span>
             </button>
           </div>
         </div>
@@ -95,7 +95,7 @@
         <div class="space-y-4 rounded-card bg-base-200/80 p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-0.5">
-              <div class="text-sm font-bold text-base-content">Visibility</div>
+              <div class="text-sm font-bold text-base-content">{{ t('rewind.visibilityTitle') }}</div>
               <p class="text-xs text-dim">{{ visibilityDescription }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -108,7 +108,7 @@
                 :disabled="updating"
                 @click="setVisibility(level)"
               >
-                {{ level }}
+                {{ visibilityLabel(level) }}
               </button>
             </div>
           </div>
@@ -121,11 +121,11 @@
             <div class="flex items-center gap-1.5">
               <button type="button" class="btn btn-xs btn-ghost gap-1" @click="copyShare">
                 <IconCopy class="size-3.5" />
-                <span>Copy link</span>
+                <span>{{ t('rewind.copyLink') }}</span>
               </button>
               <NuxtLink :to="`/share/rewind/${entry.share_code}`" class="btn btn-xs btn-primary gap-1">
                 <IconExternalLink class="size-3.5" />
-                <span>Open shared view</span>
+                <span>{{ t('rewind.openShared') }}</span>
               </NuxtLink>
             </div>
           </div>
@@ -138,6 +138,7 @@
 <script setup lang="ts">
 import { REWIND_VISIBILITIES, type RewindEntry, type RewindVisibility } from '~/types/rewind'
 
+const { t } = useI18n()
 const toast = useAppToast()
 const route = useRoute()
 const year = computed(() => {
@@ -154,10 +155,14 @@ let loadRequest = 0
 
 const visibilityDescription = computed(() => {
   const v = entry.value?.visibility
-  if (v === 'public') return 'Visible on your profile and to anyone with the share link.'
-  if (v === 'unlisted') return 'Hidden from your profile, readable by anyone with the share link.'
-  return 'Only visible to you.'
+  if (v === 'public') return t('rewind.visibility.publicDesc')
+  if (v === 'unlisted') return t('rewind.visibility.unlistedDesc')
+  return t('rewind.visibility.privateDesc')
 })
+
+function visibilityLabel(level: RewindVisibility): string {
+  return t(`rewind.visibility.${level}`)
+}
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback
@@ -175,7 +180,7 @@ async function reload() {
   } catch (err) {
     if (request !== loadRequest) return
     entry.value = null
-    loadError.value = errorMessage(err, `Failed to load your ${requestedYear} rewind.`)
+    loadError.value = errorMessage(err, t('rewind.yearLoadFailed', { year: requestedYear }))
   } finally {
     if (request === loadRequest) loading.value = false
   }
@@ -192,9 +197,9 @@ async function setVisibility(visibility: RewindVisibility) {
   try {
     const updated = await setRewindVisibility(targetYear, visibility)
     if (year.value === targetYear && entry.value) entry.value = updated
-    toast.success(`Visibility set to ${visibility}.`)
+    toast.success(t('rewind.visibilityToast', { visibility: visibilityLabel(visibility) }))
   } catch (err) {
-    toast.error(errorMessage(err, 'Failed to update visibility.'))
+    toast.error(errorMessage(err, t('rewind.updateVisibilityFailed')))
   } finally {
     updating.value = false
   }
@@ -211,9 +216,9 @@ async function copyShare() {
   if (!entry.value?.share_code) return
   try {
     await navigator.clipboard.writeText(shareUrl(entry.value.share_code))
-    toast.success('Share link copied.')
+    toast.success(t('rewind.copiedToast'))
   } catch {
-    toast.error('Could not copy the share link.')
+    toast.error(t('rewind.copyFailed'))
   }
 }
 </script>

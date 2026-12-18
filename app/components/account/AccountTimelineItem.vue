@@ -41,7 +41,7 @@
         <div class="flex shrink-0 items-center gap-1.5">
           <span v-if="item.status.isAutomated" class="chip !bg-base-100 !px-2 !py-0.5 !text-[11px]">
             <IconBot class="size-3" />
-            Bot
+            {{ t('presence.bot') }}
           </span>
           <span v-if="duplicateCount && duplicateCount > 1" class="chip chip-active !px-2 !py-0.5 !text-[11px]">
             ×{{ duplicateCount }}

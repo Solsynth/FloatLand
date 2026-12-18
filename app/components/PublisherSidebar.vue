@@ -7,7 +7,7 @@
         <FileImage
           v-if="backgroundUrl"
           :file="backgroundUrl"
-          :alt="`${displayName} background`"
+            :alt="t('publisher.backgroundAlt', { name: displayName })"
           class="h-full w-full object-cover"
         />
       </div>
@@ -63,7 +63,7 @@
             :to="`/publishers/${publisher.name}`"
             class="btn btn-primary btn-sm flex-1"
           >
-            View Profile
+            {{ t('publisher.viewProfile') }}
           </NuxtLink>
           <button
             type="button"
@@ -86,8 +86,9 @@ const props = defineProps<{
   publisher: Publisher | null;
 }>();
 
+const { t } = useI18n();
 const displayName = computed(
-  () => props.publisher?.nick || props.publisher?.name || "Unknown",
+  () => props.publisher?.nick || props.publisher?.name || t("common.unknown"),
 );
 const avatarUrl = computed(() => props.publisher?.picture ?? null);
 const backgroundUrl = computed(() => props.publisher?.background ?? null);

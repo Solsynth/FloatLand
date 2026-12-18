@@ -176,7 +176,7 @@
 
         <!-- Backdrop -->
         <form method="dialog" class="modal-backdrop">
-            <button :disabled="isCreating" @click="handleClose">close</button>
+            <button :disabled="isCreating" :aria-label="t('common.close')" @click="handleClose">{{ t('common.close') }}</button>
         </form>
     </dialog>
 </template>

@@ -12,13 +12,13 @@
         <div class="relative z-10 max-w-lg space-y-4">
           <div class="inline-flex items-center gap-2 rounded-full bg-base-200/90 px-3 py-1 text-xs font-semibold text-primary">
             <span class="h-1.5 w-1.5 rounded-full bg-primary" />
-            <span>Solar Almanac</span>
+            <span>{{ t('rewind.kicker') }}</span>
           </div>
           <h1 class="text-3xl font-extrabold tracking-tight text-base-content sm:text-5xl">
-            Rewind
+            {{ t('rewind.title') }}
           </h1>
           <p class="text-sm leading-relaxed text-dim sm:text-[15px]">
-            One chronicle per year, woven from your listening, writing, conversations, and daily rhythm across every Solar service. Entries stay private until you choose to share them.
+            {{ t('rewind.intro') }}
           </p>
 
           <!-- Gather / Generate bar -->
@@ -42,12 +42,12 @@
               >
                 <IconLoader v-if="generating" class="size-3.5 animate-spin" />
                 <IconSparkles v-else class="size-3.5" />
-                <span>{{ generating ? 'Gathering your year...' : hasGeneratedYear ? `Refresh ${generateYear}` : `Gather ${generateYear}` }}</span>
+                <span>{{ t(generating ? 'rewind.creating' : hasGeneratedYear ? 'rewind.refresh' : 'rewind.create', { year: generateYear }) }}</span>
               </button>
             </div>
             <p v-if="generateError" class="text-xs text-error">{{ generateError }}</p>
             <p v-else-if="hasGeneratedYear" class="text-xs text-dim">
-              {{ generateYear }} already has a volume. Refreshing updates the story while keeping its visibility and share link.
+              {{ t('rewind.refreshHint', { year: generateYear }) }}
             </p>
           </div>
         </div>
@@ -56,27 +56,27 @@
       <!-- Entries Shelf -->
       <section class="space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-base-content">Your volumes</h2>
+          <h2 class="text-base font-bold text-base-content">{{ t('rewind.yourYears') }}</h2>
           <span v-if="entries.length" class="font-mono text-xs text-faint">
-            {{ entries.length }} {{ entries.length === 1 ? 'year' : 'years' }}
+            {{ t(entries.length === 1 ? 'rewind.year' : 'rewind.years', { count: entries.length }) }}
           </span>
         </div>
 
         <div v-if="loading" class="plate flex items-center gap-3 p-7 text-sm text-dim">
           <IconLoader class="size-4 animate-spin text-primary" />
-          <span>Loading your rewind volumes...</span>
+          <span>{{ t('rewind.loadingYears') }}</span>
         </div>
 
         <div v-else-if="loadError" class="plate space-y-3 p-9 text-center text-sm text-dim">
           <p>{{ loadError }}</p>
-          <button type="button" class="btn btn-sm" @click="load">Retry</button>
+          <button type="button" class="btn btn-sm" @click="load">{{ t('common.retry') }}</button>
         </div>
 
         <div v-else-if="!entries.length" class="plate space-y-3 p-10 text-center">
           <RewindChapterMotif motif="prologue" class="mx-auto h-28 w-28 opacity-75" />
-          <p class="text-base font-bold text-base-content">No volumes gathered yet</p>
+          <p class="text-base font-bold text-base-content">{{ t('rewind.noYearsTitle') }}</p>
           <p class="mx-auto max-w-sm text-sm text-dim">
-            Pick a year above to assemble your first Solar Rewind story.
+            {{ t('rewind.noYearsDesc') }}
           </p>
         </div>
 
@@ -99,7 +99,7 @@
                     {{ entry.year }}
                   </div>
                   <div class="mt-1.5 text-xs font-semibold text-primary">
-                    {{ serviceCount(entry) }} {{ serviceCount(entry) === 1 ? 'chapter' : 'chapters' }} gathered
+                    {{ t(serviceCount(entry) === 1 ? 'rewind.chapterOne' : 'rewind.chapterMany', { count: serviceCount(entry) }) }}
                   </div>
                 </NuxtLink>
 
@@ -107,12 +107,12 @@
                   class="select select-xs"
                   :value="entry.visibility"
                   :disabled="updating === entry.year"
-                  aria-label="Entry visibility"
+                  :aria-label="t('rewind.visibilityAria', { year: entry.year })"
                   @change="changeVisibility(entry, $event)"
                 >
-                  <option value="private">Private</option>
-                  <option value="unlisted">Unlisted</option>
-                  <option value="public">Public</option>
+                  <option value="private">{{ t('rewind.visibility.private') }}</option>
+                  <option value="unlisted">{{ t('rewind.visibility.unlisted') }}</option>
+                  <option value="public">{{ t('rewind.visibility.public') }}</option>
                 </select>
               </div>
 
@@ -123,7 +123,7 @@
                 {{ entry.data.summaries.overall }}
               </p>
               <p v-else class="text-[13px] leading-relaxed text-faint">
-                Open this volume to explore your {{ entry.year }} activity across Solar.
+                {{ t('rewind.cardFallback', { year: entry.year }) }}
               </p>
             </div>
 
@@ -131,7 +131,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <NuxtLink :to="`/rewind/${entry.year}`" class="btn btn-sm btn-primary gap-1.5">
                   <IconBookOpen class="size-3.5" />
-                  <span>Open story</span>
+                  <span>{{ t('rewind.openYear') }}</span>
                 </NuxtLink>
                 <button
                   v-if="entry.share_code"
@@ -140,7 +140,7 @@
                   @click="copyShare(entry)"
                 >
                   <IconCopy class="size-3.5" />
-                  <span>Copy link</span>
+                  <span>{{ t('rewind.copyLink') }}</span>
                 </button>
               </div>
 
@@ -158,6 +158,7 @@
 <script setup lang="ts">
 import type { RewindEntry, RewindVisibility } from '~/types/rewind'
 
+const { t } = useI18n()
 const toast = useAppToast()
 const currentYear = new Date().getFullYear()
 const generatableYears = [currentYear, currentYear - 1, currentYear - 2]
@@ -203,7 +204,7 @@ async function load() {
   try {
     entries.value = await fetchMyRewindEntries()
   } catch (err) {
-    loadError.value = errorMessage(err, 'Failed to load your rewind entries.')
+    loadError.value = errorMessage(err, t('rewind.loadYearsFailed'))
   } finally {
     loading.value = false
   }
@@ -220,9 +221,9 @@ async function generate() {
     if (index >= 0) entries.value[index] = entry
     else entries.value = [entry, ...entries.value]
     entries.value.sort((a, b) => b.year - a.year)
-    toast.success(`${entry.year} Rewind is ready.`)
+    toast.success(t('rewind.readyToast', { year: entry.year }))
   } catch (err) {
-    generateError.value = errorMessage(err, 'Generation failed. Try again in a moment.')
+    generateError.value = errorMessage(err, t('rewind.createFailed'))
   } finally {
     generating.value = false
   }
@@ -238,7 +239,7 @@ async function changeVisibility(entry: RewindEntry, event: Event) {
     if (index >= 0) entries.value[index] = updated
   } catch (err) {
     select.value = entry.visibility
-    toast.error(errorMessage(err, 'Failed to update visibility.'))
+    toast.error(errorMessage(err, t('rewind.updateVisibilityFailed')))
   } finally {
     updating.value = null
   }
@@ -255,9 +256,9 @@ async function copyShare(entry: RewindEntry) {
   if (!entry.share_code) return
   try {
     await navigator.clipboard.writeText(shareUrl(entry.share_code))
-    toast.success('Share link copied.')
+    toast.success(t('rewind.copiedToast'))
   } catch {
-    toast.error('Could not copy the share link.')
+    toast.error(t('rewind.copyFailed'))
   }
 }
 

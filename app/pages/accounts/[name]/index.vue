@@ -8,9 +8,9 @@
     <div v-else-if="notFound" class="mx-auto max-w-2xl p-6">
       <div class="plate flex flex-col items-center gap-2 p-8 text-center">
           <IconUserX class="text-dim w-10 h-10" />
-          <h1 class="text-xl font-bold">Account not found</h1>
+          <h1 class="text-xl font-bold">{{ t('account.notFound') }}</h1>
           <p class="voice text-[13px]">
-            The profile you requested does not exist.
+            {{ t('account.notFoundDesc') }}
           </p>
       </div>
     </div>
@@ -32,7 +32,7 @@
           <FileImage
             v-if="backgroundUrl"
             :file="backgroundUrl"
-            :alt="`${displayName} background`"
+            :alt="t('account.backgroundAlt', { name: displayName })"
             class="h-full w-full object-cover"
           />
           <div
@@ -99,14 +99,14 @@
             <template v-if="isAuthenticated && !isCurrentUser">
               <span v-if="relationship?.isBlocked" class="chip gap-1.5">
                 <IconBan class="size-3" />
-                Blocked
+                {{ t('account.blocked') }}
               </span>
               <span
                 v-else-if="relationship?.isFriend"
                 class="chip chip-active gap-1.5"
               >
                 <IconUserCheck class="size-3" />
-                Friends
+                {{ t('account.friends') }}
               </span>
               <button
                 v-else
@@ -120,7 +120,7 @@
                   class="size-3.5 animate-spin"
                 />
                 <IconUserPlus v-else class="size-3.5" />
-                Add friend
+                {{ t('account.addFriend') }}
               </button>
 
               <button
@@ -130,14 +130,14 @@
                 @click="sendMessage"
               >
                 <IconMessageCircle class="size-3.5" />
-                Message
+                {{ t('account.message') }}
               </button>
             </template>
 
             <button
               type="button"
               class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
-              aria-label="Share profile"
+              :aria-label="t('account.shareProfile')"
               @click="shareProfile"
             >
               <IconShare2 class="size-3.5" />
@@ -150,7 +150,7 @@
             >
               <summary
                 class="btn btn-sm btn-square list-none bg-base-100 text-dim hover:bg-base-200 hover:text-base-content marker:content-none [&::-webkit-details-marker]:hidden"
-                aria-label="More actions"
+                :aria-label="t('account.moreActions')"
               >
                 <IconMoreHorizontal class="size-4" />
               </summary>
@@ -166,7 +166,7 @@
                     @click="unblock"
                   >
                     <IconUserCheck class="size-3.5" />
-                    Unblock account
+                    {{ t('account.unblockAccount') }}
                   </button>
                   <button
                     v-else
@@ -175,7 +175,7 @@
                     @click="block"
                   >
                     <IconBan class="size-3.5" />
-                    Block account
+                    {{ t('account.blockAccount') }}
                   </button>
                 </li>
                 <li>
@@ -185,7 +185,7 @@
                     @click="reportUser"
                   >
                     <IconFlag class="size-3.5" />
-                    Report account
+                    {{ t('account.reportAccount') }}
                   </button>
                 </li>
               </ul>
@@ -205,7 +205,7 @@
         >
           <div
             role="tablist"
-            aria-label="Profile sections"
+            :aria-label="t('account.profileSections')"
             class="segmented"
           >
             <button
@@ -218,7 +218,7 @@
               @click="activeTab = 'board'"
             >
               <IconLayoutGrid class="size-3.5" aria-hidden="true" />
-              Board
+              {{ t('account.tabBoard') }}
             </button>
             <button
               type="button"
@@ -230,7 +230,7 @@
               @click="activeTab = 'activity'"
             >
               <IconActivity class="size-3.5" aria-hidden="true" />
-              Activity
+              {{ t('account.tabActivity') }}
             </button>
             <button
               type="button"
@@ -242,7 +242,7 @@
               @click="activeTab = 'media'"
             >
               <IconMusic class="size-3.5" aria-hidden="true" />
-              Media
+              {{ t('account.tabMedia') }}
             </button>
           </div>
 
@@ -306,18 +306,18 @@
                   v-if="isLoadingTimeline"
                   class="size-3.5 animate-spin"
                 />
-                <span>Load more</span>
+                <span>{{ t('common.loadMore') }}</span>
               </button>
-              <p v-else class="mono-id">No more activity</p>
+              <p v-else class="mono-id">{{ t('account.noMoreActivity') }}</p>
             </div>
 
             <div
               v-else-if="!isLoadingTimeline"
               class="plate px-4 py-10 text-center"
             >
-              <p class="text-sm font-semibold">No activity yet</p>
+              <p class="text-sm font-semibold">{{ t('account.noActivity') }}</p>
               <p class="mt-1 text-xs text-dim">
-                Status changes and media scrobbles will appear here.
+                {{ t('account.noActivityDesc') }}
               </p>
             </div>
           </section>
@@ -351,7 +351,7 @@
               class="mt-2 text-2xs font-semibold text-primary hover:underline"
               @click="isBioExpanded = !isBioExpanded"
             >
-              {{ isBioExpanded ? "Show less" : "Read more" }}
+              {{ isBioExpanded ? t('account.bioCollapse') : t('account.bioExpand') }}
             </button>
           </div>
 
@@ -363,7 +363,7 @@
                 <IconBot class="size-4" />
               </div>
               <p class="min-w-0 text-xs text-dim">
-                Automated by
+                {{ t('account.automatedBy') }}
                 <NuxtLink
                   :to="`/publishers/${botDeveloper.publisher.name}`"
                   class="font-semibold text-base-content hover:underline"
@@ -384,9 +384,9 @@
                 <IconAlertTriangle class="size-4" />
               </div>
               <div class="min-w-0">
-                <h2 class="text-xs font-semibold text-error">Account restrictions</h2>
+                <h2 class="text-xs font-semibold text-error">{{ t('account.restrictions') }}</h2>
                 <p class="mt-0.5 text-2xs leading-relaxed text-dim">
-                  This account has active restrictions.
+                  {{ t('account.restrictionsDesc') }}
                 </p>
               </div>
             </div>
@@ -422,6 +422,7 @@ import { getFileUrl } from "~/utils/files";
 import { renderMarkdown } from "~/utils/markdown";
 
 const route = useRoute();
+const { t } = useI18n();
 const auth = useAuth();
 const { notify, confirm } = useAlert();
 const accountName = computed(() => route.params.name as string);
@@ -471,7 +472,7 @@ const isCurrentUser = computed(() => {
   return auth.user.value.id === account.value.id;
 });
 const displayName = computed(
-  () => account.value?.nick || account.value?.name || "Unknown",
+  () => account.value?.nick || account.value?.name || t("common.unknown"),
 );
 const avatarUrl = computed(() => account.value?.profile?.picture ?? null);
 const backgroundUrl = computed(() => account.value?.profile?.background ?? null);
@@ -520,7 +521,7 @@ watch(
       if (err.message?.includes("404")) {
         notFound.value = true;
       } else {
-        error.value = err.message || "Failed to load account";
+        error.value = err.message || t('account.failedToLoad');
       }
     }
   },
@@ -533,7 +534,7 @@ const seoTitle = computed(() =>
 const seoDescription = computed(
   () =>
     account.value?.profile?.bio ||
-    `View profile for @${account.value?.name}`,
+    t('account.seoDescription', { name: account.value?.name ?? '' }),
 );
 const seoImage = computed(
   () => getFileUrl(account.value?.profile?.picture?.id) || undefined,
@@ -551,7 +552,7 @@ useSolarSeo({
   url: () => seoUrl.value,
   type: "profile",
   breadcrumbs: () => [
-    { name: "Home", item: "https://solian.app" },
+    { name: t("nav.home"), item: "https://solian.app" },
     { name: seoTitle.value, item: seoUrl.value },
   ],
 });
@@ -733,7 +734,7 @@ async function addFriend() {
     await addAccountAsFriend(account.value.id);
     await loadRelationship();
   } catch (err) {
-    await notify(err instanceof Error ? err.message : "Failed to add friend");
+    await notify(err instanceof Error ? err.message : t("account.addFriendFailed"));
   } finally {
     isActionLoading.value = false;
   }
@@ -741,13 +742,13 @@ async function addFriend() {
 
 async function block() {
   if (!account.value?.id) return;
-  if (!(await confirm("Confirm", "Block this user?"))) return;
+  if (!(await confirm(t("common.confirm"), t("account.blockConfirm")))) return;
   isActionLoading.value = true;
   try {
     await blockAccount(account.value.id);
     await loadRelationship();
   } catch (err) {
-    await notify(err instanceof Error ? err.message : "Failed to block");
+    await notify(err instanceof Error ? err.message : t("account.blockFailed"));
   } finally {
     isActionLoading.value = false;
   }
@@ -760,7 +761,7 @@ async function unblock() {
     await unblockAccount(account.value.id);
     await loadRelationship();
   } catch (err) {
-    await notify(err instanceof Error ? err.message : "Failed to unblock");
+    await notify(err instanceof Error ? err.message : t("account.unblockFailed"));
   } finally {
     isActionLoading.value = false;
   }
@@ -770,7 +771,7 @@ async function sendMessage() {
   if (!account.value?.id) return;
   isActionLoading.value = true;
   try {
-    await notify("Direct message feature coming soon!");
+    await notify(t("account.messageComingSoon"));
   } finally {
     isActionLoading.value = false;
   }
@@ -788,7 +789,7 @@ async function shareProfile() {
 }
 
 async function reportUser() {
-  await notify("Report feature coming soon!");
+  await notify(t("account.reportComingSoon"));
 }
 
 // Lazy-load timeline when switching to activity tab

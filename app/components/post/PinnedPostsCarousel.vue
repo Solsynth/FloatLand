@@ -4,7 +4,7 @@
             <div class="flex items-center gap-2 mb-3">
                 <IconPin class="w-4 h-4 text-base-content/70" />
                 <h3 class="text-sm font-semibold text-base-content/70">
-                    Pinned Posts
+                    {{ t('publisher.pinnedPosts') }}
                 </h3>
             </div>
 
@@ -80,6 +80,8 @@ interface Props {
 }
 
 defineProps<Props>();
+
+const { t } = useI18n();
 
 defineEmits<{
     boost: [post: Post];

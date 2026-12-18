@@ -129,6 +129,16 @@
             <IconMoon v-else class="size-4" aria-hidden="true" />
           </button>
 
+          <button
+            type="button"
+            class="btn btn-quiet btn-xs px-1.5 text-[11px] font-semibold"
+            :title="t('nav.switchLanguage')"
+            :aria-label="t('nav.switchLanguage')"
+            @click="switchLocale"
+          >
+            {{ locale === "en" ? "中文" : "EN" }}
+          </button>
+
           <div v-if="isAuthenticated && user" ref="menuRoot" class="relative">
             <button
               type="button"
@@ -236,8 +246,12 @@ import type { Component } from "vue";
 import type { PrimaryNavGroup } from "~/composables/useMainNav";
 import { signInUrl } from "~/utils/api";
 
-const { t } = useI18n();
+const { t, locale, setLocale } = useI18n();
 const route = useRoute();
+
+async function switchLocale() {
+  await setLocale(locale.value === "en" ? "zh" : "en");
+}
 
 const auth = useAuth();
 const { isAuthenticated, user } = auth;

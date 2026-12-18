@@ -98,7 +98,7 @@
 			@click.prevent.stop="showAll = true"
 		>
 			<IconChevronDown class="w-3 h-3" />
-			Show {{ attachments.length - (maxVisible ?? 0) }} more
+			{{ t('common.showMoreCount', { count: attachments.length - (maxVisible ?? 0) }) }}
 		</button>
 		<button
 			v-if="showAll && attachments.length > (maxVisible ?? 0)"
@@ -106,7 +106,7 @@
 			@click.prevent.stop="showAll = false"
 		>
 			<IconChevronUp class="w-3 h-3" />
-			Show less
+			{{ t('common.showLess') }}
 		</button>
 
 	</div>
@@ -130,6 +130,7 @@ interface Props {
 	flush?: boolean;
 }
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<Props>(), {
 	maxHeight: 0,
 	maxVisible: 6,

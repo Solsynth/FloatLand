@@ -3,7 +3,7 @@
     <!-- Loading -->
     <div v-if="pending" class="flex items-center gap-2 py-8 text-sm text-dim">
       <IconLoader class="w-4 h-4 animate-spin" />
-      <span>Loading media library...</span>
+      <span>{{ t('pulsar.loadingLibrary') }}</span>
     </div>
 
     <template v-else>
@@ -12,11 +12,11 @@
         <div class="flex flex-wrap items-center gap-4">
           <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
             <div class="text-lg font-extrabold tabular-nums">{{ stats.total_scrobbles }}</div>
-            <div class="text-[11px] text-dim">Scrobbles</div>
+            <div class="text-[11px] text-dim">{{ t('pulsar.plays') }}</div>
           </div>
           <div class="rounded-xl bg-base-200/80 px-4 py-2.5 text-center">
             <div class="text-lg font-extrabold tabular-nums">{{ formatDuration(stats.total_seconds) }}</div>
-            <div class="text-[11px] text-dim">Time</div>
+            <div class="text-[11px] text-dim">{{ t('pulsar.time') }}</div>
           </div>
         </div>
 
@@ -26,14 +26,14 @@
           @click="toggleRewind"
         >
           <IconSparkles class="size-3.5" />
-          <span>{{ rewindOpen ? 'Hide' : `${selectedYear} Rewind` }}</span>
+          <span>{{ rewindOpen ? t('pulsar.rewindHide') : t('pulsar.rewind', { year: selectedYear }) }}</span>
         </button>
       </section>
 
       <!-- Expandable Rewind Card -->
       <section v-if="rewindOpen" class="plate p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold">{{ selectedYear }} Rewind</h3>
+          <h3 class="text-sm font-semibold">{{ t('pulsar.rewind', { year: selectedYear }) }}</h3>
           <div class="flex items-center gap-1.5">
             <button
               v-for="y in rewindYears"
@@ -47,10 +47,10 @@
             </button>
           </div>
         </div>
-        <div v-if="rewindLoading" class="text-xs text-dim py-3">Loading rewind...</div>
+        <div v-if="rewindLoading" class="text-xs text-dim py-3">{{ t('pulsar.rewindLoading') }}</div>
         <div v-else-if="rewindPulsar" class="space-y-3">
           <div class="text-xs text-dim">
-            <span class="font-semibold text-base-content">{{ rewindPulsar.total_scrobbles ?? 0 }}</span> scrobbles ·
+            <span class="font-semibold text-base-content">{{ rewindPulsar.total_scrobbles ?? 0 }}</span> {{ t('pulsar.playsUnit') }} ·
             <span class="font-semibold text-base-content">{{ formatDuration(rewindPulsar.total_seconds ?? 0) }}</span>
           </div>
           <div v-if="rewindPulsar.top_items?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -76,14 +76,14 @@
         </div>
         <div v-else-if="rewindError" class="text-xs text-error py-3">{{ rewindError }}</div>
         <div v-else class="text-xs text-dim py-2">
-          No public rewind data for {{ selectedYear }}.
-          <NuxtLink v-if="isCurrentUser" to="/rewind" class="link">Manage yours</NuxtLink>
+          {{ t('pulsar.rewindNoData', { year: selectedYear }) }}
+          <NuxtLink v-if="isCurrentUser" to="/rewind" class="link">{{ t('pulsar.manageYours') }}</NuxtLink>
         </div>
       </section>
 
       <!-- Now Playing -->
       <section v-if="nowPlaying" class="space-y-2">
-        <h3 class="text-sm font-semibold text-dim">Now playing</h3>
+        <h3 class="text-sm font-semibold text-dim">{{ t('pulsar.nowPlaying') }}</h3>
         <div class="plate p-4 flex items-center gap-4">
           <FileImage
             v-if="nowPlaying.artwork_url"
@@ -101,7 +101,7 @@
 
       <!-- Works & Statuses (Poster Shelves) -->
       <section v-if="shelves.length" class="space-y-5">
-        <h3 class="text-sm font-semibold text-dim">Works &amp; statuses</h3>
+        <h3 class="text-sm font-semibold text-dim">{{ t('pulsar.worksStatuses') }}</h3>
         <div v-for="shelf in shelves" :key="shelf.id" class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -125,11 +125,11 @@
                 <FileImage
                   v-if="entry.catalog_item?.artwork_url"
                   :src="entry.catalog_item.artwork_url"
-                  :alt="entry.catalog_item?.title || 'Work cover'"
+                  :alt="entry.catalog_item?.title || t('pulsar.workCover')"
                   class="h-full w-full object-cover"
                 />
                 <div v-else class="grid h-full w-full place-items-center text-xs text-dim p-2 text-center">
-                  {{ entry.catalog_item?.title || 'Untitled' }}
+                  {{ entry.catalog_item?.title || t('pulsar.untitled') }}
                 </div>
 
                 <!-- Rating badge top-left -->
@@ -145,7 +145,7 @@
                   v-if="entry.note"
                   type="button"
                   class="absolute top-1.5 right-1.5 grid h-5 w-5 cursor-pointer place-items-center rounded-md bg-black/70 text-white backdrop-blur-sm transition hover:bg-black/85"
-                  aria-label="View full note"
+                  :aria-label="t('pulsar.viewNote')"
                   @click.prevent.stop="openNote(entry)"
                 >
                   <IconMessageSquare class="size-3" />
@@ -163,7 +163,7 @@
 
               <div class="space-y-0.5 px-0.5">
                 <div class="text-xs font-semibold leading-snug line-clamp-1">
-                  {{ entry.catalog_item?.title || 'Untitled' }}
+                  {{ entry.catalog_item?.title || t('pulsar.untitled') }}
                 </div>
                 <div v-if="entry.catalog_item?.subtitle" class="text-[11px] text-dim line-clamp-1">
                   {{ entry.catalog_item.subtitle }}
@@ -172,7 +172,7 @@
                   v-if="entry.note"
                   type="button"
                   class="w-full cursor-pointer text-left text-[11px] text-base-content/70 line-clamp-2 italic hover:text-base-content"
-                  aria-label="View full note"
+                  :aria-label="t('pulsar.viewNote')"
                   @click.prevent.stop="openNote(entry)"
                 >
                   “{{ entry.note }}”
@@ -183,10 +183,10 @@
         </div>
       </section>
 
-      <!-- Unified Scrobble History -->
+      <!-- Unified Listening History -->
       <section class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold text-dim">Scrobble history</h3>
+          <h3 class="text-sm font-semibold text-dim">{{ t('pulsar.history') }}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               v-for="d in domains"
@@ -234,7 +234,7 @@
           </component>
         </div>
         <div v-else class="py-6 text-center text-sm text-dim">
-          No scrobbles recorded yet.
+          {{ t('pulsar.noHistory') }}
         </div>
 
         <div v-if="historyItems.length < historyTotal" class="text-center pt-1">
@@ -244,7 +244,7 @@
             :disabled="historyLoadingMore"
             @click="loadMoreHistory"
           >
-            {{ historyLoadingMore ? 'Loading...' : 'Load more' }}
+            {{ historyLoadingMore ? t('common.loading') : t('pulsar.loadMore') }}
           </button>
         </div>
       </section>
@@ -260,12 +260,12 @@
             <FileImage
               v-if="activeNoteEntry.catalog_item?.artwork_url"
               :src="activeNoteEntry.catalog_item.artwork_url"
-              :alt="activeNoteEntry.catalog_item?.title || 'Work cover'"
+              :alt="activeNoteEntry.catalog_item?.title || t('pulsar.workCover')"
               class="h-16 w-12 shrink-0 rounded-lg bg-base-300 object-cover"
             />
             <div class="min-w-0 flex-1">
               <h3 id="note-dialog-title" class="text-base font-semibold leading-snug">
-                {{ activeNoteEntry.catalog_item?.title || 'Untitled' }}
+                {{ activeNoteEntry.catalog_item?.title || t('pulsar.untitled') }}
               </h3>
               <p v-if="activeNoteEntry.catalog_item?.subtitle" class="text-xs text-dim">
                 {{ activeNoteEntry.catalog_item.subtitle }}
@@ -287,12 +287,12 @@
 
           <div class="modal-action">
             <form method="dialog">
-              <button class="btn btn-ghost btn-sm">Close</button>
+              <button class="btn btn-ghost btn-sm">{{ t('pulsar.close') }}</button>
             </form>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button aria-label="Close note">close</button>
+          <button :aria-label="t('pulsar.closeNote')">{{ t('pulsar.close') }}</button>
         </form>
       </dialog>
     </template>
@@ -322,6 +322,8 @@ const props = defineProps<{
   isCurrentUser?: boolean
 }>()
 
+const { t, te, locale } = useI18n()
+
 const currentYear = new Date().getFullYear()
 const rewindYears = [currentYear, currentYear - 1, currentYear - 2]
 const selectedYear = ref(currentYear)
@@ -346,14 +348,14 @@ function openNote(entry: PulsarCollectionItem) {
   noteDialog.value?.showModal()
 }
 
-const domains = [
-  { value: '', label: 'All' },
-  { value: 'music', label: 'Music' },
-  { value: 'anime', label: 'Anime' },
-  { value: 'book', label: 'Book' },
-  { value: 'video', label: 'Video' },
-  { value: 'game', label: 'Game' },
-]
+const domains = computed(() => [
+  { value: '', label: t('pulsar.domains.all') },
+  { value: 'music', label: t('pulsar.domains.music') },
+  { value: 'anime', label: t('pulsar.domains.anime') },
+  { value: 'book', label: t('pulsar.domains.book') },
+  { value: 'video', label: t('pulsar.domains.video') },
+  { value: 'game', label: t('pulsar.domains.game') },
+])
 
 const { data, pending } = await useAsyncData(
   () => `pulsar-profile-${props.username}`,
@@ -433,7 +435,7 @@ async function loadRewind(y: number) {
   } catch (err) {
     if (request !== rewindRequest) return
     rewind.value = null
-    rewindError.value = err instanceof Error ? err.message : 'Failed to load rewind.'
+    rewindError.value = err instanceof Error ? err.message : t('pulsar.rewindLoadFailed')
   } finally {
     if (request === rewindRequest) rewindLoading.value = false
   }
@@ -449,25 +451,13 @@ watch(
 )
 
 function domainLabel(d: string): string {
-  switch (d) {
-    case 'music': return 'Music'
-    case 'anime': return 'Anime'
-    case 'book': return 'Book'
-    case 'video': return 'Video'
-    case 'game': return 'Game'
-    default: return d || 'Media'
-  }
+  const path = `pulsar.domains.${d || 'media'}`
+  return te(path) ? t(path) : d || t('pulsar.domains.media')
 }
 
 function statusLabel(s: string): string {
-  switch (s) {
-    case 'watching': return 'In Progress'
-    case 'completed': return 'Completed'
-    case 'planned': return 'Planned'
-    case 'on_hold': return 'On Hold'
-    case 'dropped': return 'Dropped'
-    default: return s
-  }
+  const path = `pulsar.statuses.${s}`
+  return te(path) ? t(path) : s
 }
 
 function statusDotClass(s: string): string {
@@ -482,20 +472,20 @@ function statusDotClass(s: string): string {
 }
 
 function formatDuration(sec: number): string {
-  if (!sec || sec <= 0) return '0m'
+  if (!sec || sec <= 0) return t('pulsar.durationMinutes', { minutes: 0 })
   const days = Math.floor(sec / 86400)
   const hours = Math.floor((sec % 86400) / 3600)
   const mins = Math.floor((sec % 3600) / 60)
-  if (days > 0) return `${days}d ${hours}h`
-  if (hours > 0) return `${hours}h ${mins}m`
-  return `${mins}m`
+  if (days > 0) return t('pulsar.durationDaysHours', { days, hours })
+  if (hours > 0) return t('pulsar.durationHoursMinutes', { hours, minutes: mins })
+  return t('pulsar.durationMinutes', { minutes: mins })
 }
 
 function formatScrobbleTime(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
 }
 
 function scrobbleArtwork(item: PulsarScrobble): string {

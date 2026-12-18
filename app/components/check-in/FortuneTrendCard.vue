@@ -4,7 +4,7 @@
       <div class="flex items-center gap-2">
         <IconTrendingUp class="size-4 text-primary" aria-hidden="true" />
         <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">
-          Fortune Trend
+          {{ t('fortune.title') }}
         </h3>
       </div>
 
@@ -42,7 +42,7 @@
       v-else-if="dataPoints.length === 0"
       class="rounded-chip bg-base-100/75 px-4 py-6 text-center text-xs text-faint"
     >
-      No fortune data this month
+      {{ t('fortune.empty') }}
     </div>
 
     <!-- Chart -->
@@ -51,7 +51,7 @@
         :viewBox="`0 0 ${svgWidth} ${svgHeight}`"
         class="h-28 w-full overflow-visible"
         role="img"
-        :aria-label="`Fortune trend for ${monthLabel}`"
+        :aria-label="t('fortune.aria', { month: monthLabel })"
       >
         <defs>
           <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
@@ -120,20 +120,25 @@ const props = defineProps<{
   username?: string;
 }>();
 
+const { t, locale } = useI18n();
 const loading = ref(true);
 const error = ref<string | null>(null);
 const dataPoints = ref<{ date: Date; level: number }[]>([]);
 
-const levelLabels = ["Awful", "Bad", "Good", "Great", "Super", "Lucky"];
+const levelLabels = computed(() =>
+  [0, 1, 2, 3, 4, 5].map((level) => t(`fortune.level${level}`)),
+);
 const guideRows = [0, 2.5, 5];
 
 const now = new Date();
 const year = now.getFullYear();
 const month = now.getMonth() + 1;
-const monthLabel = now.toLocaleDateString(undefined, {
-  month: "short",
-  year: "numeric",
-});
+const monthLabel = computed(() =>
+  now.toLocaleDateString(locale.value, {
+    month: "short",
+    year: "numeric",
+  }),
+);
 
 const gradientId = `fortune-grad-${useId()}`;
 
@@ -201,7 +206,7 @@ const areaPath = computed(() => {
 });
 
 function formatShortDate(date: Date): string {
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return date.toLocaleDateString(locale.value, { month: "short", day: "numeric" });
 }
 
 async function loadData() {
@@ -222,7 +227,7 @@ async function loadData() {
       .sort((a, b) => a.date.getTime() - b.date.getTime());
     dataPoints.value = withResults;
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to load";
+    error.value = err instanceof Error ? err.message : t('fortune.failed');
   } finally {
     loading.value = false;
   }

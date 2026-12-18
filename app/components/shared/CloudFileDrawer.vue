@@ -201,7 +201,7 @@
             </div>
           </div>
           <form method="dialog" class="modal-backdrop">
-            <button @click="closeCropper">close</button>
+            <button :aria-label="t('common.close')" @click="closeCropper">{{ t('common.close') }}</button>
           </form>
         </dialog>
       </DrawerContent>

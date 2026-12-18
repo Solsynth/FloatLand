@@ -17,15 +17,15 @@
   </div>
 
   <div v-else-if="!isConfigured" class="text-sm text-error">
-    Widget not configured
+    {{ t('account.board.widgetNotConfigured') }}
   </div>
 
   <div v-else-if="!resolved" class="text-sm text-base-content/50">
-    Custom app widget
+    {{ t('account.board.customAppWidget') }}
   </div>
 
   <div v-else-if="fields.length === 0" class="text-sm text-error">
-    Widget not configured
+    {{ t('account.board.widgetNotConfigured') }}
   </div>
 
   <!-- Layouts: image/background only here (not as an outer card banner) -->
@@ -209,6 +209,8 @@ const props = defineProps<{
   image?: string | null;
   apps: BoardAppDiscoveryResponse[];
 }>();
+
+const { t } = useI18n();
 
 const RESERVED = new Set(["image", "background"]);
 

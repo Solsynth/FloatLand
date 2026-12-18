@@ -8,9 +8,9 @@
     <div v-else-if="notFound" class="mx-auto max-w-2xl p-6">
       <div class="plate flex flex-col items-center gap-2 p-8 text-center">
           <IconUserX class="text-dim w-10 h-10" />
-          <h1 class="text-xl font-bold">Publisher not found</h1>
+          <h1 class="text-xl font-bold">{{ t('publisher.notFound') }}</h1>
           <p class="voice text-[13px]">
-            The publisher you requested does not exist.
+            {{ t('publisher.notFoundDesc') }}
           </p>
       </div>
     </div>
@@ -32,7 +32,7 @@
           <FileImage
             v-if="backgroundUrl"
             :file="backgroundUrl"
-            :alt="`${displayName} background`"
+            :alt="t('publisher.backgroundAlt', { name: displayName })"
             class="h-full w-full object-cover"
           />
         </div>
@@ -77,7 +77,7 @@
                 class="chip chip-active !px-2.5 !py-0.5 gap-1"
               >
                 <IconShieldCheck class="size-3" />
-                {{ publisher.verification.title || "Verified" }}
+                {{ publisher.verification.title || t('publisher.verified') }}
               </span>
             </div>
             <p class="mono-id mt-0.5 truncate">
@@ -90,7 +90,7 @@
                 class="chip !bg-base-100 !px-2.5 !py-1 text-2xs hover:!bg-base-200"
               >
                 <IconUser class="size-3 text-primary" />
-                <span>Belongs to @{{ publisher.account.name }}</span>
+                <span>{{ t('publisher.belongsTo', { name: publisher.account.name }) }}</span>
               </NuxtLink>
             </div>
           </div>
@@ -108,7 +108,7 @@
               >
                 <IconLoader v-if="isSubscribing" class="size-3.5 animate-spin" />
                 <IconPlusCircle v-else class="size-3.5" />
-                Subscribe
+                {{ t('publisher.subscribe') }}
               </button>
               <button
                 v-else-if="subStatus?.isPending"
@@ -119,7 +119,7 @@
               >
                 <IconLoader v-if="isSubscribing" class="size-3.5 animate-spin" />
                 <IconHourglass v-else class="size-3.5" />
-                Pending
+                {{ t('publisher.pending') }}
               </button>
               <template v-else>
                 <button
@@ -133,7 +133,7 @@
                     class="size-3.5 animate-spin"
                   />
                   <IconCheckCircle v-else class="size-3.5 text-primary" />
-                  Subscribed
+                  {{ t('publisher.subscribed') }}
                 </button>
                 <button
                   type="button"
@@ -145,13 +145,13 @@
                   "
                   :title="
                     subStatus?.subscription?.notify
-                      ? 'Notifications on'
-                      : 'Notifications off'
+                      ? t('publisher.notifyOn')
+                      : t('publisher.notifyOff')
                   "
                   :aria-label="
                     subStatus?.subscription?.notify
-                      ? 'Notifications on'
-                      : 'Notifications off'
+                      ? t('publisher.notifyOn')
+                      : t('publisher.notifyOff')
                   "
                   @click="toggleNotify"
                 >
@@ -167,7 +167,7 @@
             <button
               type="button"
               class="btn btn-sm btn-square bg-base-100 text-dim hover:bg-base-200 hover:text-base-content"
-              aria-label="Share publisher"
+              :aria-label="t('publisher.shareAria')"
               @click="shareProfile"
             >
               <IconShare2 class="size-3.5" />
@@ -183,7 +183,7 @@
           <!-- Bio Section -->
           <div v-if="bioHtml" class="plate p-4 sm:p-5">
             <h2 class="eyebrow mb-2">
-              Bio
+              {{ t('publisher.bio') }}
             </h2>
             <!-- eslint-disable vue/no-v-html -->
             <div
@@ -233,7 +233,7 @@
           <section aria-labelledby="publisher-feed-title" class="space-y-3">
             <div class="plate overflow-hidden p-4 sm:p-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div role="tablist" aria-label="Post content type" class="segmented">
+                <div role="tablist" :aria-label="t('publisher.contentTypeAria')" class="segmented">
                   <button
                     type="button"
                     role="tab"
@@ -242,7 +242,7 @@
                     :class="contentType === 'all' ? 'segmented-item-active' : ''"
                     @click="setContentType('all')"
                   >
-                    All
+                    {{ t('publisher.all') }}
                   </button>
                   <button
                     type="button"
@@ -252,7 +252,7 @@
                     :class="contentType === 'posts' ? 'segmented-item-active' : ''"
                     @click="setContentType('posts')"
                   >
-                    Posts
+                    {{ t('publisher.posts') }}
                   </button>
                   <button
                     type="button"
@@ -262,16 +262,16 @@
                     :class="contentType === 'articles' ? 'segmented-item-active' : ''"
                     @click="setContentType('articles')"
                   >
-                    Articles
+                    {{ t('publisher.articles') }}
                   </button>
                 </div>
 
                 <div class="flex items-center gap-2 text-2xs text-faint">
                   <span v-if="isRefreshing" class="inline-flex items-center gap-1.5">
                     <IconLoader class="size-3.5 animate-spin" aria-hidden="true" />
-                    Refreshing
+                    {{ t('publisher.refreshing') }}
                   </span>
-                  <span class="mono-id" aria-live="polite">{{ posts.length }} shown</span>
+                  <span class="mono-id" aria-live="polite">{{ t('publisher.shown', { count: posts.length }) }}</span>
                 </div>
               </div>
 
@@ -285,7 +285,7 @@
                   @click="cycleRepliesFilter"
                 >
                   <IconMessageCircle class="size-3.5" aria-hidden="true" />
-                  <span>Replies: {{ includeReplies === null ? 'Auto' : includeReplies ? 'On' : 'Off' }}</span>
+                  <span>{{ t(includeReplies === null ? 'publisher.repliesAuto' : includeReplies ? 'publisher.repliesOn' : 'publisher.repliesOff') }}</span>
                 </button>
                 <button
                   type="button"
@@ -295,7 +295,7 @@
                   @click="toggleMediaOnly"
                 >
                   <IconImage class="size-3.5" aria-hidden="true" />
-                  <span>Media only: {{ mediaOnly ? 'On' : 'Off' }}</span>
+                  <span>{{ t(mediaOnly ? 'publisher.mediaOnlyOn' : 'publisher.mediaOnlyOff') }}</span>
                 </button>
                 <button
                   type="button"
@@ -304,7 +304,7 @@
                   @click="toggleOrder"
                 >
                   <IconArrowDownUp class="size-3.5" aria-hidden="true" />
-                  <span>{{ orderDesc ? 'Newest' : 'Oldest' }}</span>
+                  <span>{{ orderDesc ? t('publisher.newest') : t('publisher.oldest') }}</span>
                 </button>
 
                 <form class="ml-auto flex min-w-44 flex-1 items-center gap-1.5 sm:max-w-xs" @submit.prevent="reloadWithFilters">
@@ -312,10 +312,10 @@
                     v-model="query"
                     type="search"
                     class="input input-xs h-7 w-full bg-base-100 text-xs"
-                    placeholder="Search posts"
-                    aria-label="Search posts"
+                    :placeholder="t('publisher.searchPlaceholder')"
+                    :aria-label="t('publisher.searchPlaceholder')"
                   >
-                  <button type="submit" class="btn btn-primary btn-xs h-7 px-2" aria-label="Search posts">
+                  <button type="submit" class="btn btn-primary btn-xs h-7 px-2" :aria-label="t('publisher.searchPlaceholder')">
                     <IconSearch class="size-3.5" aria-hidden="true" />
                   </button>
                 </form>
@@ -354,9 +354,9 @@
                 @click="loadMore"
               >
                 <IconLoader v-if="isLoading" class="size-3.5 animate-spin" aria-hidden="true" />
-                <span>Load more</span>
+                <span>{{ t('common.loadMore') }}</span>
               </button>
-              <p v-else class="mono-id">{{ posts.length }} shown · No more posts</p>
+              <p v-else class="mono-id">{{ t('publisher.noMorePosts', { count: posts.length }) }}</p>
             </div>
 
             <!-- Empty State -->
@@ -364,7 +364,7 @@
               v-else-if="!error"
               class="plate px-6 py-12 text-center"
             >
-              <p class="voice text-[13px]">No posts from this publisher with current filters.</p>
+              <p class="voice text-[13px]">{{ t('publisher.noPosts') }}</p>
             </div>
           </section>
         </div>
@@ -392,27 +392,27 @@
               v-if="publisher.verification.verifiedBy"
               class="mt-2 text-2xs text-faint"
             >
-              Verified by {{ publisher.verification.verifiedBy }}
+              {{ t('publisher.verifiedBy', { name: publisher.verification.verifiedBy }) }}
             </p>
           </div>
 
           <!-- Publisher Stats -->
           <div class="plate p-4">
             <h3 class="eyebrow mb-3">
-              Stats
+              {{ t('publisher.stats') }}
             </h3>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="rounded-chip bg-base-100/75 p-3 text-center">
                 <div class="numeric text-xl font-bold text-base-content">
                   {{ totalPosts.toLocaleString() }}
                 </div>
-                <div class="mono-id mt-0.5">Posts</div>
+                <div class="mono-id mt-0.5">{{ t('publisher.postsStat') }}</div>
               </div>
               <div class="rounded-chip bg-base-100/75 p-3 text-center">
                 <div class="numeric text-xl font-bold text-base-content">
                   {{ pinnedPosts.length }}
                 </div>
-                <div class="mono-id mt-0.5">Pinned</div>
+                <div class="mono-id mt-0.5">{{ t('publisher.pinnedStat') }}</div>
               </div>
             </div>
           </div>
@@ -490,7 +490,7 @@ const isOwnPublisher = computed(() => {
   return auth.user.value.id === publisher.value.account.id;
 });
 const displayName = computed(
-  () => publisher.value?.nick || publisher.value?.name || "Unknown",
+  () => publisher.value?.nick || publisher.value?.name || t("common.unknown"),
 );
 const avatarUrl = computed(() => publisher.value?.picture ?? null);
 const backgroundUrl = computed(() => publisher.value?.background ?? null);
@@ -565,7 +565,7 @@ watch(publisherError, (err) => {
     if (err.message?.includes('404')) {
       notFound.value = true;
     } else {
-      error.value = err.message || 'Failed to load publisher';
+      error.value = err.message || t('publisher.loadFailed');
     }
   }
 }, { immediate: true });
@@ -585,11 +585,11 @@ useSolarSeo({
 	image: () => avatarUrl.value,
 	url: () => seoUrl.value,
 	type: 'profile',
-	breadcrumbs: () => [
-		{ name: 'Home', item: 'https://solian.app' },
-		{ name: 'Publishers', item: 'https://solian.app/publishers' },
-		{ name: seoTitle.value, item: seoUrl.value }
-	]
+		breadcrumbs: () => [
+			{ name: t('nav.home'), item: 'https://solian.app' },
+			{ name: t('publisher.seoTitle'), item: 'https://solian.app/publishers' },
+			{ name: seoTitle.value, item: seoUrl.value }
+		]
 });
 
 // Methods
@@ -668,7 +668,7 @@ async function reloadWithFilters() {
     offset.value = result.posts.length;
     hasMore.value = result.posts.length < result.total;
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to load posts";
+    error.value = err instanceof Error ? err.message : t('publisher.postsLoadFailed');
   } finally {
     isLoading.value = false;
     isRefreshing.value = false;
@@ -703,7 +703,7 @@ async function loadMore() {
     hasMore.value = posts.value.length < result.total;
   } catch (err) {
     error.value =
-      err instanceof Error ? err.message : "Failed to load more posts";
+      err instanceof Error ? err.message : t('publisher.loadMoreFailed');
   } finally {
     isLoading.value = false;
   }
@@ -716,7 +716,7 @@ async function subscribe() {
     await subscribeToPublisher(publisherName.value);
     await loadSubscriptionStatus();
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to subscribe";
+    error.value = err instanceof Error ? err.message : t('publisher.subscribeFailed');
   } finally {
     isSubscribing.value = false;
   }
@@ -724,14 +724,14 @@ async function subscribe() {
 
 async function unsubscribe() {
   if (!publisherName.value) return;
-  const confirmed = await useAlert().confirm("Confirm", "Are you sure you want to unsubscribe?");
+  const confirmed = await useAlert().confirm(t('common.confirm'), t('publisher.unsubscribeConfirm'));
   if (!confirmed) return;
   isSubscribing.value = true;
   try {
     await unsubscribeFromPublisher(publisherName.value);
     await loadSubscriptionStatus();
   } catch (err) {
-    error.value = err instanceof Error ? err.message : "Failed to unsubscribe";
+    error.value = err instanceof Error ? err.message : t('publisher.unsubscribeFailed');
   } finally {
     isSubscribing.value = false;
   }
@@ -745,7 +745,7 @@ async function toggleNotify() {
     await loadSubscriptionStatus();
   } catch (err) {
     error.value =
-      err instanceof Error ? err.message : "Failed to update notification";
+      err instanceof Error ? err.message : t('publisher.notifyUpdateFailed');
   }
 }
 

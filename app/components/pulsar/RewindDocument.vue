@@ -16,7 +16,7 @@
     <!-- Desktop floating chapter rail -->
     <nav
       v-if="chapters.length > 1"
-      aria-label="Story chapters"
+      :aria-label="t('rewind.doc.storyChaptersAria')"
       class="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex"
     >
       <button
@@ -71,7 +71,7 @@
         <div class="relative z-10 flex flex-col items-center">
           <div class="rewind-hero-kicker mb-3 inline-flex items-center gap-2 rounded-full bg-raised/90 px-3.5 py-1 text-xs font-semibold text-dim backdrop-blur-sm">
             <span class="h-1.5 w-1.5 rounded-full bg-primary" />
-            <span>Solar Network Rewind</span>
+            <span>{{ t('rewind.doc.heroKicker') }}</span>
           </div>
 
           <h1
@@ -90,7 +90,7 @@
             class="rewind-hero-meta mt-5 flex flex-wrap items-center justify-center gap-1.5"
           >
             <span class="rounded-chip bg-raised/85 px-2.5 py-1 font-mono text-[11px] text-faint">
-              {{ activeServiceNames.length }} {{ activeServiceNames.length === 1 ? 'chapter' : 'chapters' }}
+              {{ t(activeServiceNames.length === 1 ? 'rewind.doc.chaptersOne' : 'rewind.doc.chaptersMany', { count: activeServiceNames.length }) }}
             </span>
             <span
               v-for="name in activeServiceNames.slice(0, 4)"
@@ -103,14 +103,14 @@
               v-if="activeServiceNames.length > 4"
               class="rounded-chip bg-raised/70 px-2.5 py-1 text-[11px] text-faint"
             >
-              +{{ activeServiceNames.length - 4 }} more
+              {{ t('rewind.doc.moreCount', { count: activeServiceNames.length - 4 }) }}
             </span>
           </div>
         </div>
       </div>
 
       <div class="rewind-scroll-cue relative z-10 flex flex-col items-center gap-2 pt-2 text-faint">
-        <span class="text-xs">Scroll to trace the orbit</span>
+        <span class="text-xs">{{ t('rewind.doc.scrollCue') }}</span>
         <svg viewBox="0 0 24 36" class="h-7 w-5" fill="none" aria-hidden="true">
           <rect x="4" y="2" width="16" height="24" rx="8" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.5" />
           <circle cx="12" cy="9" r="2" fill="var(--color-primary)" class="rewind-scroll-dot" />
@@ -151,10 +151,10 @@
             <div class="relative z-10 max-w-[64ch] space-y-4">
               <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                 <IconSparkles class="size-3.5" />
-                <span>Prologue</span>
+                <span>{{ t('rewind.doc.prologue') }}</span>
               </div>
               <h2 class="text-2xl font-extrabold tracking-tight text-base-content sm:text-3xl">
-                Your {{ entry.year }} in a single breath
+                {{ t('rewind.doc.prologueHeading', { year: entry.year }) }}
               </h2>
               <p class="text-[16px] leading-[1.82] text-base-content/90 sm:text-[18px]">
                 {{ prologueText }}
@@ -198,10 +198,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                   <IconHeadphones class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('pulsar') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('pulsar') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Listening &amp; Playing
+                  {{ t('rewind.doc.chapterTitles.media') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('pulsar') }}
@@ -217,13 +217,13 @@
                   >
                     {{ formatInteger(payloads.pulsar.total_scrobbles ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Scrobbles</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.plays') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div class="text-3xl font-extrabold tracking-tight tabular-nums text-base-content sm:text-4xl">
                     {{ formatDuration(payloads.pulsar.total_seconds ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Time spent</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.timeSpent') }}</div>
                 </div>
                 <div v-if="payloads.pulsar.days_active" class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -233,8 +233,8 @@
                     {{ formatInteger(payloads.pulsar.days_active) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Active days
-                    <span v-if="pulsarAvgPerDay"> · ~{{ pulsarAvgPerDay }}/day</span>
+                    {{ t('rewind.labels.daysActive') }}
+                    <span v-if="pulsarAvgPerDay">{{ t('rewind.labels.avgPerDay', { count: pulsarAvgPerDay }) }}</span>
                   </div>
                 </div>
                 <div v-if="payloads.pulsar.most_active_day" class="rounded-card bg-base-200/80 p-4 sm:p-5">
@@ -242,7 +242,7 @@
                     {{ formatDateShort(payloads.pulsar.most_active_day.name) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Peak day ({{ formatInteger(payloads.pulsar.most_active_day.count) }} plays)
+                    {{ t('rewind.labels.busiestDayPlays', { count: formatInteger(payloads.pulsar.most_active_day.count) }) }}
                   </div>
                 </div>
               </div>
@@ -250,8 +250,8 @@
               <!-- Domain breakdown bar (Music / Games / Video / etc.) -->
               <div v-if="pulsarDomains.length > 1" class="space-y-2.5 rounded-card bg-base-200/60 p-4 sm:p-5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold text-dim">Across your media worlds</span>
-                  <span class="font-mono text-faint">{{ pulsarDomains.length }} domains</span>
+                  <span class="font-semibold text-dim">{{ t('rewind.labels.byCategory') }}</span>
+                  <span class="font-mono text-faint">{{ t('rewind.doc.typesCount', { count: pulsarDomains.length }) }}</span>
                 </div>
                 <div class="flex h-2.5 overflow-hidden rounded-full bg-base-300/70">
                   <div
@@ -265,7 +265,7 @@
                 <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
                   <span v-for="(dom, idx) in pulsarDomains" :key="dom.key" class="inline-flex items-center gap-1.5 text-dim">
                     <span class="h-2 w-2 rounded-full" :class="SEGMENT_COLORS[idx % SEGMENT_COLORS.length]" />
-                    <span class="capitalize font-semibold text-base-content">{{ dom.key }}</span>
+                    <span class="font-semibold text-base-content">{{ mediaDomainLabel(dom.key) }}</span>
                     <span class="font-mono text-[11px] text-faint">{{ dom.pct }}% ({{ formatInteger(dom.count) }})</span>
                   </span>
                 </div>
@@ -299,12 +299,12 @@
                     </span>
                   </div>
                   <div class="min-w-0 flex-1 space-y-1">
-                    <div class="text-xs font-semibold text-primary">Most played of {{ entry.year }}</div>
+                    <div class="text-xs font-semibold text-primary">{{ t('rewind.labels.mostPlayedIn', { year: entry.year }) }}</div>
                     <div class="truncate text-lg font-extrabold text-base-content sm:text-xl">
                       {{ topPulsarItem.name }}
                     </div>
                     <div class="truncate text-sm text-dim">
-                      {{ topPulsarItem.subtitle || 'Unknown creator' }}
+                      {{ topPulsarItem.subtitle || t('rewind.labels.unknownCreator') }}
                       <span v-if="topPulsarItem.seconds"> · {{ formatDuration(topPulsarItem.seconds) }}</span>
                     </div>
                   </div>
@@ -312,7 +312,7 @@
                     <div class="text-2xl font-extrabold tabular-nums text-base-content">
                       {{ formatInteger(topPulsarItem.count) }}
                     </div>
-                    <div class="text-xs text-dim">plays</div>
+                    <div class="text-xs text-dim">{{ t('rewind.labels.playsUnit') }}</div>
                   </div>
                 </div>
 
@@ -344,7 +344,7 @@
                       </div>
                       <div class="min-w-0 flex-1">
                         <div class="truncate text-[13.5px] font-bold text-base-content">{{ item.name }}</div>
-                        <div class="truncate text-xs text-dim">{{ item.subtitle || 'Unknown creator' }}</div>
+                        <div class="truncate text-xs text-dim">{{ item.subtitle || t('rewind.labels.unknownCreator') }}</div>
                       </div>
                       <div class="shrink-0 font-mono text-xs font-semibold tabular-nums text-dim">
                         {{ formatInteger(item.count) }}
@@ -356,7 +356,7 @@
 
               <!-- Top creators -->
               <div v-if="payloads.pulsar.top_creators?.length" class="space-y-2.5 pt-1">
-                <div class="text-xs font-semibold text-dim">Creators who defined your soundtrack</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.topCreators') }}</div>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <div
                     v-for="(creator, idx) in payloads.pulsar.top_creators.slice(0, 6)"
@@ -393,10 +393,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-secondary">
                   <IconPenLine class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('sphere') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('sphere') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Writing &amp; Posting
+                  {{ t('rewind.doc.chapterTitles.posts') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('sphere') }}
@@ -411,7 +411,7 @@
                   >
                     {{ formatInteger(payloads.sphere.total_post_count ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Posts published</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.postsPublished') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -421,8 +421,8 @@
                     {{ formatInteger(payloads.sphere.total_upvote_count ?? 0) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Upvotes received
-                    <span v-if="sphereUpvotesPerPost"> · ~{{ sphereUpvotesPerPost }}/post</span>
+                    {{ t('rewind.labels.upvotesReceived') }}
+                    <span v-if="sphereUpvotesPerPost">{{ t('rewind.labels.upvotesPerPost', { count: sphereUpvotesPerPost }) }}</span>
                   </div>
                 </div>
                 <div v-if="payloads.sphere.most_productive_day" class="col-span-2 rounded-card bg-base-200/80 p-4 sm:col-span-1 sm:p-5">
@@ -433,7 +433,7 @@
                     {{ formatInteger(payloads.sphere.most_productive_day.post_count) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Busiest day · <span class="font-mono">{{ formatDateShort(payloads.sphere.most_productive_day.date) }}</span>
+                    {{ t('rewind.labels.busiestDay') }} · <span class="font-mono">{{ formatDateShort(payloads.sphere.most_productive_day.date) }}</span>
                   </div>
                 </div>
               </div>
@@ -441,8 +441,8 @@
               <!-- Monthly writing cadence bar chart -->
               <div v-if="sphereMonthlyPosts.length > 1" class="space-y-3 rounded-card bg-base-200/60 p-5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold text-dim">Monthly writing rhythm</span>
-                  <span class="font-mono text-faint">Peak: {{ spherePeakMonthLabel }}</span>
+                  <span class="font-semibold text-dim">{{ t('rewind.labels.postsByMonth') }}</span>
+                  <span class="font-mono text-faint">{{ t('rewind.labels.busiestMonth', { month: spherePeakMonthLabel }) }}</span>
                 </div>
                 <div class="flex h-28 items-end gap-1.5 sm:gap-2">
                   <div
@@ -455,7 +455,7 @@
                         class="rewind-bar-y w-full origin-bottom rounded-t-md transition-colors"
                         :class="m.isPeak ? 'bg-primary' : 'bg-primary/40'"
                         :style="{ height: `${Math.max(10, Math.round((m.count / sphereMaxMonthCount) * 100))}%` }"
-                        :title="`${m.label}: ${m.count} posts`"
+                        :title="t('rewind.labels.monthTooltip', { month: m.shortLabel, count: m.count })"
                       />
                     </div>
                     <span class="font-mono text-[10px] text-faint">{{ m.shortLabel }}</span>
@@ -469,14 +469,14 @@
                 class="rewind-stagger flex flex-wrap items-center justify-between gap-3 rounded-card bg-base-200/75 px-5 py-4"
               >
                 <div class="space-y-0.5">
-                  <div class="text-xs font-semibold text-dim">Signature voice</div>
+                  <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.topPublisher') }}</div>
                   <div class="text-base font-extrabold text-base-content">
                     {{ payloads.sphere.most_loved_publisher.publisher.nick || payloads.sphere.most_loved_publisher.publisher.name }}
                     <span class="font-mono text-xs font-normal text-faint">@{{ payloads.sphere.most_loved_publisher.publisher.name }}</span>
                   </div>
                 </div>
                 <span class="rounded-chip bg-raised px-3 py-1 font-mono text-xs text-dim">
-                  {{ formatInteger(payloads.sphere.most_loved_publisher.upvote_counts) }} upvotes
+                  {{ t('rewind.labels.upvotesCount', { count: formatInteger(payloads.sphere.most_loved_publisher.upvote_counts) }) }}
                 </span>
               </div>
 
@@ -489,8 +489,8 @@
                 :class="popularPost.id ? 'hover:bg-raised-hover' : ''"
               >
                 <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold text-primary">Most resonated post</span>
-                  <span class="font-mono text-dim">{{ formatInteger(popularPost.upvotes) }} upvotes</span>
+                  <span class="font-semibold text-primary">{{ t('rewind.labels.topPost') }}</span>
+                  <span class="font-mono text-dim">{{ t('rewind.labels.upvotesCount', { count: formatInteger(popularPost.upvotes) }) }}</span>
                 </div>
                 <div v-if="popularPost.title" class="text-base font-bold text-base-content">
                   {{ popularPost.title }}
@@ -502,7 +502,7 @@
 
               <!-- Organic weighted word cloud -->
               <div v-if="payloads.sphere.top_words?.length" class="space-y-3">
-                <div class="text-xs font-semibold text-dim">Words you returned to</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.wordsMostUsed') }}</div>
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2 rounded-card bg-base-200/60 p-5">
                   <span
                     v-for="word in weightedWords"
@@ -541,7 +541,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="inline-flex items-center gap-2 text-xs font-semibold text-accent">
                     <IconCalendarCheck class="size-3.5" />
-                    <span>Chapter {{ chapterIndex('stargate') }}</span>
+                    <span>{{ t('rewind.doc.chapter', { n: chapterIndex('stargate') }) }}</span>
                   </span>
                   <span
                     v-if="rhythmPersona"
@@ -551,7 +551,7 @@
                   </span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Daily Rhythm
+                  {{ t('rewind.doc.chapterTitles.checkins') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('stargate') }}
@@ -566,14 +566,14 @@
                   >
                     {{ formatInteger(payloads.stargate.max_check_in_streak ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Longest check-in streak (days)</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.longestStreak') }}</div>
                 </div>
 
                 <div v-if="payloads.stargate.latest_active_time" class="rounded-card bg-base-200/80 p-5">
                   <div class="font-mono text-3xl font-bold tracking-tight tabular-nums text-base-content">
                     {{ payloads.stargate.latest_active_time }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Latest night-owl moment</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.latestLate') }}</div>
                 </div>
 
                 <div
@@ -598,7 +598,7 @@
                     <div class="text-2xl font-extrabold tabular-nums">
                       {{ Math.round(clampRatio(payloads.stargate.check_in_completeness) * 100) }}%
                     </div>
-                    <div class="text-xs text-dim">Year checked in</div>
+                    <div class="text-xs text-dim">{{ t('rewind.labels.ofYearCheckedIn') }}</div>
                   </div>
                 </div>
               </div>
@@ -607,14 +607,14 @@
                 v-if="payloads.stargate.most_active_day"
                 class="rewind-stagger flex items-center justify-between gap-3 rounded-card bg-base-200/60 px-5 py-3.5 text-sm"
               >
-                <span class="text-dim">Most active single day of the year</span>
+                <span class="text-dim">{{ t('rewind.labels.busiestDay') }}</span>
                 <span class="font-mono font-bold text-base-content">{{ formatDateShort(payloads.stargate.most_active_day) }}</span>
               </div>
 
               <!-- 7-day weekday rhythm strip -->
               <div v-if="payloads.stargate.most_active_weekday" class="space-y-2.5">
                 <div class="text-xs font-semibold text-dim">
-                  Your week peaked on <span class="text-base-content">{{ payloads.stargate.most_active_weekday }}</span>
+                  {{ t('rewind.labels.weekdayPeak', { day: weekdayLabel(payloads.stargate.most_active_weekday) }) }}
                 </div>
                 <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
                   <div
@@ -627,7 +627,7 @@
                         : 'bg-base-200/75 text-faint'
                     "
                   >
-                    <span class="text-xs">{{ day.short }}</span>
+                    <span class="text-xs">{{ t(`rewind.doc.weekdaysShort.${day.key}`) }}</span>
                   </div>
                 </div>
               </div>
@@ -653,10 +653,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                   <IconMessageCircle class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('messager') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('messager') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Messages &amp; Calls
+                  {{ t('rewind.doc.chapterTitles.messages') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('messager') }}
@@ -672,9 +672,9 @@
                     {{ formatInteger(payloads.messager.total_messages_sent) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Messages sent
+                    {{ t('rewind.labels.messagesSent') }}
                     <span v-if="payloads.messager.active_chats">
-                      across {{ formatInteger(payloads.messager.active_chats) }} {{ payloads.messager.active_chats === 1 ? 'chat' : 'chats' }}
+                      {{ t(payloads.messager.active_chats === 1 ? 'rewind.labels.acrossChatOne' : 'rewind.labels.acrossChatMany', { count: formatInteger(payloads.messager.active_chats) }) }}
                     </span>
                   </div>
                 </div>
@@ -687,7 +687,7 @@
                     {{ formatInteger(payloads.messager.most_messaged_chat.message_counts) }}
                   </div>
                   <div class="mt-1 truncate text-xs text-dim">
-                    In <span class="font-semibold text-base-content">{{ chatLabel(payloads.messager.most_messaged_chat.chat) }}</span>
+                    {{ t('rewind.labels.mostMessagesIn') }} <span class="font-semibold text-base-content">{{ chatLabel(payloads.messager.most_messaged_chat.chat) }}</span>
                   </div>
                 </div>
 
@@ -696,7 +696,7 @@
                     {{ formatDuration(payloads.messager.most_called_chat.duration) }}
                   </div>
                   <div class="mt-1 truncate text-xs text-dim">
-                    Longest call · <span class="font-semibold text-base-content">{{ chatLabel(payloads.messager.most_called_chat.chat) }}</span>
+                    {{ t('rewind.labels.longestCall') }} · <span class="font-semibold text-base-content">{{ chatLabel(payloads.messager.most_called_chat.chat) }}</span>
                   </div>
                 </div>
 
@@ -708,14 +708,14 @@
                     {{ formatInteger(payloads.messager.busiest_day.count) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Chattiest day · <span class="font-mono">{{ formatDateShort(payloads.messager.busiest_day.date) }}</span>
+                    {{ t('rewind.labels.busiestChatDay') }} · <span class="font-mono">{{ formatDateShort(payloads.messager.busiest_day.date) }}</span>
                   </div>
                 </div>
               </div>
 
               <!-- Top conversations list -->
               <div v-if="payloads.messager.top_chats?.length" class="space-y-2.5">
-                <div class="text-xs font-semibold text-dim">Rooms where the conversation never stopped</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.topChats') }}</div>
                 <div class="space-y-2">
                   <div
                     v-for="(room, idx) in payloads.messager.top_chats.slice(0, 5)"
@@ -731,10 +731,10 @@
                         <span class="w-4 font-mono text-xs text-faint">{{ idx + 1 }}</span>
                         <span class="truncate text-sm font-bold text-base-content">{{ chatLabel(room.chat) }}</span>
                         <span class="shrink-0 rounded-chip bg-raised px-2 py-0.5 text-[10px] text-dim">
-                          {{ room.is_direct ? 'Direct' : 'Group' }}
+                          {{ room.is_direct ? t('rewind.labels.direct') : t('rewind.labels.group') }}
                         </span>
                       </div>
-                      <span class="shrink-0 font-mono text-xs text-dim">{{ formatInteger(room.message_counts) }} msgs</span>
+                      <span class="shrink-0 font-mono text-xs text-dim">{{ t('rewind.labels.messageCount', { count: formatInteger(room.message_counts) }) }}</span>
                     </div>
                   </div>
                 </div>
@@ -742,7 +742,7 @@
 
               <!-- Call partners with proportional duration bars -->
               <div v-if="messagerCallPartners.length" class="space-y-2.5">
-                <div class="text-xs font-semibold text-dim">Voices you stayed on the line with</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.longestCalls') }}</div>
                 <div class="space-y-2">
                   <div
                     v-for="partner in messagerCallPartners.slice(0, 5)"
@@ -782,10 +782,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-accent">
                   <IconBot class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('persona') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('persona') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Conversations with AI
+                  {{ t('rewind.doc.chapterTitles.assistant') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('persona') }}
@@ -800,7 +800,7 @@
                   >
                     {{ formatInteger(payloads.persona.conversations_started ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Conversations</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.conversations') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -810,21 +810,21 @@
                     {{ formatInteger(payloads.persona.messages_sent ?? 0) }}
                   </div>
                   <div class="mt-1 text-xs text-dim">
-                    Messages
-                    <span v-if="personaAvgMessages"> · ~{{ personaAvgMessages }}/thread</span>
+                    {{ t('rewind.labels.messages') }}
+                    <span v-if="personaAvgMessages">{{ t('rewind.labels.perThread', { count: personaAvgMessages }) }}</span>
                   </div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div class="text-3xl font-extrabold tabular-nums">
                     {{ formatCount(payloads.persona.input_tokens ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Tokens in</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.fromYou') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div class="text-3xl font-extrabold tabular-nums">
                     {{ formatCount(payloads.persona.output_tokens ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Tokens out</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.fromAi') }}</div>
                 </div>
               </div>
 
@@ -833,8 +833,8 @@
                 class="space-y-3 rounded-card bg-base-200/60 p-5"
               >
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-dim">
-                  <span>Prompted ({{ tokenInputPct }}%) vs. Generated ({{ 100 - tokenInputPct }}%)</span>
-                  <span class="font-mono text-faint">~{{ personaEstimatedWords }} words exchanged</span>
+                  <span>{{ t('rewind.labels.aiSplit', { you: tokenInputPct, ai: 100 - tokenInputPct }) }}</span>
+                  <span class="font-mono text-faint">{{ t('rewind.labels.wordsTotal', { words: personaEstimatedWords }) }}</span>
                 </div>
                 <div class="flex h-2.5 overflow-hidden rounded-full bg-base-300/70">
                   <div
@@ -868,10 +868,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-secondary">
                   <IconSquareCheck class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('ideask') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('ideask') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Tasks &amp; Notes
+                  {{ t('rewind.doc.chapterTitles.tasks') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('ideask') }}
@@ -886,7 +886,7 @@
                   >
                     {{ formatInteger(payloads.ideask.tasks_completed ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Completed</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.tasksCompleted') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -895,7 +895,7 @@
                   >
                     {{ formatInteger(payloads.ideask.tasks_assigned ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Assigned</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.tasksAssigned') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -904,7 +904,7 @@
                   >
                     {{ formatInteger(payloads.ideask.pages_created ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Pages written</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.pagesWritten') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -913,14 +913,14 @@
                   >
                     {{ formatInteger(payloads.ideask.comments_written ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Comments</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.comments') }}</div>
                 </div>
               </div>
 
               <!-- Task completion gauge -->
               <div v-if="(payloads.ideask.tasks_assigned ?? 0) > 0" class="space-y-2 rounded-card bg-base-200/60 p-5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold text-dim">Follow-through rate</span>
+                  <span class="font-semibold text-dim">{{ t('rewind.labels.completionRate') }}</span>
                   <span class="font-mono font-bold text-base-content">{{ ideaskCompletionPct }}%</span>
                 </div>
                 <div class="h-2.5 overflow-hidden rounded-full bg-base-300/70">
@@ -951,10 +951,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-info">
                   <IconHardDrive class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('drive') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('drive') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Files &amp; Storage
+                  {{ t('rewind.doc.chapterTitles.files') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('drive') }}
@@ -969,25 +969,25 @@
                   >
                     {{ formatInteger(payloads.drive.file_count ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Files archived</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.files') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-5">
                   <div class="text-3xl font-extrabold tabular-nums sm:text-4xl">
                     {{ formatBytes(payloads.drive.total_bytes ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Total stored</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.totalStored') }}</div>
                 </div>
                 <div v-if="driveAvgFileSize" class="col-span-2 rounded-card bg-base-200/80 p-5 sm:col-span-1">
                   <div class="text-3xl font-extrabold tabular-nums sm:text-4xl">
                     {{ driveAvgFileSize }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Average file size</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.averageSize') }}</div>
                 </div>
               </div>
 
               <!-- File type breakdown -->
               <div v-if="driveCategories.length" class="space-y-2.5 rounded-card bg-base-200/60 p-5">
-                <div class="text-xs font-semibold text-dim">What filled your drive</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.byFileType') }}</div>
                 <div class="flex h-2.5 overflow-hidden rounded-full bg-base-300/70">
                   <div
                     v-for="(cat, idx) in driveCategories"
@@ -1000,7 +1000,7 @@
                 <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
                   <span v-for="(cat, idx) in driveCategories" :key="cat.category" class="inline-flex items-center gap-1.5 text-dim">
                     <span class="h-2 w-2 rounded-full" :class="SEGMENT_COLORS[idx % SEGMENT_COLORS.length]" />
-                    <span class="capitalize font-semibold text-base-content">{{ cat.category }}</span>
+                    <span class="font-semibold text-base-content">{{ fileTypeLabel(cat.category) }}</span>
                     <span class="font-mono text-[11px] text-faint">{{ formatInteger(cat.count) }} · {{ formatBytes(cat.bytes) }}</span>
                   </span>
                 </div>
@@ -1012,7 +1012,7 @@
                 class="rewind-stagger flex flex-wrap items-center justify-between gap-3 rounded-card bg-tint px-5 py-4"
               >
                 <div class="min-w-0 space-y-0.5">
-                  <div class="text-xs font-semibold text-primary">Heaviest file of {{ entry.year }}</div>
+                  <div class="text-xs font-semibold text-primary">{{ t('rewind.labels.largestFileIn', { year: entry.year }) }}</div>
                   <div class="truncate text-sm font-bold text-base-content">{{ payloads.drive.largest_file.name }}</div>
                 </div>
                 <span class="shrink-0 font-mono text-sm font-bold text-base-content">
@@ -1040,10 +1040,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                   <IconLayers class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('valve') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('valve') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Workspaces
+                  {{ t('rewind.doc.chapterTitles.workspaces') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('valve') }}
@@ -1057,7 +1057,7 @@
                   >
                     {{ formatInteger(payloads.valve.workspaces_owned ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Created</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.workspacesCreated') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-5">
                   <div
@@ -1066,13 +1066,13 @@
                   >
                     {{ formatInteger(payloads.valve.workspaces_joined ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Joined</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.workspacesJoined') }}</div>
                 </div>
                 <div v-if="payloads.valve.quota_grants" class="col-span-2 rounded-card bg-base-200/80 p-5 sm:col-span-1">
                   <div class="text-3xl font-extrabold tabular-nums">
-                    {{ payloads.valve.quota_granted_mb }} MB
+                    {{ formatBytes((payloads.valve.quota_granted_mb ?? 0) * 1024 * 1024) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Storage granted</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.storageIncluded') }}</div>
                 </div>
               </div>
             </div>
@@ -1096,10 +1096,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-info">
                   <IconPackage class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('flywheel') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('flywheel') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Encrypted Sync
+                  {{ t('rewind.doc.chapterTitles.backup') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('flywheel') }}
@@ -1113,7 +1113,7 @@
                   >
                     {{ formatInteger(payloads.flywheel.revisions_uploaded ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Revisions synced</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.versionsSaved') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-5">
                   <div
@@ -1122,13 +1122,13 @@
                   >
                     {{ formatInteger(payloads.flywheel.blobs_updated ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Vaults touched</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.vaultsUpdated') }}</div>
                 </div>
                 <div class="col-span-2 rounded-card bg-base-200/80 p-5 sm:col-span-1">
                   <div class="text-3xl font-extrabold tabular-nums">
                     {{ formatBytes(payloads.flywheel.bytes_uploaded ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Encrypted volume</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.dataSynced') }}</div>
                 </div>
               </div>
             </div>
@@ -1152,10 +1152,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-warning">
                   <IconBell class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('metoer') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('metoer') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Signals &amp; Notifications
+                  {{ t('rewind.doc.chapterTitles.notifications') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('metoer') }}
@@ -1170,25 +1170,25 @@
                   >
                     {{ formatInteger(payloads.metoer.total_count ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Signals received</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.notificationsReceived') }}</div>
                 </div>
                 <div v-if="payloads.metoer.top_topic" class="rounded-card bg-base-200/80 p-5">
                   <div class="truncate text-2xl font-extrabold text-base-content">
                     {{ payloads.metoer.top_topic }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Loudest topic</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.topTopic') }}</div>
                 </div>
                 <div v-if="(payloads.metoer.total_count ?? 0) > 0" class="rounded-card bg-base-200/80 p-5">
                   <div class="text-3xl font-extrabold tabular-nums sm:text-4xl">
                     {{ metoerReadPct }}%
                   </div>
-                  <div class="mt-1 text-xs text-dim">Caught up &amp; read</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.readRate') }}</div>
                 </div>
               </div>
 
               <!-- Top notification topics breakdown -->
               <div v-if="payloads.metoer.top_topics?.length" class="space-y-2.5">
-                <div class="text-xs font-semibold text-dim">What pinged you most</div>
+                <div class="text-xs font-semibold text-dim">{{ t('rewind.labels.topTopics') }}</div>
                 <div class="space-y-2">
                   <div
                     v-for="item in payloads.metoer.top_topics.slice(0, 5)"
@@ -1227,10 +1227,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-secondary">
                   <IconMail class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('elecpostal') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('elecpostal') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Mail
+                  {{ t('rewind.doc.chapterTitles.mail') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('elecpostal') }}
@@ -1244,7 +1244,7 @@
                   >
                     {{ formatInteger(payloads.elecpostal.emails_sent ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Sent</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.mailSent') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -1253,7 +1253,7 @@
                   >
                     {{ formatInteger(payloads.elecpostal.emails_received ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Received</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.mailReceived') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div
@@ -1262,13 +1262,13 @@
                   >
                     {{ formatInteger(payloads.elecpostal.mailboxes_created ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Mailboxes created</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.mailboxesCreated') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-4 sm:p-5">
                   <div class="text-3xl font-extrabold tabular-nums">
                     {{ formatBytes(payloads.elecpostal.total_bytes ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Mail volume</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.mailVolume') }}</div>
                 </div>
               </div>
 
@@ -1277,8 +1277,8 @@
                 class="space-y-2 rounded-card bg-base-200/60 p-5"
               >
                 <div class="flex items-center justify-between text-xs text-dim">
-                  <span>Sent ({{ mailSentPct }}%)</span>
-                  <span>Received ({{ 100 - mailSentPct }}%)</span>
+                  <span>{{ t('rewind.labels.mailSentPct', { pct: mailSentPct }) }}</span>
+                  <span>{{ t('rewind.labels.mailReceivedPct', { pct: 100 - mailSentPct }) }}</span>
                 </div>
                 <div class="flex h-2.5 overflow-hidden rounded-full bg-base-300/70">
                   <div class="rewind-bar origin-left bg-primary" :style="{ width: `${mailSentPct}%` }" />
@@ -1306,10 +1306,10 @@
               <div class="max-w-[60ch] space-y-2.5">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                   <IconStore class="size-3.5" />
-                  <span>Chapter {{ chapterIndex('express') }}</span>
+                  <span>{{ t('rewind.doc.chapter', { n: chapterIndex('express') }) }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
-                  Marketplace
+                  {{ t('rewind.doc.chapterTitles.marketplace') }}
                 </h2>
                 <p class="text-[15px] leading-[1.78] text-dim sm:text-base">
                   {{ chapterStory('express') }}
@@ -1323,7 +1323,7 @@
                   >
                     {{ formatInteger(payloads.express.reviews_written ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Reviews written</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.reviewsWritten') }}</div>
                 </div>
                 <div class="rounded-card bg-base-200/80 p-5">
                   <div
@@ -1332,7 +1332,7 @@
                   >
                     {{ formatInteger(payloads.express.upload_keys_created ?? 0) }}
                   </div>
-                  <div class="mt-1 text-xs text-dim">Upload keys created</div>
+                  <div class="mt-1 text-xs text-dim">{{ t('rewind.labels.publishingKeys') }}</div>
                 </div>
               </div>
             </div>
@@ -1354,12 +1354,12 @@
             <div class="relative z-10 space-y-6">
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="max-w-lg space-y-2">
-                  <div class="font-mono text-xs text-faint">Orbit complete · {{ entry.year }}</div>
+                  <div class="font-mono text-xs text-faint">{{ t('rewind.doc.epilogueKicker', { year: entry.year }) }}</div>
                   <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    That was your {{ entry.year }} across Solar
+                    {{ t('rewind.doc.epilogueTitle', { year: entry.year }) }}
                   </h2>
                   <p class="text-sm leading-relaxed text-dim">
-                    Every chapter above was gathered from your activity across {{ activeServiceNames.length }} {{ activeServiceNames.length === 1 ? 'service' : 'services' }} in the fleet.
+                    {{ activeServiceNames.length === 1 ? t('rewind.doc.epilogueDescOne') : t('rewind.doc.epilogueDescMany', { count: activeServiceNames.length }) }}
                   </p>
                 </div>
                 <button
@@ -1368,7 +1368,7 @@
                   @click="scrollToChapter('cover')"
                 >
                   <IconArrowUp class="size-3.5" />
-                  <span>Back to top</span>
+                  <span>{{ t('rewind.doc.backToTop') }}</span>
                 </button>
               </div>
 
@@ -1392,11 +1392,11 @@
     </div>
 
     <!-- Empty story state -->
-    <div v-else class="mx-auto mt-10 max-w-lg rounded-sheet bg-raised p-10 text-center space-y-3">
+    <div v-else class="mx-auto mt-10 max-w-lg rounded-sheet bg-raised p-10 space-y-3 text-center">
       <RewindChapterMotif motif="epilogue" class="mx-auto h-32 w-32 opacity-70" />
-      <h2 class="text-lg font-bold">A quiet orbit</h2>
+      <h2 class="text-lg font-bold">{{ t('rewind.doc.emptyTitle') }}</h2>
       <p class="text-sm text-dim">
-        Nothing was recorded for {{ entry.year }} yet. Once you listen, write, or check in across Solar, regenerate this entry to watch the story fill in.
+        {{ t('rewind.doc.emptyDesc', { year: entry.year }) }}
       </p>
       <div v-if="$slots['epilogue-actions']" class="pt-3">
         <slot name="epilogue-actions" />
@@ -1420,6 +1420,8 @@ const props = withDefaults(
   },
 )
 
+const { t, te, locale } = useI18n()
+
 const rootRef = ref<HTMLElement | null>(null)
 const storyBodyRef = ref<HTMLElement | null>(null)
 const progressBarRef = ref<HTMLElement | null>(null)
@@ -1427,13 +1429,13 @@ const spineFillRef = ref<HTMLElement | null>(null)
 const activeChapterId = ref('cover')
 
 const WEEKDAYS = [
-  { short: 'Mon', full: 'Monday' },
-  { short: 'Tue', full: 'Tuesday' },
-  { short: 'Wed', full: 'Wednesday' },
-  { short: 'Thu', full: 'Thursday' },
-  { short: 'Fri', full: 'Friday' },
-  { short: 'Sat', full: 'Saturday' },
-  { short: 'Sun', full: 'Sunday' },
+  { key: 'mon', short: 'Mon', full: 'Monday' },
+  { key: 'tue', short: 'Tue', full: 'Tuesday' },
+  { key: 'wed', short: 'Wed', full: 'Wednesday' },
+  { key: 'thu', short: 'Thu', full: 'Thursday' },
+  { key: 'fri', short: 'Fri', full: 'Friday' },
+  { key: 'sat', short: 'Sat', full: 'Saturday' },
+  { key: 'sun', short: 'Sun', full: 'Sunday' },
 ]
 
 const SEGMENT_COLORS = [
@@ -1498,39 +1500,37 @@ const hasAnyPayload = computed(
 
 const serviceChapters = computed(() => {
   const list: Array<{ id: string; key: string; title: string }> = []
-  if (payloads.value.pulsar) list.push({ id: 'pulsar', key: 'pulsar', title: 'Listening & Playing' })
-  if (payloads.value.sphere) list.push({ id: 'sphere', key: 'sphere', title: 'Writing & Posting' })
-  if (payloads.value.stargate) list.push({ id: 'stargate', key: 'stargate', title: 'Daily Rhythm' })
+  if (payloads.value.pulsar) list.push({ id: 'pulsar', key: 'pulsar', title: t('rewind.doc.chapterTitles.media') })
+  if (payloads.value.sphere) list.push({ id: 'sphere', key: 'sphere', title: t('rewind.doc.chapterTitles.posts') })
+  if (payloads.value.stargate) list.push({ id: 'stargate', key: 'stargate', title: t('rewind.doc.chapterTitles.checkins') })
   if (payloads.value.messager && hasMessagerActivity.value) {
-    list.push({ id: 'messager', key: 'messager', title: 'Messages & Calls' })
+    list.push({ id: 'messager', key: 'messager', title: t('rewind.doc.chapterTitles.messages') })
   }
-  if (payloads.value.persona) list.push({ id: 'persona', key: 'persona', title: 'Conversations with AI' })
-  if (payloads.value.ideask) list.push({ id: 'ideask', key: 'ideask', title: 'Tasks & Notes' })
-  if (payloads.value.drive) list.push({ id: 'drive', key: 'drive', title: 'Files & Storage' })
-  if (payloads.value.valve) list.push({ id: 'valve', key: 'valve', title: 'Workspaces' })
-  if (payloads.value.flywheel) list.push({ id: 'flywheel', key: 'flywheel', title: 'Encrypted Sync' })
-  if (payloads.value.metoer) list.push({ id: 'metoer', key: 'metoer', title: 'Notifications' })
-  if (payloads.value.elecpostal) list.push({ id: 'elecpostal', key: 'elecpostal', title: 'Mail' })
-  if (payloads.value.express) list.push({ id: 'express', key: 'express', title: 'Marketplace' })
+  if (payloads.value.persona) list.push({ id: 'persona', key: 'persona', title: t('rewind.doc.chapterTitles.assistant') })
+  if (payloads.value.ideask) list.push({ id: 'ideask', key: 'ideask', title: t('rewind.doc.chapterTitles.tasks') })
+  if (payloads.value.drive) list.push({ id: 'drive', key: 'drive', title: t('rewind.doc.chapterTitles.files') })
+  if (payloads.value.valve) list.push({ id: 'valve', key: 'valve', title: t('rewind.doc.chapterTitles.workspaces') })
+  if (payloads.value.flywheel) list.push({ id: 'flywheel', key: 'flywheel', title: t('rewind.doc.chapterTitles.backup') })
+  if (payloads.value.metoer) list.push({ id: 'metoer', key: 'metoer', title: t('rewind.doc.chapterTitles.notifications') })
+  if (payloads.value.elecpostal) list.push({ id: 'elecpostal', key: 'elecpostal', title: t('rewind.doc.chapterTitles.mail') })
+  if (payloads.value.express) list.push({ id: 'express', key: 'express', title: t('rewind.doc.chapterTitles.marketplace') })
   return list
 })
 
 const chapters = computed(() => {
   const items: Array<{ id: string; title: string }> = []
   if (props.showHero) items.push({ id: 'cover', title: `${props.entry.year}` })
-  if (prologueText.value || definingMoments.value.length) items.push({ id: 'prologue', title: 'Prologue' })
+  if (prologueText.value || definingMoments.value.length) items.push({ id: 'prologue', title: t('rewind.doc.prologue') })
   for (const ch of serviceChapters.value) {
     items.push({ id: ch.id, title: ch.title })
   }
-  if (hasAnyPayload.value) items.push({ id: 'epilogue', title: 'Epilogue' })
+  if (hasAnyPayload.value) items.push({ id: 'epilogue', title: t('rewind.doc.epilogue') })
   return items
 })
 
 const activeServiceNames = computed(() => serviceChapters.value.map((c) => c.title))
 
-const defaultSubtitle = computed(
-  () => `One full orbit across the Solar network, gathered into a single chronicle.`,
-)
+const defaultSubtitle = computed(() => t('rewind.doc.defaultSubtitle'))
 
 function chapterIndex(key: string): number {
   const idx = serviceChapters.value.findIndex((c) => c.key === key)
@@ -1544,27 +1544,34 @@ const prologueText = computed(() => {
   const parts: string[] = []
   const p = payloads.value
   if (p.pulsar?.total_scrobbles) {
-    parts.push(`you logged ${formatInteger(p.pulsar.total_scrobbles)} plays (${formatDuration(p.pulsar.total_seconds ?? 0)})`)
+    parts.push(t('rewind.doc.prologueParts.plays', {
+      count: formatInteger(p.pulsar.total_scrobbles),
+      duration: formatDuration(p.pulsar.total_seconds ?? 0),
+    }))
   }
   if (p.sphere?.total_post_count) {
-    parts.push(`published ${formatInteger(p.sphere.total_post_count)} posts`)
+    parts.push(t('rewind.doc.prologueParts.posts', { count: formatInteger(p.sphere.total_post_count) }))
   }
   if (p.messager?.total_messages_sent) {
-    parts.push(`sent ${formatInteger(p.messager.total_messages_sent)} chat messages`)
+    parts.push(t('rewind.doc.prologueParts.messages', { count: formatInteger(p.messager.total_messages_sent) }))
   }
   if (p.stargate?.max_check_in_streak) {
-    parts.push(`kept a ${formatInteger(p.stargate.max_check_in_streak)}-day check-in streak alive`)
+    parts.push(t('rewind.doc.prologueParts.streak', { count: formatInteger(p.stargate.max_check_in_streak) }))
   }
   if (p.persona?.conversations_started) {
-    parts.push(`explored ${formatInteger(p.persona.conversations_started)} AI conversations`)
+    parts.push(t('rewind.doc.prologueParts.ai', { count: formatInteger(p.persona.conversations_started) }))
   }
   if (!parts.length) {
-    return `Your ${props.entry.year} spanned ${serviceChapters.value.length} chapters across the Solar network. Scroll through to revisit the moments, habits, and highlights that shaped the year.`
+    return t('rewind.doc.prologueLineNoParts', {
+      year: props.entry.year,
+      count: serviceChapters.value.length,
+    })
   }
-  const joined = parts.length === 1
-    ? parts[0]
-    : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`
-  return `Across ${props.entry.year}, ${joined}. Here is the full chronicle of how your year unfolded across ${serviceChapters.value.length} Solar chapters.`
+  return t('rewind.doc.prologueLine', {
+    year: props.entry.year,
+    parts: listJoin(parts),
+    count: serviceChapters.value.length,
+  })
 })
 
 const definingMoments = computed(() => {
@@ -1575,45 +1582,47 @@ const definingMoments = computed(() => {
     list.push({
       id: 'top-track',
       chapterId: 'pulsar',
-      label: 'On repeat',
+      label: t('rewind.doc.defining.mostPlayed'),
       value: top.name,
-      detail: `${formatInteger(top.count)} plays${top.subtitle ? ` · ${top.subtitle}` : ''}`,
+      detail: `${t('rewind.doc.defining.playsDetail', { count: formatInteger(top.count) })}${top.subtitle ? ` · ${top.subtitle}` : ''}`,
     })
   }
   if (p.stargate?.max_check_in_streak) {
     list.push({
       id: 'streak',
       chapterId: 'stargate',
-      label: 'Longest streak',
-      value: `${formatInteger(p.stargate.max_check_in_streak)} days`,
-      detail: p.stargate.most_active_weekday ? `Most active on ${p.stargate.most_active_weekday}` : 'Daily check-ins',
+      label: t('rewind.doc.defining.bestStreak'),
+      value: t('rewind.doc.defining.streakDays', { count: formatInteger(p.stargate.max_check_in_streak) }),
+      detail: p.stargate.most_active_weekday
+        ? t('rewind.doc.defining.mostActiveOn', { day: weekdayLabel(p.stargate.most_active_weekday) })
+        : t('rewind.doc.defining.dailyCheckins'),
     })
   }
   if (p.messager?.most_messaged_chat) {
     list.push({
       id: 'top-chat',
       chapterId: 'messager',
-      label: 'Favorite room',
+      label: t('rewind.doc.defining.topChat'),
       value: chatLabel(p.messager.most_messaged_chat.chat),
-      detail: `${formatInteger(p.messager.most_messaged_chat.message_counts)} messages`,
+      detail: t('rewind.doc.defining.messagesDetail', { count: formatInteger(p.messager.most_messaged_chat.message_counts) }),
     })
   }
   if (p.sphere?.total_post_count) {
     list.push({
       id: 'posts',
       chapterId: 'sphere',
-      label: 'Words shared',
-      value: `${formatInteger(p.sphere.total_post_count)} posts`,
-      detail: `${formatInteger(p.sphere.total_upvote_count ?? 0)} upvotes received`,
+      label: t('rewind.doc.defining.postsShared'),
+      value: t('rewind.doc.defining.postsDetail', { count: formatInteger(p.sphere.total_post_count) }),
+      detail: t('rewind.doc.defining.upvotesDetail', { count: formatInteger(p.sphere.total_upvote_count ?? 0) }),
     })
   }
   if (list.length < 4 && p.drive?.file_count) {
     list.push({
       id: 'drive',
       chapterId: 'drive',
-      label: 'Archived',
+      label: t('rewind.doc.defining.filesStored'),
       value: formatBytes(p.drive.total_bytes ?? 0),
-      detail: `${formatInteger(p.drive.file_count)} files uploaded`,
+      detail: t('rewind.doc.defining.filesDetail', { count: formatInteger(p.drive.file_count) }),
     })
   }
   return list.slice(0, 4)
@@ -1629,89 +1638,156 @@ function chapterStory(key: string): string {
       const m = p.pulsar
       if (!m) return ''
       const top = m.top_items?.[0]
-      const daysPart = m.days_active ? ` across ${formatInteger(m.days_active)} active days` : ''
-      const topPart = top ? `, with "${top.name}" leading the year at ${formatInteger(top.count)} plays` : ''
-      return `You spent ${formatDuration(m.total_seconds ?? 0)} listening and playing${daysPart}, tallying ${formatInteger(m.total_scrobbles ?? 0)} total scrobbles${topPart}.`
+      return t('rewind.doc.stories.pulsar', {
+        duration: formatDuration(m.total_seconds ?? 0),
+        days: m.days_active ? t('rewind.doc.stories.pulsarDays', { count: formatInteger(m.days_active) }) : '',
+        count: formatInteger(m.total_scrobbles ?? 0),
+        top: top
+          ? t('rewind.doc.stories.pulsarTop', { name: top.name, count: formatInteger(top.count) })
+          : '',
+      })
     }
     case 'sphere': {
       const s = p.sphere
       if (!s) return ''
-      const dayPart = s.most_productive_day
-        ? ` Your most inspired day landed on ${formatDateShort(s.most_productive_day.date)} with ${formatInteger(s.most_productive_day.post_count)} posts.`
-        : ''
-      return `You shared ${formatInteger(s.total_post_count ?? 0)} posts across Sphere and gathered ${formatInteger(s.total_upvote_count ?? 0)} upvotes from readers along the way.${dayPart}`
+      return t('rewind.doc.stories.posts', {
+        posts: formatInteger(s.total_post_count ?? 0),
+        upvotes: formatInteger(s.total_upvote_count ?? 0),
+        day: s.most_productive_day
+          ? t('rewind.doc.stories.postsDay', {
+              date: formatDateShort(s.most_productive_day.date),
+              count: formatInteger(s.most_productive_day.post_count),
+            })
+          : '',
+      })
     }
     case 'stargate': {
       const st = p.stargate
       if (!st) return ''
-      const parts: string[] = []
-      if (st.max_check_in_streak) parts.push(`held a ${formatInteger(st.max_check_in_streak)}-day check-in streak`)
-      if (st.most_active_weekday) parts.push(`showed up most consistently on ${st.most_active_weekday}s`)
-      if (st.latest_active_time) parts.push(`stayed awake on the network as late as ${st.latest_active_time}`)
-      return parts.length
-        ? `Your daily orbit had its own cadence: you ${parts.join(', ')}.`
-        : `A quiet look at the daily rhythm of your year on Solar.`
+      const clauses: string[] = []
+      if (st.max_check_in_streak) {
+        clauses.push(t('rewind.doc.stories.checkinsStreak', { count: formatInteger(st.max_check_in_streak) }))
+      }
+      if (st.most_active_weekday) {
+        clauses.push(t('rewind.doc.stories.checkinsWeekday', { day: weekdayLabel(st.most_active_weekday) }))
+      }
+      if (st.latest_active_time) {
+        clauses.push(t('rewind.doc.stories.checkinsLate', { time: st.latest_active_time }))
+      }
+      return clauses.length
+        ? t('rewind.doc.stories.checkins', { clauses: listJoin(clauses) })
+        : t('rewind.doc.stories.checkinsQuiet')
     }
     case 'messager': {
       const ms = p.messager
       if (!ms) return ''
-      const parts: string[] = []
+      const clauses: string[] = []
       if (ms.total_messages_sent) {
-        parts.push(`sent ${formatInteger(ms.total_messages_sent)} messages${ms.active_chats ? ` across ${formatInteger(ms.active_chats)} conversations` : ''}`)
+        const sentKey = ms.active_chats
+          ? ms.active_chats === 1
+            ? 'rewind.doc.stories.messagesSentOne'
+            : 'rewind.doc.stories.messagesSentMany'
+          : 'rewind.doc.stories.messagesSentSingle'
+        clauses.push(t(sentKey, {
+          count: formatInteger(ms.total_messages_sent),
+          chats: formatInteger(ms.active_chats ?? 0),
+        }))
       }
       if (ms.most_messaged_chat) {
-        parts.push(`spent the most time chatting in ${chatLabel(ms.most_messaged_chat.chat)} (${formatInteger(ms.most_messaged_chat.message_counts)} messages)`)
+        clauses.push(t('rewind.doc.stories.messagesTopChat', {
+          chat: chatLabel(ms.most_messaged_chat.chat),
+          count: formatInteger(ms.most_messaged_chat.message_counts),
+        }))
       }
       if (ms.most_called_chat) {
-        parts.push(`talked for ${formatDuration(ms.most_called_chat.duration)} in your longest call room`)
+        clauses.push(t('rewind.doc.stories.messagesLongestCall', {
+          chat: chatLabel(ms.most_called_chat.chat),
+          duration: formatDuration(ms.most_called_chat.duration),
+        }))
       }
-      return parts.length
-        ? `Between quick check-ins and late-night threads, you ${parts.join(', and ')}.`
-        : `Your conversations and calls across Messager this year.`
+      return clauses.length
+        ? t('rewind.doc.stories.messages', { clauses: listJoin(clauses) })
+        : t('rewind.doc.stories.messagesQuiet')
     }
     case 'persona': {
       const ai = p.persona
       if (!ai) return ''
-      return `You opened ${formatInteger(ai.conversations_started ?? 0)} conversations and traded ${formatInteger(ai.messages_sent ?? 0)} messages with Persona — exchanging roughly ${personaEstimatedWords.value} words of brainstorming, drafting, and answers.`
+      return t('rewind.doc.stories.assistant', {
+        conversations: formatInteger(ai.conversations_started ?? 0),
+        messages: formatInteger(ai.messages_sent ?? 0),
+        words: personaEstimatedWords.value,
+      })
     }
     case 'ideask': {
       const id = p.ideask
       if (!id) return ''
-      return `You checked off ${formatInteger(id.tasks_completed ?? 0)} tasks, wrote ${formatInteger(id.pages_created ?? 0)} pages, and left ${formatInteger(id.comments_written ?? 0)} comments as ideas moved from notes to finished work.`
+      return t('rewind.doc.stories.tasks', {
+        completed: formatInteger(id.tasks_completed ?? 0),
+        pages: formatInteger(id.pages_created ?? 0),
+        comments: formatInteger(id.comments_written ?? 0),
+      })
     }
     case 'drive': {
       const d = p.drive
       if (!d) return ''
-      const largestPart = d.largest_file?.name
-        ? ` The single heaviest upload was "${d.largest_file.name}" at ${formatBytes(d.largest_file.size)}.`
-        : ''
-      return `You tucked ${formatInteger(d.file_count ?? 0)} files into your Solar Drive totaling ${formatBytes(d.total_bytes ?? 0)}${driveAvgFileSize.value ? ` — averaging ${driveAvgFileSize.value} per file` : ''}.${largestPart}`
+      return t('rewind.doc.stories.files', {
+        files: formatInteger(d.file_count ?? 0),
+        bytes: formatBytes(d.total_bytes ?? 0),
+        avg: driveAvgFileSize.value
+          ? t('rewind.doc.stories.filesAvg', { size: driveAvgFileSize.value })
+          : '',
+        largest: d.largest_file?.name
+          ? t('rewind.doc.stories.filesLargest', {
+              name: d.largest_file.name,
+              size: formatBytes(d.largest_file.size),
+            })
+          : '',
+      })
     }
     case 'valve': {
       const v = p.valve
       if (!v) return ''
-      return `You started ${formatInteger(v.workspaces_owned ?? 0)} workspaces and joined ${formatInteger(v.workspaces_joined ?? 0)} more, building shared spaces for projects across the network.`
+      return t('rewind.doc.stories.workspaces', {
+        owned: formatInteger(v.workspaces_owned ?? 0),
+        joined: formatInteger(v.workspaces_joined ?? 0),
+      })
     }
     case 'flywheel': {
       const f = p.flywheel
       if (!f) return ''
-      return `Quietly keeping your data safe in the background, Flywheel synced ${formatInteger(f.revisions_uploaded ?? 0)} encrypted revisions across ${formatInteger(f.blobs_updated ?? 0)} vaults (${formatBytes(f.bytes_uploaded ?? 0)}).`
+      return t('rewind.doc.stories.backup', {
+        revisions: formatInteger(f.revisions_uploaded ?? 0),
+        vaults: formatInteger(f.blobs_updated ?? 0),
+        bytes: formatBytes(f.bytes_uploaded ?? 0),
+      })
     }
     case 'metoer': {
       const mt = p.metoer
       if (!mt) return ''
-      const topicPart = mt.top_topic ? `, led by "${mt.top_topic}"` : ''
-      return `The network sent ${formatInteger(mt.total_count ?? 0)} signals your way${topicPart} — and you caught up with ${metoerReadPct.value}% of them.`
+      return t('rewind.doc.stories.notifications', {
+        count: formatInteger(mt.total_count ?? 0),
+        topic: mt.top_topic
+          ? t('rewind.doc.stories.notificationsTopic', { topic: mt.top_topic })
+          : '',
+        pct: metoerReadPct.value,
+      })
     }
     case 'elecpostal': {
       const em = p.elecpostal
       if (!em) return ''
-      return `Through ElecPostal, you sent ${formatInteger(em.emails_sent ?? 0)} emails and received ${formatInteger(em.emails_received ?? 0)}, moving ${formatBytes(em.total_bytes ?? 0)} of correspondence.`
+      return t('rewind.doc.stories.mail', {
+        sent: formatInteger(em.emails_sent ?? 0),
+        received: formatInteger(em.emails_received ?? 0),
+        bytes: formatBytes(em.total_bytes ?? 0),
+      })
     }
     case 'express': {
       const ex = p.express
       if (!ex) return ''
-      return `You contributed ${formatInteger(ex.reviews_written ?? 0)} reviews and created ${formatInteger(ex.upload_keys_created ?? 0)} upload keys across the Solar Marketplace.`
+      return t('rewind.doc.stories.marketplace', {
+        reviews: formatInteger(ex.reviews_written ?? 0),
+        keys: formatInteger(ex.upload_keys_created ?? 0),
+      })
     }
     default:
       return ''
@@ -1796,8 +1872,6 @@ const sphereUpvotesPerPost = computed(() => {
   return (upvotes / posts).toFixed(1)
 })
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
 const sphereMonthlyPosts = computed(() => {
   const raw = payloads.value.sphere?.monthly_posts ?? []
   if (!raw.length) return []
@@ -1805,7 +1879,7 @@ const sphereMonthlyPosts = computed(() => {
   return raw.map((m) => {
     const [, mm] = m.month.split('-')
     const idx = Number(mm) - 1
-    const shortLabel = MONTH_NAMES[idx] ?? m.month
+    const shortLabel = monthShortLabel(idx, m.month)
     return {
       ...m,
       shortLabel,
@@ -1847,11 +1921,11 @@ const rhythmPersona = computed(() => {
   const time = st.latest_active_time?.trim()
   if (time) {
     const hour = Number(time.split(':')[0])
-    if (Number.isFinite(hour) && hour >= 0 && hour < 5) return 'Midnight stargazer'
-    if (Number.isFinite(hour) && hour >= 22) return 'Late-evening owl'
+    if (Number.isFinite(hour) && hour >= 0 && hour < 5) return t('rewind.doc.rhythm.upLate')
+    if (Number.isFinite(hour) && hour >= 22) return t('rewind.doc.rhythm.nightOwl')
   }
-  if ((st.max_check_in_streak ?? 0) >= 30) return 'Unbroken orbit'
-  if ((st.max_check_in_streak ?? 0) >= 10) return 'Steady rhythm'
+  const streak = st.max_check_in_streak ?? 0
+  if (streak >= 10) return t('rewind.doc.rhythm.streak', { count: formatInteger(streak) })
   return ''
 })
 
@@ -1941,6 +2015,33 @@ function clampRatio(val: number): number {
   return Math.max(0, Math.min(1, normalized))
 }
 
+function listJoin(parts: string[]): string {
+  return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(parts)
+}
+
+function weekdayLabel(raw?: string | null): string {
+  const normalized = raw?.trim().toLowerCase() ?? ''
+  if (!normalized) return ''
+  const day = WEEKDAYS.find((d) => normalized === d.full.toLowerCase() || normalized.startsWith(d.short.toLowerCase()))
+  return day ? t(`rewind.doc.weekdaysLong.${day.full.toLowerCase()}`) : (raw ?? '')
+}
+
+function mediaDomainLabel(key: string): string {
+  const path = `pulsar.domains.${key}`
+  return te(path) ? t(path) : key
+}
+
+function fileTypeLabel(category: string): string {
+  const path = `rewind.fileTypes.${category.toLowerCase()}`
+  return te(path) ? t(path) : category
+}
+
+function monthShortLabel(idx: number, fallback: string): string {
+  if (idx < 0 || idx > 11) return fallback
+  return new Intl.DateTimeFormat(locale.value, { month: 'short', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2026, idx, 1)))
+}
+
 function isMatchingWeekday(day: { short: string; full: string }, target: string): boolean {
   const normalized = target.trim().toLowerCase()
   return normalized === day.full.toLowerCase() || normalized.startsWith(day.short.toLowerCase())
@@ -1950,16 +2051,22 @@ function formatDateShort(raw: string): string {
   const clean = raw.slice(0, 10)
   const parts = clean.split('-')
   if (parts.length !== 3) return raw
+  const year = Number(parts[0])
   const monthIdx = Number(parts[1]) - 1
   const day = Number(parts[2])
   if (monthIdx < 0 || monthIdx > 11 || !Number.isFinite(day)) return clean
-  return `${MONTH_NAMES[monthIdx]} ${day}`
+  const date = new Date(Date.UTC(year, monthIdx, day))
+  if (Number.isNaN(date.getTime())) return clean
+  return new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+    .format(date)
 }
 
 function chatLabel(chat?: { id: string; name?: string | null } | null): string {
   const name = chat?.name?.trim()
   if (name) return name
-  return chat?.id ? `Chat ${chat.id.slice(0, 8)}` : 'Unnamed chat'
+  return chat?.id
+    ? t('rewind.doc.chatFallback', { id: chat.id.slice(0, 8) })
+    : t('rewind.doc.chatUnnamed')
 }
 
 function partnerLabel(partner: {
@@ -1967,7 +2074,7 @@ function partnerLabel(partner: {
   username?: string | null
   nick?: string | null
 }): string {
-  return partner.nick?.trim() || partner.username?.trim() || `User ${partner.account_id.slice(0, 8)}`
+  return partner.nick?.trim() || partner.username?.trim() || t('rewind.doc.userFallback', { id: partner.account_id.slice(0, 8) })
 }
 
 function formatInteger(value: number): string {
@@ -1979,9 +2086,9 @@ function formatDuration(seconds: number): string {
   const minutes = Math.floor((seconds % 3600) / 60)
   if (hours >= 24) {
     const days = Math.floor(hours / 24)
-    return `${days}d ${hours % 24}h`
+    return t('rewind.doc.duration.daysHours', { days, hours: hours % 24 })
   }
-  return `${hours}h ${minutes}m`
+  return t('rewind.doc.duration.hoursMinutes', { hours, minutes })
 }
 
 function formatBytes(bytes: number): string {

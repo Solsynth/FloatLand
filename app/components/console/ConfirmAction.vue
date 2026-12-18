@@ -17,6 +17,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -49,7 +50,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
           :disabled="props.busy"
           @click="emit('cancel')"
         >
-          Cancel
+          {{ t('common.cancel') }}
         </button>
         <button
           type="button"

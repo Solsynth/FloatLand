@@ -16,7 +16,7 @@
               :file="attachment.cloudFile ?? undefined"
               :src="attachment.preview ?? undefined"
               class="w-full h-full object-cover"
-              alt="Attachment preview"
+              :alt="t('compose.attachmentPreview')"
             />
             <div v-else class="w-full h-full flex items-center justify-center">
               <IconImage class="w-8 h-8 text-base-content/30" />
@@ -32,16 +32,16 @@
 
             <!-- Hover Actions -->
             <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-              <button v-if="index > 0" class="btn btn-circle btn-sm btn-ghost text-white" title="Move left" @click="$emit('move', index, 'up')">
+              <button v-if="index > 0" class="btn btn-circle btn-sm btn-ghost text-white" :title="t('compose.moveLeft')" @click="$emit('move', index, 'up')">
                 <IconArrowLeft class="w-4 h-4" />
               </button>
-              <button class="btn btn-circle btn-sm btn-ghost text-white" title="Insert into content" @click="$emit('insert', attachment.id)">
+              <button class="btn btn-circle btn-sm btn-ghost text-white" :title="t('compose.insertIntoContent')" @click="$emit('insert', attachment.id)">
                 <IconText class="w-4 h-4" />
               </button>
-              <button class="btn btn-circle btn-sm btn-ghost text-error" title="Remove" @click="$emit('remove', attachment.id)">
+              <button class="btn btn-circle btn-sm btn-ghost text-error" :title="t('common.remove')" @click="$emit('remove', attachment.id)">
                 <IconTrash2 class="w-4 h-4" />
               </button>
-              <button v-if="index < attachments.length - 1" class="btn btn-circle btn-sm btn-ghost text-white" title="Move right" @click="$emit('move', index, 'down')">
+              <button v-if="index < attachments.length - 1" class="btn btn-circle btn-sm btn-ghost text-white" :title="t('compose.moveRight')" @click="$emit('move', index, 'down')">
                 <IconArrowRight class="w-4 h-4" />
               </button>
             </div>
@@ -175,6 +175,7 @@ interface Props {
   attachments: ComposeAttachment[];
 }
 
+const { t } = useI18n();
 const props = defineProps<Props>();
 
 defineEmits<{
@@ -220,7 +221,7 @@ function getPreviewUrl(attachment: ComposeAttachment): string | undefined {
 }
 
 function getFileName(attachment: ComposeAttachment): string {
-  return attachment.cloudFile?.name || attachment.file.name || "Unnamed file";
+  return attachment.cloudFile?.name || attachment.file.name || t("compose.unnamedFile");
 }
 
 function formatFileSize(bytes: number): string {

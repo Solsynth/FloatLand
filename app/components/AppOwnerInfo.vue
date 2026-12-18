@@ -4,7 +4,7 @@
 		class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
 	>
 		<template v-if="publisher">
-			<span class="text-base-content/50">by</span>
+			<span class="text-base-content/50">{{ t('common.by') }}</span>
 			<span class="flex items-center gap-1.5">
 				<span
 					class="w-4 h-4 overflow-hidden rounded-full bg-base-200 flex items-center justify-center flex-shrink-0"
@@ -34,7 +34,7 @@
 				class="w-3.5 h-3.5 flex-shrink-0"
 				:style="{ color: verificationColor, fill: verificationColor, stroke: verificationColor }"
 			/>
-			{{ verification.title || 'Verified' }}
+			{{ verification.title || t('publisher.verified') }}
 		</span>
 
 		<a
@@ -67,6 +67,8 @@ const props = defineProps<{
 	verification?: VerificationMark | null;
 	homePage?: string | null;
 }>();
+
+const { t } = useI18n();
 
 // Verification marks are indexed by `type` (VerificationMarkType), matching the
 // account badge mapping in AccountName.vue.
@@ -103,7 +105,7 @@ const verificationColor = computed(() => {
 const verificationTooltip = computed(() => {
 	const mark = props.verification;
 	if (!mark) return '';
-	const title = mark.title || 'Verified';
+	const title = mark.title || t('publisher.verified');
 	return mark.description ? `${title}\n${mark.description}` : title;
 });
 

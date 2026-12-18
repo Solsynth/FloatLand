@@ -3,10 +3,10 @@
         <div class="card-body p-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-base-content/70">
-                    Activity
+                    {{ t('heatmap.title') }}
                 </h3>
                 <div class="flex items-center gap-2 text-xs text-base-content/50">
-                    <span>Less</span>
+                    <span>{{ t('heatmap.less') }}</span>
                     <div class="flex gap-0.5">
                         <div
                             v-for="level in 5"
@@ -15,7 +15,7 @@
                             :class="getLevelClass(level - 1)"
                         />
                     </div>
-                    <span>More</span>
+                    <span>{{ t('heatmap.more') }}</span>
                 </div>
             </div>
 
@@ -61,14 +61,14 @@
             </div>
 
             <div v-else class="py-4 text-center text-sm text-base-content/50">
-                No activity data available
+                {{ t('heatmap.noData') }}
             </div>
 
             <div
                 v-if="totalContributions > 0"
                 class="mt-3 flex items-center gap-4 text-xs text-base-content/60"
             >
-                <span>{{ totalContributions.toLocaleString() }} contributions in the last year</span>
+                <span>{{ t('heatmap.contributions', { count: totalContributions.toLocaleString() }) }}</span>
             </div>
         </div>
     </div>
@@ -83,6 +83,8 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const { t, locale } = useI18n();
 
 interface DayData {
     date: Date;
@@ -150,7 +152,7 @@ const monthLabels = computed<MonthLabel[]>(() => {
             const month = firstDay.date.getMonth();
             if (month !== lastMonth) {
                 labels.push({
-                    label: firstDay.date.toLocaleString("default", { month: "short" }),
+                    label: firstDay.date.toLocaleString(locale.value, { month: "short" }),
                     weekIndex: weekIdx,
                 });
                 lastMonth = month;
@@ -193,12 +195,12 @@ function getLevelClass(level: number): string {
 }
 
 function formatTooltip(day: DayData): string {
-    const dateStr = day.date.toLocaleDateString("en-US", {
+    const dateStr = day.date.toLocaleDateString(locale.value, {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric",
     });
-    return `${day.count} contributions on ${dateStr}`;
+    return t('heatmap.contributionsTooltip', { count: day.count, date: dateStr });
 }
 </script>

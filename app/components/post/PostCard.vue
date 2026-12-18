@@ -183,7 +183,7 @@
         <div ref="menuWrapper" class="relative shrink-0">
           <button
             class="btn btn-quiet btn-xs px-1.5 text-faint hover:text-base-content"
-            aria-label="Post options"
+            :aria-label="t('post.options')"
             @click.stop="showMenu = !showMenu"
           >
             <IconMoreHorizontal class="size-4" />

@@ -1,7 +1,7 @@
 <template>
   <NuxtLayout name="app">
     <div class="page-measure">
-      <PageHeader title="Tags" description="Every tag in use on the network, most used first." />
+      <PageHeader :title="t('tags.title')" :description="t('tags.description')" />
 
       <div class="min-w-0">
         <ConsolePanel :title="t('tags.title')" :note="isLoading ? undefined : String(tags.length)">
@@ -45,11 +45,11 @@ import { fetchTags, type PostTag } from "~/utils/api";
 
 const { t } = useI18n();
 
-defineOgImage("UniOgImage", { title: "Tags", description: "Browse tags on Solar Network." });
+defineOgImage("UniOgImage", { title: t("tags.seoTitle"), description: t("tags.seoDescription") });
 
 useSolarSeo({
-  title: "Tags",
-  description: "Browse tags on Solar Network.",
+  title: t("tags.seoTitle"),
+  description: t("tags.seoDescription"),
 });
 
 const tags = ref<PostTag[]>([]);

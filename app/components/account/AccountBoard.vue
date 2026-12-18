@@ -62,7 +62,7 @@
           <template v-if="widgetKey(item) === 'badges'">
             <div class="mb-3 flex items-center gap-2">
               <IconStars class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Badges</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.badges') }}</h3>
               <span
                 v-if="showCount(item) && (account.badges?.length || 0) > 0"
                 class="chip chip-active !px-2 !py-0.5 !text-[11px]"
@@ -84,14 +84,14 @@
                 />
               </div>
             </div>
-            <p v-else class="text-xs text-faint">No badges yet</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.noBadges') }}</p>
           </template>
 
           <!-- Bio -->
           <template v-else-if="widgetKey(item) === 'bio'">
             <div class="mb-2.5 flex items-center gap-2">
               <IconFileText class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Bio</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.bio') }}</h3>
             </div>
             <div
               v-if="bioHtml"
@@ -99,14 +99,14 @@
               v-html="bioHtml"
               @click="onMarkdownClick"
             />
-            <p v-else class="text-xs text-faint">No bio yet</p>
+            <p v-else class="text-xs text-faint">{{ t('account.noBio') }}</p>
           </template>
 
           <!-- Links -->
           <template v-else-if="widgetKey(item) === 'links'">
             <div class="mb-3 flex items-center gap-2">
               <IconLink class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Links</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.links') }}</h3>
             </div>
             <div v-if="account.profile?.links?.length" class="space-y-1.5">
               <a
@@ -123,7 +123,7 @@
                 />
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-xs font-semibold capitalize text-base-content">
-                    {{ link.name || link.label || "Link" }}
+                    {{ link.name || link.label || t('common.link') }}
                   </p>
                   <p class="truncate text-2xs text-faint">
                     {{ displayHost(link.url) }}
@@ -132,14 +132,14 @@
                 <IconArrowUpRight class="size-3.5 shrink-0 text-faint" />
               </a>
             </div>
-            <p v-else class="text-xs text-faint">No links</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.noLinks') }}</p>
           </template>
 
           <!-- Notable days -->
           <template v-else-if="widgetKey(item) === 'notable_days'">
             <div class="mb-3 flex items-center gap-2">
               <IconCalendar class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Notable Days</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.board.notableDays') }}</h3>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <span
@@ -147,7 +147,7 @@
                 class="chip !bg-base-100/80 text-xs text-base-content"
               >
                 <IconCalendarDays class="size-3.5 text-faint" />
-                Joined {{ formatDateShort(account.createdAt) }}
+                {{ t('account.board.joinedOn', { date: formatDateShort(account.createdAt) }) }}
               </span>
               <template
                 v-if="
@@ -165,7 +165,7 @@
                   class="chip !bg-base-100/80 text-xs text-base-content"
                 >
                   <IconTimer class="size-3.5 text-faint" />
-                  {{ getAge(account.profile.birthday) }} yrs
+                  {{ t('account.board.ageChip', { count: getAge(account.profile.birthday) }) }}
                 </span>
               </template>
               <span
@@ -188,7 +188,7 @@
           <template v-else-if="widgetKey(item) === 'social_credits'">
             <div class="mb-3 flex items-center gap-2">
               <IconUsers class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Social Credits</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.board.socialCredits') }}</h3>
             </div>
             <div class="flex items-center gap-3.5">
               <div
@@ -219,7 +219,7 @@
           <template v-else-if="widgetKey(item) === 'leveling'">
             <div class="mb-3 flex items-center gap-2">
               <IconTrendingUp class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Leveling</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.board.leveling') }}</h3>
             </div>
             <div class="flex items-center gap-3.5">
               <div
@@ -231,7 +231,7 @@
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-xs font-semibold text-base-content">
-                  Level {{ account.profile?.level ?? 0 }}
+                  {{ t('account.board.level', { n: account.profile?.level ?? 0 }) }}
                 </p>
                 <progress
                   class="progress progress-primary mt-1.5 h-1.5 w-full"
@@ -239,7 +239,7 @@
                   max="100"
                 />
                 <p class="mono-id mt-1">
-                  {{ formatExp(account.profile?.experience ?? 0) }} XP
+                  {{ t('account.board.xp', { amount: formatExp(account.profile?.experience ?? 0) }) }}
                 </p>
               </div>
             </div>
@@ -249,11 +249,11 @@
           <template v-else-if="widgetKey(item) === 'verification'">
             <div class="mb-3 flex items-center gap-2">
               <IconShieldCheck class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Verification</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.verified') }}</h3>
             </div>
             <div v-if="account.profile?.verification" class="space-y-1">
               <p class="text-sm font-semibold text-base-content">
-                {{ account.profile.verification.title || "Verified" }}
+                {{ account.profile.verification.title || t('account.verified') }}
               </p>
               <p
                 v-if="account.profile.verification.description"
@@ -265,17 +265,17 @@
                 v-if="account.profile.verification.verifiedBy"
                 class="text-2xs text-faint"
               >
-                Verified by {{ account.profile.verification.verifiedBy }}
+                {{ t('account.verifiedBy') }} {{ account.profile.verification.verifiedBy }}
               </p>
             </div>
-            <p v-else class="text-xs text-faint">Not verified</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.notVerified') }}</p>
           </template>
 
           <!-- Contacts -->
           <template v-else-if="widgetKey(item) === 'contacts'">
             <div class="mb-3 flex items-center gap-2">
               <IconContact class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Contact Methods</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.contactMethods') }}</h3>
             </div>
             <div v-if="publicContacts.length" class="space-y-1.5">
               <a
@@ -299,24 +299,24 @@
                   <p class="text-2xs text-faint">
                     {{
                       contact.type === 0
-                        ? "Email"
+                        ? t("account.email")
                         : contact.type === 1
-                          ? "Phone"
-                          : "Address"
+                          ? t("account.phone")
+                          : t("account.address")
                     }}
                   </p>
                 </div>
                 <IconChevronRight class="size-4 shrink-0 text-faint" />
               </a>
             </div>
-            <p v-else class="text-xs text-faint">No public contacts</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.noContacts') }}</p>
           </template>
 
           <!-- Connections -->
           <template v-else-if="widgetKey(item) === 'connections'">
             <div class="mb-3 flex items-center gap-2">
               <IconLink class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Connections</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.board.connections') }}</h3>
             </div>
             <div v-if="connectionsLoading" class="py-2">
               <span class="loading loading-spinner loading-xs" />
@@ -351,14 +351,14 @@
                 />
               </component>
             </div>
-            <p v-else class="text-xs text-faint">No connections</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.noConnections') }}</p>
           </template>
 
           <!-- Publishers -->
           <template v-else-if="widgetKey(item) === 'publishers'">
             <div class="mb-3 flex items-center gap-2">
               <IconBot class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Publishers</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.publishers') }}</h3>
             </div>
             <div v-if="publishers.length" class="space-y-1.5">
               <NuxtLink
@@ -391,14 +391,14 @@
                 <IconArrowUpRight class="size-3.5 shrink-0 text-faint" />
               </NuxtLink>
             </div>
-            <p v-else class="text-xs text-faint">No publishers</p>
+            <p v-else class="text-xs text-faint">{{ t('account.board.noPublishers') }}</p>
           </template>
 
           <!-- Activity presence -->
           <template v-else-if="widgetKey(item) === 'activity'">
             <div class="mb-3 flex items-center gap-2">
               <IconRadio class="size-4 text-primary" />
-              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">Activity</h3>
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-dim">{{ t('account.tabActivity') }}</h3>
             </div>
             <ActivityPresence :account="account" show-last-seen />
           </template>
@@ -415,7 +415,7 @@
           <template v-else>
             <div class="flex items-center gap-2 text-xs text-error">
               <IconHelpCircle class="size-4" />
-              Unknown widget: {{ widgetKey(item) }}
+              {{ t('account.board.unknownWidget', { key: widgetKey(item) }) }}
             </div>
           </template>
         </div>
@@ -449,6 +449,8 @@ const props = defineProps<{
   publishers?: Publisher[];
   badgeManifest?: Record<string, BadgeManifestEntry> | null;
 }>();
+
+const { t, locale } = useI18n();
 
 const publishers = computed(() => props.publishers ?? []);
 const badgeManifest = computed(() => props.badgeManifest ?? null);
@@ -582,8 +584,12 @@ function displayHost(url: string) {
 }
 
 function formatDateShort(dateStr?: string | null) {
-  if (!dateStr) return "Unknown";
-  return new Date(dateStr).toLocaleDateString("en-CA"); // yyyy-mm-dd
+  if (!dateStr) return t("common.unknown");
+  return new Date(dateStr).toLocaleDateString(locale.value, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function getAge(birthday: string) {
@@ -602,15 +608,15 @@ function getAge(birthday: string) {
 function getCreditsLevelLabel(level?: number) {
   switch (level) {
     case -1:
-      return "Poor";
+      return t("account.board.creditsPoor");
     case 0:
-      return "Normal";
+      return t("account.board.creditsNormal");
     case 1:
-      return "Good";
+      return t("account.board.creditsGood");
     case 2:
-      return "Excellent";
+      return t("account.board.creditsExcellent");
     default:
-      return "Unknown";
+      return t("account.board.creditsUnknown");
   }
 }
 
@@ -664,7 +670,7 @@ function updateTimezone() {
     return;
   }
   try {
-    currentTimeInTz.value = new Intl.DateTimeFormat("en-US", {
+    currentTimeInTz.value = new Intl.DateTimeFormat(locale.value, {
       timeZone: tz,
       hour: "2-digit",
       minute: "2-digit",

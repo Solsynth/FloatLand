@@ -11,6 +11,8 @@
 <script setup lang="ts">
 import type { SnAccount } from "~/types/auth";
 
+const { t, locale } = useI18n();
+
 interface Props {
     account: SnAccount;
     showLastSeen?: boolean;
@@ -62,14 +64,14 @@ const textClass = computed(() => {
 const statusText = computed(() => {
     switch (status.value) {
         case "online":
-            return "Online";
+            return t("presence.online");
         case "away":
-            return "Away";
+            return t("presence.away");
         case "busy":
-            return "Do not disturb";
+            return t("presence.doNotDisturb");
         case "offline":
         default:
-            return "Offline";
+            return t("presence.offline");
     }
 });
 
@@ -82,10 +84,10 @@ const lastSeenText = computed(() => {
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
 
-    if (minutes < 1) return "just now";
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7) return `${days}d ago`;
-    return lastSeen.value.toLocaleDateString();
+    if (minutes < 1) return t("presence.justNow");
+    if (minutes < 60) return t("presence.minutesAgo", { count: minutes });
+    if (hours < 24) return t("presence.hoursAgo", { count: hours });
+    if (days < 7) return t("presence.daysAgo", { count: days });
+    return lastSeen.value.toLocaleDateString(locale.value);
 });
 </script>

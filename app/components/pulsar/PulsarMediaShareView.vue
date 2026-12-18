@@ -14,14 +14,14 @@
         >
           <IconMusic class="size-6" aria-hidden="true" />
         </div>
-        <h1 class="title text-lg text-base-content">Media not found</h1>
+        <h1 class="title text-lg text-base-content">{{ t('pulsar.mediaShare.notFoundTitle') }}</h1>
         <p class="voice text-sm">
-          We couldn't resolve metadata for this share link.
+          {{ t('pulsar.mediaShare.notFoundDesc') }}
         </p>
         <div class="pt-2">
           <NuxtLink to="/" class="btn btn-sm bg-base-100 text-base-content hover:bg-base-200 gap-1.5">
             <IconArrowLeft class="size-4" aria-hidden="true" />
-            <span>Back to Home</span>
+            <span>{{ t('pulsar.mediaShare.backHome') }}</span>
           </NuxtLink>
         </div>
       </section>
@@ -58,7 +58,7 @@
                 type="button"
                 class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65"
                 :disabled="refreshing"
-                aria-label="Refresh media details"
+                :aria-label="t('pulsar.mediaShare.refreshAria')"
                 @click="refreshAll"
               >
                 <IconRefreshCw
@@ -70,12 +70,12 @@
               <button
                 type="button"
                 class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65 gap-1.5"
-                aria-label="Share this media"
+                :aria-label="t('pulsar.mediaShare.shareAria')"
                 @click="sharePage"
               >
                 <IconCheck v-if="copiedLink" class="size-3.5 text-success" aria-hidden="true" />
                 <IconShare2 v-else class="size-3.5" aria-hidden="true" />
-                <span class="hidden sm:inline">{{ copiedLink ? "Copied" : "Share" }}</span>
+                <span class="hidden sm:inline">{{ copiedLink ? t('pulsar.mediaShare.copied') : t('pulsar.mediaShare.share') }}</span>
               </button>
             </div>
           </div>
@@ -112,7 +112,7 @@
                     class="chip !bg-success/15 !px-2.5 !py-1 text-2xs font-semibold text-success"
                   >
                     <span class="dot dot-live bg-success" aria-hidden="true" />
-                    <span>{{ media.active_listener_count }} active now</span>
+                    <span>{{ t('pulsar.mediaShare.activeNowCount', { count: media.active_listener_count }) }}</span>
                   </span>
                 </div>
 
@@ -167,7 +167,7 @@
                   {{ Number(media.scrobble_count || 0).toLocaleString() }}
                 </div>
                 <div class="mt-0.5 text-xs text-faint">
-                  Scrobbles
+                  {{ t('pulsar.mediaShare.plays') }}
                 </div>
               </div>
 
@@ -176,7 +176,7 @@
                   {{ formatRuntime(media.duration_seconds) }}
                 </div>
                 <div class="mt-0.5 text-xs text-faint">
-                  Duration
+                  {{ t('pulsar.mediaShare.duration') }}
                 </div>
               </div>
 
@@ -185,7 +185,7 @@
                   {{ media.release_date }}
                 </div>
                 <div class="mt-0.5 text-xs text-faint">
-                  Released
+                  {{ t('pulsar.mediaShare.released') }}
                 </div>
               </div>
 
@@ -195,7 +195,7 @@
                   <span>{{ averageRating }}</span>
                 </div>
                 <div class="mt-0.5 text-xs text-faint">
-                  {{ ratingCount }} {{ ratingCount === 1 ? "rating" : "ratings" }}
+                  {{ t(ratingCount === 1 ? 'pulsar.mediaShare.ratingOne' : 'pulsar.mediaShare.ratingMany', { count: ratingCount }) }}
                 </div>
               </div>
               <div v-else-if="media.active_listener_count > 0" class="rounded-control bg-base-100/80 px-4 py-3">
@@ -203,7 +203,7 @@
                   {{ media.active_listener_count }}
                 </div>
                 <div class="mt-0.5 text-xs text-faint">
-                  Active now
+                  {{ t('pulsar.mediaShare.activeNow') }}
                 </div>
               </div>
             </div>
@@ -218,11 +218,11 @@
                 {{ workLinksHeading }}
               </h2>
               <p class="mt-0.5 text-xs text-dim">
-                Open this {{ domainLabel(media.domain).toLowerCase() }} across external platforms and catalogs.
+                {{ t('pulsar.mediaShare.openDesc') }}
               </p>
             </div>
             <span v-if="hasDirectExternalLinks" class="mono-id">
-              {{ directLinkCount }} direct
+              {{ t('pulsar.mediaShare.directCount', { count: directLinkCount }) }}
             </span>
           </div>
 
@@ -233,7 +233,7 @@
               :href="link.url"
               target="_blank"
               rel="noopener noreferrer"
-              :title="link.direct ? `Open on ${link.label}` : `Search on ${link.label}`"
+              :title="link.direct ? t('pulsar.mediaShare.openOn', { label: link.label }) : t('pulsar.mediaShare.searchOn', { label: link.label })"
               class="btn btn-sm h-9 rounded-control px-3.5 gap-2 transition-colors"
               :class="
                 link.direct
@@ -265,9 +265,9 @@
               <div class="flex items-center justify-between gap-2">
                 <h2 class="title flex items-center gap-2 text-sm text-base-content">
                   <IconListMusic class="size-4 text-primary" aria-hidden="true" />
-                  <span>Tracklist</span>
+                  <span>{{ t('pulsar.mediaShare.tracklist') }}</span>
                 </h2>
-                <span class="mono-id">{{ media.tracks.length }} tracks</span>
+                <span class="mono-id">{{ t('pulsar.mediaShare.trackCount', { count: media.tracks.length }) }}</span>
               </div>
 
               <div class="space-y-1.5">
@@ -329,10 +329,10 @@
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 class="title text-sm text-base-content">
-                    Your activity
+                    {{ t('pulsar.mediaShare.yourActivity') }}
                   </h2>
                   <p class="mt-0.5 text-xs text-dim">
-                    Track, rate and review this work without leaving the page.
+                    {{ t('pulsar.mediaShare.yourActivityDesc') }}
                   </p>
                 </div>
                 <span
@@ -348,7 +348,7 @@
               <!-- Status selector -->
               <div class="space-y-2">
                 <div class="text-xs font-semibold text-dim">
-                  Status
+                  {{ t('pulsar.mediaShare.status') }}
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button
@@ -376,7 +376,7 @@
               <div class="space-y-2">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-semibold text-dim">
-                    Rating
+                    {{ t('pulsar.mediaShare.rating') }}
                   </span>
                   <span
                     v-if="myRating !== null"
@@ -398,7 +398,7 @@
                         : 'bg-base-100 text-dim hover:bg-base-200 hover:text-base-content'
                     "
                     :aria-pressed="myRating === score"
-                    :aria-label="`Rate ${score} out of 10`"
+                    :aria-label="t('pulsar.mediaShare.rateAria', { score })"
                     @click="selectRating(score)"
                   >
                     {{ score }}
@@ -411,7 +411,7 @@
                 <textarea
                   v-model="myBody"
                   rows="3"
-                  placeholder="Share your thoughts..."
+                  :placeholder="t('pulsar.mediaShare.reviewPlaceholder')"
                   class="textarea w-full rounded-control bg-base-100 p-3.5 text-sm leading-relaxed"
                 />
 
@@ -432,10 +432,10 @@
                     @click="removeMyReview"
                   >
                     <IconTrash2 class="size-3.5" aria-hidden="true" />
-                    <span>Delete review</span>
+                    <span>{{ t('pulsar.mediaShare.deleteReview') }}</span>
                   </button>
                   <span v-else class="text-2xs text-faint">
-                    Reviews are public and shown below.
+                    {{ t('pulsar.mediaShare.reviewsPublic') }}
                   </span>
 
                   <button
@@ -445,7 +445,7 @@
                     @click="submitReview"
                   >
                     <IconLoader v-if="savingReview" class="size-3.5 animate-spin" aria-hidden="true" />
-                    <span>{{ myReview ? "Update review" : "Save review" }}</span>
+                    <span>{{ myReview ? t('pulsar.mediaShare.updateReview') : t('pulsar.mediaShare.saveReview') }}</span>
                   </button>
                 </div>
               </div>
@@ -461,7 +461,7 @@
                 >
                   <IconLoader v-if="savingFavourite" class="size-4 animate-spin" aria-hidden="true" />
                   <IconHeart v-else class="size-4" :class="{ 'fill-current': isFavourited }" aria-hidden="true" />
-                  <span>{{ isFavourited ? "Favourited" : "Favourite" }}</span>
+                  <span>{{ isFavourited ? t('pulsar.mediaShare.favourited') : t('pulsar.mediaShare.favourite') }}</span>
                 </button>
 
                 <div v-if="collections.length" class="flex flex-wrap items-center gap-2">
@@ -469,7 +469,7 @@
                     v-model="selectedCollection"
                     class="select select-sm rounded-chip bg-raised"
                   >
-                    <option value="" disabled>Add to collection...</option>
+                    <option value="" disabled>{{ t('pulsar.mediaShare.addToCollection') }}</option>
                     <option v-for="col in collections" :key="col.id" :value="col.id">
                       {{ col.name }}
                     </option>
@@ -482,7 +482,7 @@
                   >
                     <IconLoader v-if="savingCollection" class="size-3.5 animate-spin" aria-hidden="true" />
                     <IconPlus v-else class="size-3.5" aria-hidden="true" />
-                    <span>Add</span>
+                    <span>{{ t('pulsar.mediaShare.add') }}</span>
                   </button>
                 </div>
 
@@ -498,18 +498,18 @@
                 <div>
                   <h2 class="title flex items-center gap-2 text-sm text-base-content">
                     <IconMessageCircle class="size-4 text-primary" aria-hidden="true" />
-                    <span>Reviews &amp; ratings</span>
+                    <span>{{ t('pulsar.mediaShare.reviewsRatings') }}</span>
                   </h2>
                   <p class="mt-0.5 text-xs text-dim">
-                    {{ reviewTotal }} {{ reviewTotal === 1 ? "review" : "reviews" }}
+                    {{ t(reviewTotal === 1 ? 'pulsar.mediaShare.reviewOne' : 'pulsar.mediaShare.reviewMany', { count: reviewTotal }) }}
                     <span v-if="averageRating !== null">
-                      · Average
+                      · {{ t('pulsar.mediaShare.average') }}
                       <strong class="font-mono text-base-content">{{ averageRating }}/10</strong>
                     </span>
                   </p>
                 </div>
                 <span v-if="!isAuthenticated" class="chip !bg-base-100 text-xs text-dim">
-                  Sign in to rate &amp; review
+                  {{ t('pulsar.mediaShare.signInToReview') }}
                 </span>
               </div>
 
@@ -547,7 +547,7 @@
                           v-if="isMyReview(rev)"
                           class="rounded-chip bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
                         >
-                          You
+                          {{ t('pulsar.mediaShare.you') }}
                         </span>
                       </div>
                       <span class="text-[11px] text-faint">
@@ -577,7 +577,7 @@
                 v-else
                 class="rounded-control bg-base-100/70 px-4 py-6 text-center text-xs text-dim"
               >
-                No reviews yet. Be the first to share what you think.
+                {{ t('pulsar.mediaShare.noReviews') }}
               </div>
             </section>
           </div>
@@ -588,9 +588,9 @@
             <section v-if="catalogId" class="plate space-y-4 p-5">
               <div class="flex items-baseline justify-between gap-2">
                 <h2 class="title text-sm text-base-content">
-                  Community overview
+                  {{ t('pulsar.mediaShare.communityOverview') }}
                 </h2>
-                <span class="mono-id">{{ reviewTotal }} reviews</span>
+                <span class="mono-id">{{ t(reviewTotal === 1 ? 'pulsar.mediaShare.reviewOne' : 'pulsar.mediaShare.reviewMany', { count: reviewTotal }) }}</span>
               </div>
 
               <!-- Score & histogram inside a nested tonal well -->
@@ -602,9 +602,9 @@
                   <div>
                     <div class="flex items-center gap-1 text-amber-500 dark:text-amber-400">
                       <IconStar class="size-4 fill-current" aria-hidden="true" />
-                      <span class="text-xs font-semibold">{{ ratingCount }} ratings</span>
+                      <span class="text-xs font-semibold">{{ t(ratingCount === 1 ? 'pulsar.mediaShare.ratingOne' : 'pulsar.mediaShare.ratingMany', { count: ratingCount }) }}</span>
                     </div>
-                    <div class="mono-id mt-0.5">out of 10</div>
+                    <div class="mono-id mt-0.5">{{ t('pulsar.mediaShare.outOfTen') }}</div>
                   </div>
                 </div>
 
@@ -639,19 +639,19 @@
                   <div class="font-mono text-sm font-bold numeric text-base-content">
                     {{ reviewTotal }}
                   </div>
-                  <div class="text-[11px] text-faint">Reviews</div>
+                  <div class="text-[11px] text-faint">{{ t('pulsar.mediaShare.reviewsStat') }}</div>
                 </div>
                 <div class="rounded-chip bg-base-100/75 px-2 py-2.5">
                   <div class="font-mono text-sm font-bold numeric text-base-content">
                     {{ trackerCount }}
                   </div>
-                  <div class="text-[11px] text-faint">Trackers</div>
+                  <div class="text-[11px] text-faint">{{ t('pulsar.mediaShare.trackersStat') }}</div>
                 </div>
                 <div class="rounded-chip bg-base-100/75 px-2 py-2.5">
                   <div class="font-mono text-sm font-bold numeric text-base-content">
                     {{ scrobbleCount }}
                   </div>
-                  <div class="text-[11px] text-faint">Plays</div>
+                  <div class="text-[11px] text-faint">{{ t('pulsar.mediaShare.playsStat') }}</div>
                 </div>
               </div>
 
@@ -676,13 +676,10 @@
                 </div>
                 <div class="space-y-1 text-xs leading-relaxed text-dim">
                   <p class="font-semibold text-base-content/85">
-                    Artwork &amp; metadata notice
+                    {{ t('pulsar.mediaShare.artworkNoticeTitle') }}
                   </p>
                   <p>
-                    Cover art, images, trademarks and other media metadata shown on this
-                    page belong to their original authors, artists or publishers. Solar
-                    Network displays them for identification and discussion only and
-                    claims no ownership.
+                    {{ t('pulsar.mediaShare.artworkNotice') }}
                   </p>
                 </div>
               </div>
@@ -747,6 +744,7 @@ const props = defineProps<{
   id: string;
 }>();
 
+const { t, te, locale } = useI18n();
 const auth = useAuth();
 const isAuthenticated = computed(() => auth.isAuthenticated.value);
 
@@ -808,17 +806,17 @@ const coverAspectClass = computed(() => {
 const workLinksHeading = computed(() => {
   switch (media.value?.domain) {
     case "music":
-      return "Listen & explore";
+      return t("pulsar.mediaShare.headingListen");
     case "anime":
     case "video":
-      return "Watch & explore";
+      return t("pulsar.mediaShare.headingWatch");
     case "book":
-      return "Read & explore";
+      return t("pulsar.mediaShare.headingRead");
     case "game":
     case "gaming":
-      return "Play & explore";
+      return t("pulsar.mediaShare.headingPlay");
     default:
-      return "Open this work";
+      return t("pulsar.mediaShare.headingOpen");
   }
 });
 
@@ -1242,18 +1240,21 @@ const directLinkCount = computed(
 const hasDirectExternalLinks = computed(() => directLinkCount.value > 0);
 
 const seoTitle = computed(() => {
-  if (!media.value) return "Media · Pulsar";
+  if (!media.value) return t("pulsar.mediaShare.seoTitleFallback");
   return media.value.subtitle
     ? `${media.value.title} · ${media.value.subtitle}`
-    : `${media.value.title} · Pulsar`;
+    : t("pulsar.mediaShare.seoTitleByTitle", { title: media.value.title });
 });
 
 const seoDescription = computed(() => {
-  if (!media.value) return "Explore media on Pulsar · Solar Network.";
+  if (!media.value) return t("pulsar.mediaShare.seoDescriptionFallback");
   if (media.value.description?.trim()) return media.value.description.trim();
   if (media.value.subtitle)
-    return `${media.value.title} by ${media.value.subtitle} on Pulsar`;
-  return `${media.value.title} on Pulsar`;
+    return t("pulsar.mediaShare.seoDescriptionBy", {
+      title: media.value.title,
+      creator: media.value.subtitle,
+    });
+  return t("pulsar.mediaShare.seoDescriptionByTitle", { title: media.value.title });
 });
 
 const ogType = computed(() => {
@@ -1317,49 +1318,49 @@ const copiedLink = ref(false);
 
 const accountCache = ref<Record<string, SnAccount | null>>({});
 
-const workStatuses: Array<{
+const workStatuses = computed<Array<{
   value: WorkStatus;
   label: string;
   dot: string;
   active: string;
-}> = [
+}>>(() => [
   {
     value: "watching",
-    label: "In progress",
+    label: t("pulsar.statuses.watching"),
     dot: "bg-sky-400",
     active: "!bg-sky-500/15 text-sky-600 dark:text-sky-400",
   },
   {
     value: "plan_to_watch",
-    label: "Plan to watch",
+    label: t("pulsar.statuses.plan_to_watch"),
     dot: "bg-violet-400",
     active: "!bg-violet-500/15 text-violet-600 dark:text-violet-400",
   },
   {
     value: "completed",
-    label: "Completed",
+    label: t("pulsar.statuses.completed"),
     dot: "bg-emerald-400",
     active: "!bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   },
   {
     value: "on_hold",
-    label: "On hold",
+    label: t("pulsar.statuses.on_hold"),
     dot: "bg-amber-400",
     active: "!bg-amber-500/15 text-amber-600 dark:text-amber-400",
   },
   {
     value: "dropped",
-    label: "Dropped",
+    label: t("pulsar.statuses.dropped"),
     dot: "bg-rose-400",
     active: "!bg-rose-500/15 text-rose-600 dark:text-rose-400",
   },
-];
+]);
 
 const trackedStatus = computed<WorkStatus | "">(
   () => (trackedItem.value?.status as WorkStatus | undefined) || "",
 );
 const trackedStatusMeta = computed(() =>
-  workStatuses.find((status) => status.value === trackedStatus.value) ?? null,
+  workStatuses.value.find((status) => status.value === trackedStatus.value) ?? null,
 );
 
 const ratingCount = computed(() => Number(reviewStats.value?.count ?? 0));
@@ -1391,7 +1392,7 @@ const maxRatingBucket = computed(() =>
 );
 
 const statusBreakdown = computed(() =>
-  workStatuses
+  workStatuses.value
     .map((status) => ({
       ...status,
       count: Number(reviewStats.value?.status_counts?.[status.value] ?? 0),
@@ -1417,7 +1418,7 @@ function ratingBarHeight(count: number): number {
 }
 
 function statusPillClass(value: WorkStatus): string {
-  const status = workStatuses.find((entry) => entry.value === value);
+  const status = workStatuses.value.find((entry) => entry.value === value);
   if (trackedStatus.value === value && status) return status.active;
   return "bg-base-100 text-dim hover:bg-base-200 hover:text-base-content";
 }
@@ -1471,7 +1472,9 @@ function reviewAuthor(accountId: string): SnAccount | null {
 function authorLabel(accountId: string): string {
   const account = reviewAuthor(accountId);
   if (account) return account.nick || account.name;
-  return accountId in accountCache.value ? "Solar Network member" : "Loading…";
+  return accountId in accountCache.value
+    ? t("pulsar.mediaShare.memberFallback")
+    : t("pulsar.mediaShare.loading");
 }
 
 function authorLink(accountId: string): string | undefined {
@@ -1581,9 +1584,11 @@ async function markStatus(status: WorkStatus) {
         const created = await createPulsarCollection({
           domain: media.value.domain,
           kind: "watchlist",
-          name: `${domainLabel(media.value.domain)} watchlist`,
+          name: t("pulsar.mediaShare.watchlistName", {
+            domain: domainLabel(media.value.domain),
+          }),
         });
-        if (!created) throw new Error("Could not create a watchlist.");
+        if (!created) throw new Error(t("pulsar.mediaShare.watchlistCreateFailed"));
         collection = created;
         collections.value = [created, ...collections.value];
       }
@@ -1600,10 +1605,12 @@ async function markStatus(status: WorkStatus) {
     }
 
     await refreshReviews();
-    actionFeedback.value = `Marked as ${statusLabel(status)}.`;
+    actionFeedback.value = t("pulsar.mediaShare.statusMarked", {
+      status: statusLabel(status),
+    });
   } catch (err) {
     actionFeedback.value =
-      err instanceof Error ? err.message : "Failed to update status";
+      err instanceof Error ? err.message : t("pulsar.mediaShare.statusUpdateFailed");
   } finally {
     savingStatus.value = null;
   }
@@ -1617,7 +1624,7 @@ async function submitReview() {
   if (!catalogId.value) return;
   const body = myBody.value.trim();
   if (myRating.value === null && !body) {
-    reviewError.value = "Add a rating or a few words first.";
+    reviewError.value = t("pulsar.mediaShare.reviewNeedsInput");
     return;
   }
 
@@ -1630,11 +1637,11 @@ async function submitReview() {
       rating: myRating.value ?? undefined,
       body: body || undefined,
     });
-    reviewFeedback.value = "Review saved.";
+    reviewFeedback.value = t("pulsar.mediaShare.reviewSaved");
     await refreshReviews();
   } catch (err) {
     reviewError.value =
-      err instanceof Error ? err.message : "Failed to save review";
+      err instanceof Error ? err.message : t("pulsar.mediaShare.reviewSaveFailed");
   } finally {
     savingReview.value = false;
   }
@@ -1650,11 +1657,11 @@ async function removeMyReview() {
     myReview.value = null;
     myBody.value = "";
     myRating.value = null;
-    reviewFeedback.value = "Review removed.";
+    reviewFeedback.value = t("pulsar.mediaShare.reviewRemoved");
     await refreshReviews();
   } catch (err) {
     reviewError.value =
-      err instanceof Error ? err.message : "Failed to delete review";
+      err instanceof Error ? err.message : t("pulsar.mediaShare.reviewDeleteFailed");
   } finally {
     savingReview.value = false;
   }
@@ -1668,7 +1675,7 @@ async function toggleFavourite() {
     if (isFavourited.value) {
       await removePulsarFavourite(catalogId.value);
       isFavourited.value = false;
-      actionFeedback.value = "Removed from favourites.";
+      actionFeedback.value = t("pulsar.mediaShare.favouriteRemoved");
     } else {
       await addPulsarFavourite({
         catalog_id: catalogId.value,
@@ -1677,11 +1684,11 @@ async function toggleFavourite() {
         urn: media.value.urn,
       });
       isFavourited.value = true;
-      actionFeedback.value = "Added to favourites.";
+      actionFeedback.value = t("pulsar.mediaShare.favouriteAdded");
     }
   } catch (err) {
     actionFeedback.value =
-      err instanceof Error ? err.message : "Failed to update favourite";
+      err instanceof Error ? err.message : t("pulsar.mediaShare.favouriteFailed");
   } finally {
     savingFavourite.value = false;
   }
@@ -1699,12 +1706,12 @@ async function addToCollection() {
       subtitle: media.value.subtitle,
       artwork_url: media.value.artwork_url,
     });
-    actionFeedback.value = "Added to collection.";
+    actionFeedback.value = t("pulsar.mediaShare.collectionAdded");
     selectedCollection.value = "";
     await refreshReviews();
   } catch (err) {
     actionFeedback.value =
-      err instanceof Error ? err.message : "Failed to add to collection";
+      err instanceof Error ? err.message : t("pulsar.mediaShare.collectionFailed");
   } finally {
     savingCollection.value = false;
   }
@@ -1739,7 +1746,7 @@ async function sharePage() {
   try {
     await navigator.clipboard.writeText(url);
     copiedLink.value = true;
-    actionFeedback.value = "Link copied.";
+    actionFeedback.value = t("pulsar.mediaShare.linkCopied");
     setTimeout(() => {
       copiedLink.value = false;
     }, 2000);
@@ -1749,25 +1756,13 @@ async function sharePage() {
 }
 
 function domainLabel(domain: string): string {
-  switch (domain) {
-    case "music":
-      return "Music";
-    case "anime":
-      return "Anime";
-    case "book":
-      return "Book";
-    case "video":
-      return "Video";
-    case "game":
-    case "gaming":
-      return "Gaming";
-    default:
-      return domain || "Media";
-  }
+  const key = domain === "gaming" ? "game" : domain
+  const path = `pulsar.domains.${key || "media"}`
+  return te(path) ? t(path) : domain || t("pulsar.domains.media");
 }
 
 function statusLabel(status: WorkStatus): string {
-  return workStatuses.find((entry) => entry.value === status)?.label ?? status;
+  return workStatuses.value.find((entry) => entry.value === status)?.label ?? status;
 }
 
 function formatTrackDuration(sec: number): string {
@@ -1789,7 +1784,7 @@ function formatReviewDate(iso: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(locale.value, {
     year: "numeric",
     month: "short",
     day: "numeric",
