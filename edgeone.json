@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/.well-known/*", "destination": "/.well-known/:splat" },
+    { "source": "/activitypub/*", "destination": "/activitypub/:splat" }
+  ]
+}
