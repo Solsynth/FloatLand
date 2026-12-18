@@ -32,7 +32,6 @@
     "markdown-it": "^14.3.3",
     "mitt": "^3.0.1",
     "nuxt": "^4.6.3",
-    "nuxt-email-renderer": "^2.11.2",
     "nuxt-og-image": "6.7.4",
     "nuxt-schema-org": "^6.4.3",
     "nuxt-seo-utils": "^8.6.1",

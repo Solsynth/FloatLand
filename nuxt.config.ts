@@ -352,8 +352,7 @@ export default defineNuxtConfig({
     buildDir: resolve(process.cwd(), ".nitro"),
     // Surfaces that moved to dedicated products. Chat, Pet, Drive and Mail no
     // longer live in this app; every request under their old prefixes must
-    // land on the product's own domain, whatever the host (solian.app,
-    // legacy.solian.app, mail.solarpass.one, …).
+    // land on the product's own domain.
     routeRules: {
       // The feed is the app's root now. `/timeline` was its address for as
       // long as a landing page owned `/`, so inbound links keep resolving to

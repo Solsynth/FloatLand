@@ -1,11 +1,9 @@
-// Shared legacy page renderers — used by BOTH the /legacy/* route handlers
-// (main host) and the legacy.solian.app host middleware (which must answer
-// directly because nitro middleware cannot re-route requests). Each function
-// returns a full legacy HTML 4.01 Response.
+// Shared legacy page renderers used by the /legacy/* route handlers. Each
+// function returns a full legacy HTML 4.01 Response.
 
 import type { H3Event } from "h3"
 import { getRouterParam } from "h3"
-import { apiGet, escHtml, fileUrl, L10N, legacyBase, legacyLocale, parseJson, renderMd, rewriteInternalLinks } from "./legacy"
+import { apiGet, escHtml, fileUrl, L10N, LEGACY_BASE, legacyLocale, parseJson, renderMd, rewriteInternalLinks } from "./legacy"
 import { renderLegacyDoc } from "./legacyShell"
 import {
   normalizePost,
@@ -40,8 +38,8 @@ export interface PageCtx {
 
 function ctx(event: H3Event): PageCtx {
   const locale = legacyLocale(event)
-  const base = legacyBase(event)
-  const rawUrl = String((event.node?.req as { url?: string } | undefined)?.url ?? "/")
+  const base = LEGACY_BASE
+  const rawUrl = event.path || "/"
   const here = rawUrl.split("?")[0] || "/"
   return { locale, base, t: L10N[locale], noImages: legacyNoImages(event), here }
 }
@@ -60,7 +58,6 @@ function html(page: PageCtx, title: string, body: string, description: string | 
         base: page.base,
         description,
         mainHome: modernUrl(canonicalPath),
-        onLegacyHost: page.base === "",
         noImages: page.noImages,
         here: page.here,
       },
@@ -80,7 +77,6 @@ function notFoundPage(page: PageCtx, title: string, detail: string): Response {
         base: page.base,
         description: undefined,
         mainHome: modernUrl("/"),
-        onLegacyHost: page.base === "",
         noImages: page.noImages,
         here: page.here,
       },
@@ -615,7 +611,7 @@ function readTotal(headers: Headers): number {
 function getQuerySafe(event: H3Event): Record<string, unknown> {
   const q = (event as unknown as { context?: { query?: Record<string, unknown> } }).context?.query
   if (q) return q
-  const raw = String((event.node?.req as { url?: string } | undefined)?.url ?? "").split("?")[1] ?? ""
+  const raw = String(event.path || "/").split("?")[1] ?? ""
   const out: Record<string, string> = {}
   for (const pair of raw.split("&")) {
     if (!pair) continue

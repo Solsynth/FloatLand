@@ -16,8 +16,6 @@ export interface LegacyPage {
   mainHome: string
   /** One-paragraph description for <meta name="description">. */
   description?: string
-  /** True when the request came in on the legacy host. */
-  onLegacyHost: boolean
   /** Bandwidth mode active (suppresses images). */
   noImages: boolean
   /** Current request path (for same-page toggle links). */
@@ -146,7 +144,7 @@ export function renderLegacyDoc(page: LegacyPage, body: string): string {
 
 export function renderErrorPage(opts: { title: string; body: string; locale: "en" | "zh"; base: string; mainHome: string; noImages?: boolean; here?: string }, status: number): Response {
   const { title, body, locale, base, mainHome } = opts
-  const page: LegacyPage = { locale, title, base, mainHome, onLegacyHost: base === "", noImages: opts.noImages ?? false, here: opts.here ?? "/" }
+  const page: LegacyPage = { locale, title, base, mainHome, noImages: opts.noImages ?? false, here: opts.here ?? "/" }
   const inner = `<p style="color: #5a524a">${body}</p><p><a href="${base}/">${escHtml(L10N[locale].common.back)}</a></p>`
   const html = renderLegacyDoc(page, inner)
   return new Response(html, {

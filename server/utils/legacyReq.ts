@@ -1,9 +1,8 @@
 // Request-level helpers shared by all legacy route handlers.
 
-import { getQuery, type H3Event } from "h3"
+import { getQuery, getRequestHost, getRequestProtocol, type H3Event } from "h3"
 import {
-  legacyBase,
-  legacyHost,
+  LEGACY_BASE,
   legacyLocale,
   setLocaleCookie,
   setNoImagesCookie,
@@ -11,18 +10,16 @@ import {
 } from "./legacy"
 
 const HOST_MAIN = "solian.app"
-const HOST_LEGACY = "legacy.solian.app"
 
 export interface LegacyRequest {
   event: H3Event
   locale: LegacyLocale
-  /** "" when on legacy host, else "/legacy". */
+  /** Path prefix for legacy links. */
   base: string
   /** Path of the current request (for form actions / pagination). */
   here: string
   /** Modern-site URL matching the current page (canonical + switch links). */
   modern: string
-  onLegacyHost: boolean
 }
 
 /**
@@ -31,8 +28,7 @@ export interface LegacyRequest {
  * without the query string (pure no-JS flow).
  */
 export function beginLegacy(event: H3Event, modernPath: string): LegacyRequest {
-  const onLegacyHost = legacyHost(event) === HOST_LEGACY
-  const base = legacyBase(event)
+  const base = LEGACY_BASE
   const locale = legacyLocale(event)
 
   const q = getQuery(event)
@@ -40,12 +36,10 @@ export function beginLegacy(event: H3Event, modernPath: string): LegacyRequest {
   const img = typeof q.img === "string" ? q.img : ""
   if (lang === "en" || lang === "zh") {
     // Redirect with the cookie attached directly (the event's own response
-    // headers are bypassed when a Response is thrown in nitro). Stay on the
-    // same host (dev host or legacy subdomain in prod).
-    const cookie = setLocaleCookie(event, lang)
-    const url = reqUrl(event)
-    const clean = url.split("?")[0]
-    const target = `${getProto(event)}://${getHostHeader(event)}${clean}`
+    // headers are bypassed when a Response is thrown in nitro).
+    const cookie = setLocaleCookie(lang)
+    const clean = reqPath(event).split("?")[0]
+    const target = `${getRequestProtocol(event)}://${getRequestHost(event)}${clean}`
     throw new Response(null, {
       status: 302,
       headers: {
@@ -57,10 +51,9 @@ export function beginLegacy(event: H3Event, modernPath: string): LegacyRequest {
   }
   if (img === "0" || img === "1") {
     // Bandwidth toggle: legacy_noimg=1 hides all images; =0 restores them.
-    const cookie = setNoImagesCookie(event, img === "1")
-    const url = reqUrl(event)
-    const clean = url.split("?")[0]
-    const target = `${getProto(event)}://${getHostHeader(event)}${clean}`
+    const cookie = setNoImagesCookie(img === "1")
+    const clean = reqPath(event).split("?")[0]
+    const target = `${getRequestProtocol(event)}://${getRequestHost(event)}${clean}`
     throw new Response(null, {
       status: 302,
       headers: {
@@ -71,21 +64,11 @@ export function beginLegacy(event: H3Event, modernPath: string): LegacyRequest {
     })
   }
 
-  return { event, locale, base, here: reqUrl(event), modern: modernPath, onLegacyHost }
+  return { event, locale, base, here: reqPath(event), modern: modernPath }
 }
 
-function reqUrl(event: H3Event): string {
-  return event.node?.req?.url ?? "/"
-}
-
-function getHostHeader(event: H3Event): string {
-  return String(event.node?.req?.headers?.host ?? "localhost").split(":")[0]
-}
-
-function getProto(event: H3Event): string {
-  const fwd = String(event.node?.req?.headers?.["x-forwarded-proto"] ?? "")
-  const proto = fwd.split(",")[0].trim()
-  return proto === "https" ? "https" : "http"
+function reqPath(event: H3Event): string {
+  return event.path || "/"
 }
 
 export function modernUrl(path: string): string {

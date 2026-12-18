@@ -1,6 +1,6 @@
-// Shared server-side utilities for the legacy (no-JS) mirror at /legacy/*
-// and on the legacy.solian.app host. Everything here renders plain HTML 4.01
-// + HTTP form flow; no client-side script or stylesheet is ever emitted.
+// Shared server-side utilities for the legacy (no-JS) mirror at /legacy/*.
+// Everything here renders plain HTML 4.01 + HTTP form flow; no client-side
+// script or stylesheet is ever emitted.
 //
 // Keep this file dependency-light: it runs in the Nitro server bundle.
 
@@ -8,11 +8,9 @@ import MarkdownIt from "markdown-it"
 import {
   getCookie,
   getQuery,
-  getRequestHost,
   type H3Event,
 } from "h3"
 
-const HOST_LEGACY = "legacy.solian.app"
 const API_BASE = "https://api.solian.app"
 const FILE_BASE = `${API_BASE}/drive/files`
 
@@ -27,13 +25,8 @@ export function legacyLocale(event: H3Event): "en" | "zh" {
   return "en"
 }
 
-export function setLocaleCookie(event: H3Event, locale: "en" | "zh"): string {
-  const cookie = `i18n_locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`
-  const res = event.node?.res as { setHeader?: (k: string, v: string | string[]) => void } | undefined
-  if (res?.setHeader) {
-    res.setHeader("Set-Cookie", cookie)
-  }
-  return cookie
+export function setLocaleCookie(locale: "en" | "zh"): string {
+  return `i18n_locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`
 }
 
 const NOIMG_COOKIE = "legacy_noimg"
@@ -44,33 +37,12 @@ export function legacyNoImages(event: H3Event): boolean {
 }
 
 /** Set (value "1") or clear (value "0") the no-images cookie. Returns the Set-Cookie value. */
-export function setNoImagesCookie(event: H3Event, enabled: boolean): string {
-  const cookie = `${NOIMG_COOKIE}=${enabled ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`
-  const res = event.node?.res as { setHeader?: (k: string, v: string | string[]) => void } | undefined
-  if (res?.setHeader) {
-    res.setHeader("Set-Cookie", cookie)
-  }
-  return cookie
+export function setNoImagesCookie(enabled: boolean): string {
+  return `${NOIMG_COOKIE}=${enabled ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`
 }
 
-/** Host from the Host header, lowercased, without port. */
-export function legacyHost(event: H3Event): string {
-  return getRequestHost(event).split(":")[0].toLowerCase()
-}
-
-/** True when this request was routed via the dedicated legacy host. */
-export function isLegacyHost(event: H3Event): boolean {
-  return Boolean((event.context as Record<string, unknown>).legacyHost) || legacyHost(event) === HOST_LEGACY
-}
-
-/**
- * Base path prefix for legacy links. When the request came in on the legacy
- * host (routed via middleware or Host header), links are host-relative ("");
- * on the main host they are prefixed "/legacy".
- */
-export function legacyBase(event: H3Event): string {
-  return isLegacyHost(event) ? "" : "/legacy"
-}
+/** Base path prefix for legacy links. */
+export const LEGACY_BASE = "/legacy"
 
 // ---------------------------------------------------------------------------
 // Tiny translation table (hand-written; mirrors the subset used by legacy pages)
