@@ -9,10 +9,27 @@ export interface RewindEntry {
   schema_version: number
   visibility: RewindVisibility
   share_code?: string | null
-  data: Record<string, any>
+  data: RewindDocumentData
   account_id: string
   created_at: string
   updated_at: string
+}
+
+export interface RewindDocumentData {
+  pulsar?: RewindPulsarPayload
+  sphere?: RewindSpherePayload
+  stargate?: RewindStargatePayload
+  metoer?: RewindMetoerPayload
+  drive?: RewindDrivePayload
+  messager?: RewindMessagerPayload
+  valve?: RewindValvePayload
+  ideask?: RewindIdeaskPayload
+  flywheel?: RewindFlywheelPayload
+  persona?: RewindPersonaPayload
+  express?: RewindExpressPayload
+  elecpostal?: RewindElecpostalPayload
+  summaries?: RewindSummaries
+  [key: string]: unknown
 }
 
 // Persona-written prose stored under the reserved `data.summaries` key.
@@ -21,18 +38,26 @@ export interface RewindSummaries {
   sections?: Record<string, string>
 }
 
+// Shared shape for Pulsar's ranked entities (tracks, creators, active day).
+export interface RewindTopEntity {
+  name: string
+  subtitle?: string | null
+  count: number
+  seconds?: number
+  artwork_url?: string | null
+}
+
 // Pulsar's own payload inside the document (the playback stats).
 export interface RewindPulsarPayload {
+  account_id?: string
+  domain?: string | null
   total_scrobbles?: number
   total_seconds?: number
-  domains?: Array<{ domain: string; scrobbles: number; seconds: number }>
-  top_items?: Array<{
-    title: string
-    subtitle?: string | null
-    domain?: string
-    artwork_url?: string | null
-    count: number
-  }>
+  top_items?: RewindTopEntity[]
+  top_creators?: RewindTopEntity[]
+  domain_breakdown?: Record<string, number>
+  days_active?: number
+  most_active_day?: RewindTopEntity | null
 }
 
 // Sphere's payload inside the document (the social highlights).
@@ -41,7 +66,19 @@ export interface RewindSpherePayload {
   total_upvote_count?: number
   top_words?: Array<{ word: string; count: number }>
   most_productive_day?: { date: string; post_count: number } | null
-  most_popular_post?: { title?: string | null; slug?: string | null; upvotes: number } | null
+  most_popular_post?: {
+    id?: string
+    title?: string | null
+    slug?: string | null
+    content?: string | null
+    upvotes: number
+    publisher_id?: string
+  } | null
+  most_loved_publisher?: {
+    publisher: { id: string; name: string; nick: string }
+    upvote_counts: number
+  } | null
+  most_loved_audience?: { account_id: string; upvote_counts: number } | null
 }
 
 // Stargate's payload inside the document (the identity activity).
@@ -64,6 +101,36 @@ export interface RewindMetoerPayload {
 export interface RewindDrivePayload {
   file_count?: number
   total_bytes?: number
+}
+
+export interface RewindChatRef {
+  id: string
+  name?: string | null
+}
+
+export interface RewindMessagerCallPartner {
+  account_id: string
+  username?: string | null
+  nick?: string | null
+  duration: number
+}
+
+// Messager's payload inside the document (messages & calls).
+export interface RewindMessagerPayload {
+  most_messaged_chat?: {
+    chat: RewindChatRef
+    message_counts: number
+  } | null
+  most_messaged_direct_chat?: {
+    chat: RewindChatRef
+    message_counts: number
+  } | null
+  most_called_chat?: {
+    chat: RewindChatRef
+    duration: number
+  } | null
+  most_called_chat_top_members?: RewindMessagerCallPartner[]
+  most_called_accounts?: RewindMessagerCallPartner[]
 }
 
 // Valve's payload inside the document (workspaces & quota).

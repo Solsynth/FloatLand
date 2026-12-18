@@ -3350,13 +3350,9 @@ export async function fetchPulsarUserHistory(
 
 /** The owner's rewind entries, newest year first. */
 export async function fetchMyRewindEntries(): Promise<RewindEntry[]> {
-  try {
-    const res = await apiFetch("/pulsar/rewind");
-    const data = await res.json();
-    return Array.isArray(data) ? (data as RewindEntry[]) : [];
-  } catch {
-    return [];
-  }
+  const res = await apiFetch("/pulsar/rewind");
+  const data = await res.json();
+  return Array.isArray(data) ? (data as RewindEntry[]) : [];
 }
 
 /** One of the owner's entries, whatever its visibility. */
@@ -3364,35 +3360,28 @@ export async function fetchMyRewindEntry(year: number): Promise<RewindEntry | nu
   try {
     const res = await apiFetch(`/pulsar/rewind/${year}`);
     return (await res.json()) as RewindEntry;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
 }
 
 /** Asks Pulsar to generate (or refresh) the year's rewind across the fleet. */
-export async function generateRewindEntry(year: number): Promise<RewindEntry | null> {
-  try {
-    const res = await apiFetch(`/pulsar/rewind/${year}/generate`, { method: "POST" });
-    return (await res.json()) as RewindEntry;
-  } catch {
-    return null;
-  }
+export async function generateRewindEntry(year: number): Promise<RewindEntry> {
+  const res = await apiFetch(`/pulsar/rewind/${year}/generate`, { method: "POST" });
+  return (await res.json()) as RewindEntry;
 }
 
 export async function setRewindVisibility(
   year: number,
   visibility: RewindVisibility,
-): Promise<RewindEntry | null> {
-  try {
-    const res = await apiFetch(`/pulsar/rewind/${year}/visibility`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ visibility }),
-    });
-    return (await res.json()) as RewindEntry;
-  } catch {
-    return null;
-  }
+): Promise<RewindEntry> {
+  const res = await apiFetch(`/pulsar/rewind/${year}/visibility`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ visibility }),
+  });
+  return (await res.json()) as RewindEntry;
 }
 
 /** A user's public rewind entries, newest year first. */
@@ -3403,8 +3392,9 @@ export async function fetchUserRewindEntries(name: string): Promise<RewindEntry[
     });
     const data = await res.json();
     return Array.isArray(data) ? (data as RewindEntry[]) : [];
-  } catch {
-    return [];
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return [];
+    throw err;
   }
 }
 
@@ -3415,8 +3405,9 @@ export async function fetchPulsarUserRewind(name: string, year: number): Promise
       skipAuth: true,
     });
     return (await res.json()) as RewindEntry;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
 }
 
@@ -3427,8 +3418,9 @@ export async function fetchSharedRewind(code: string): Promise<RewindEntry | nul
       skipAuth: true,
     });
     return (await res.json()) as RewindEntry;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
 }
 

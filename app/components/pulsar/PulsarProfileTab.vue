@@ -50,8 +50,8 @@
         <div v-if="rewindLoading" class="text-xs text-dim py-3">Loading rewind...</div>
         <div v-else-if="rewindPulsar" class="space-y-3">
           <div class="text-xs text-dim">
-            <span class="font-semibold text-base-content">{{ rewindPulsar.total_scrobbles }}</span> scrobbles ·
-            <span class="font-semibold text-base-content">{{ formatDuration(rewindPulsar.total_seconds) }}</span>
+            <span class="font-semibold text-base-content">{{ rewindPulsar.total_scrobbles ?? 0 }}</span> scrobbles ·
+            <span class="font-semibold text-base-content">{{ formatDuration(rewindPulsar.total_seconds ?? 0) }}</span>
           </div>
           <div v-if="rewindPulsar.top_items?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div
@@ -63,17 +63,18 @@
               <FileImage
                 v-if="item.artwork_url"
                 :src="item.artwork_url"
-                :alt="item.title"
+                :alt="item.name"
                 class="h-10 w-10 rounded-lg object-cover shrink-0 bg-base-300"
               />
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-semibold truncate">{{ item.title }}</div>
+                <div class="text-xs font-semibold truncate">{{ item.name }}</div>
                 <div v-if="item.subtitle" class="text-[11px] text-dim truncate">{{ item.subtitle }}</div>
               </div>
               <span class="text-xs font-mono text-dim shrink-0">{{ item.count }}×</span>
             </div>
           </div>
         </div>
+        <div v-else-if="rewindError" class="text-xs text-error py-3">{{ rewindError }}</div>
         <div v-else class="text-xs text-dim py-2">
           No public rewind data for {{ selectedYear }}.
           <NuxtLink v-if="isCurrentUser" to="/rewind" class="link">Manage yours</NuxtLink>
@@ -326,8 +327,10 @@ const rewindYears = [currentYear, currentYear - 1, currentYear - 2]
 const selectedYear = ref(currentYear)
 const rewindOpen = ref(false)
 const rewindLoading = ref(false)
+const rewindError = ref('')
 const rewind = ref<RewindEntry | null>(null)
 const rewindPulsar = computed<RewindPulsarPayload | null>(() => rewind.value?.data?.pulsar ?? null)
+let rewindRequest = 0
 
 const noteDialog = ref<HTMLDialogElement | null>(null)
 const activeNoteEntry = ref<PulsarCollectionItem | null>(null)
@@ -420,13 +423,30 @@ async function selectRewindYear(y: number) {
 }
 
 async function loadRewind(y: number) {
+  const request = ++rewindRequest
   rewindLoading.value = true
+  rewindError.value = ''
   try {
-    rewind.value = await fetchPulsarUserRewind(props.username, y)
+    const result = await fetchPulsarUserRewind(props.username, y)
+    if (request !== rewindRequest) return
+    rewind.value = result
+  } catch (err) {
+    if (request !== rewindRequest) return
+    rewind.value = null
+    rewindError.value = err instanceof Error ? err.message : 'Failed to load rewind.'
   } finally {
-    rewindLoading.value = false
+    if (request === rewindRequest) rewindLoading.value = false
   }
 }
+
+watch(
+  () => props.username,
+  () => {
+    rewind.value = null
+    rewindError.value = ''
+    if (rewindOpen.value) loadRewind(selectedYear.value)
+  },
+)
 
 function domainLabel(d: string): string {
   switch (d) {

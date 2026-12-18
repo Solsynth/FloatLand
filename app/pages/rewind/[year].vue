@@ -1,15 +1,47 @@
 <template>
   <NuxtLayout name="app">
-    <div class="mx-auto max-w-2xl space-y-5 p-4">
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <div class="space-y-1">
-          <h1 class="text-2xl font-bold">{{ year }} Rewind</h1>
-          <p v-if="entry" class="text-[13px] text-dim capitalize">
-            {{ entry.visibility }}
-            <span v-if="entry.share_code"> · <NuxtLink :to="`/share/rewind/${entry.share_code}`" class="hover:underline">share link</NuxtLink></span>
+    <div v-if="loading" class="mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center gap-4 px-page py-16 text-center">
+      <div class="relative grid h-24 w-24 place-items-center">
+        <RewindOrrerySvg variant="compact" :seed="year" class="h-24 w-24 animate-spin [animation-duration:18s]" />
+        <IconLoader class="size-5 animate-spin text-primary" />
+      </div>
+      <div class="space-y-1">
+        <p class="text-base font-bold text-base-content">Opening {{ year }} Rewind</p>
+        <p class="text-xs text-dim">Gathering your chapters across the Solar network...</p>
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-page py-16 text-center">
+      <div class="plate w-full space-y-4 p-8">
+        <h1 class="text-xl font-bold">Couldn't load {{ year }} Rewind</h1>
+        <p class="text-sm text-dim">{{ loadError }}</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button type="button" class="btn btn-sm btn-primary" @click="reload">Retry</button>
+          <NuxtLink to="/rewind" class="btn btn-sm btn-ghost">Back to archive</NuxtLink>
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="!entry" class="mx-auto flex min-h-[65vh] max-w-lg flex-col items-center justify-center px-page py-16 text-center">
+      <div class="relative w-full overflow-hidden rounded-sheet bg-raised p-9 space-y-4">
+        <RewindOrrerySvg
+          variant="compact"
+          :seed="year"
+          class="mx-auto h-36 w-36 opacity-80"
+        />
+        <div class="space-y-1.5">
+          <h1 class="text-2xl font-extrabold tracking-tight">{{ year }} hasn't been gathered yet</h1>
+          <p class="text-sm leading-relaxed text-dim">
+            Generate your {{ year }} entry to assemble your listening, writing, conversations, and daily rhythm into a story.
           </p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <NuxtLink to="/rewind" class="btn btn-sm btn-primary gap-1.5">
+            <IconSparkles class="size-3.5" />
+            <span>Generate {{ year }} Rewind</span>
+          </NuxtLink>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-2">
           <button
             v-for="y in years"
             :key="y"
@@ -21,72 +53,167 @@
             {{ y }}
           </button>
         </div>
-      </header>
+      </div>
+    </div>
 
-      <div v-if="loading" class="plate p-6 flex items-center gap-2 text-sm text-dim">
-        <IconLoader class="size-4 animate-spin" />
-        <span>Loading...</span>
-      </div>
-      <div v-else-if="!entry" class="plate p-8 text-center text-sm text-dim space-y-3">
-        <p>No rewind entry for {{ year }} yet.</p>
-        <NuxtLink to="/rewind" class="btn btn-sm btn-primary">Generate it</NuxtLink>
-      </div>
-      <template v-else>
-        <RewindDocument :entry="entry" />
-        <section class="plate p-4 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs text-dim">Visibility</span>
-          <div class="flex items-center gap-1.5">
+    <RewindDocument v-else :entry="entry">
+      <template #hero-top>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <NuxtLink
+            to="/rewind"
+            class="inline-flex items-center gap-1.5 rounded-chip bg-raised/85 px-3 py-1.5 text-xs font-semibold text-dim transition-colors hover:bg-raised-hover hover:text-base-content"
+          >
+            <IconArrowLeft class="size-3.5" />
+            <span>All rewinds</span>
+          </NuxtLink>
+
+          <div class="flex flex-wrap items-center gap-1.5">
             <button
-              v-for="level in REWIND_VISIBILITIES"
-              :key="level"
+              v-for="y in years"
+              :key="y"
               type="button"
               class="chip"
-              :class="{ 'chip-active': level === entry.visibility }"
-              :disabled="updating"
-              @click="setVisibility(level)"
+              :class="{ 'chip-active': y === year }"
+              @click="navigateTo(`/rewind/${y}`)"
             >
-              {{ level }}
+              {{ y }}
+            </button>
+            <button
+              v-if="entry.share_code"
+              type="button"
+              class="btn btn-xs btn-ghost gap-1.5"
+              @click="copyShare"
+            >
+              <IconShare2 class="size-3.5" />
+              <span>Share</span>
             </button>
           </div>
-        </section>
+        </div>
       </template>
-    </div>
+
+      <template #epilogue-actions>
+        <div class="space-y-4 rounded-card bg-base-200/80 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-bold text-base-content">Visibility</div>
+              <p class="text-xs text-dim">{{ visibilityDescription }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                v-for="level in REWIND_VISIBILITIES"
+                :key="level"
+                type="button"
+                class="chip capitalize"
+                :class="{ 'chip-active': level === entry.visibility }"
+                :disabled="updating"
+                @click="setVisibility(level)"
+              >
+                {{ level }}
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="entry.share_code"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3.5"
+          >
+            <span class="mono-id truncate">{{ shareUrl(entry.share_code) }}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="btn btn-xs btn-ghost gap-1" @click="copyShare">
+                <IconCopy class="size-3.5" />
+                <span>Copy link</span>
+              </button>
+              <NuxtLink :to="`/share/rewind/${entry.share_code}`" class="btn btn-xs btn-primary gap-1">
+                <IconExternalLink class="size-3.5" />
+                <span>Open shared view</span>
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+      </template>
+    </RewindDocument>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
-import { REWIND_VISIBILITIES, type RewindVisibility } from '~/types/rewind'
+import { REWIND_VISIBILITIES, type RewindEntry, type RewindVisibility } from '~/types/rewind'
 
+const toast = useAppToast()
 const route = useRoute()
 const year = computed(() => {
   const parsed = Number(route.params.year)
   return Number.isInteger(parsed) && parsed >= 2000 && parsed <= 2100 ? parsed : new Date().getFullYear()
 })
-const years = [year.value, year.value - 1, year.value - 2]
+const years = computed(() => [year.value, year.value - 1, year.value - 2])
 
-const entry = ref(await fetchMyRewindEntry(year.value))
-const loading = ref(false)
+const entry = ref<RewindEntry | null>(null)
+const loading = ref(true)
+const loadError = ref('')
 const updating = ref(false)
+let loadRequest = 0
+
+const visibilityDescription = computed(() => {
+  const v = entry.value?.visibility
+  if (v === 'public') return 'Visible on your profile and to anyone with the share link.'
+  if (v === 'unlisted') return 'Hidden from your profile, readable by anyone with the share link.'
+  return 'Only visible to you.'
+})
+
+function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback
+}
 
 async function reload() {
+  const request = ++loadRequest
+  const requestedYear = year.value
   loading.value = true
+  loadError.value = ''
   try {
-    entry.value = await fetchMyRewindEntry(year.value)
+    const result = await fetchMyRewindEntry(requestedYear)
+    if (request !== loadRequest) return
+    entry.value = result
+  } catch (err) {
+    if (request !== loadRequest) return
+    entry.value = null
+    loadError.value = errorMessage(err, `Failed to load your ${requestedYear} rewind.`)
   } finally {
-    loading.value = false
+    if (request === loadRequest) loading.value = false
   }
 }
+
+await reload()
 
 watch(year, reload)
 
 async function setVisibility(visibility: RewindVisibility) {
   if (!entry.value) return
+  const targetYear = year.value
   updating.value = true
   try {
-    const updated = await setRewindVisibility(year.value, visibility)
-    if (updated) entry.value = updated
+    const updated = await setRewindVisibility(targetYear, visibility)
+    if (year.value === targetYear && entry.value) entry.value = updated
+    toast.success(`Visibility set to ${visibility}.`)
+  } catch (err) {
+    toast.error(errorMessage(err, 'Failed to update visibility.'))
   } finally {
     updating.value = false
+  }
+}
+
+function shareUrl(code: string): string {
+  if (import.meta.client) {
+    return new URL(`/share/rewind/${code}`, window.location.origin).toString()
+  }
+  return `/share/rewind/${code}`
+}
+
+async function copyShare() {
+  if (!entry.value?.share_code) return
+  try {
+    await navigator.clipboard.writeText(shareUrl(entry.value.share_code))
+    toast.success('Share link copied.')
+  } catch {
+    toast.error('Could not copy the share link.')
   }
 }
 </script>
