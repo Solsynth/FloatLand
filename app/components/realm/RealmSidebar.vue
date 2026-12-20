@@ -21,20 +21,43 @@
       </div>
 
       <NuxtLink
+        :to="`/realms/${realmSlug}`"
+        class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
+        :class="activeTab === 'posts' ? 'ring-1 ring-primary/40 text-primary' : ''"
+      >
+        <IconNewspaper class="size-4" :class="activeTab === 'posts' ? 'text-primary' : 'text-dim'" aria-hidden="true" />
+        <span class="text-xs font-medium text-base-content">{{ t("realms.postsTab") }}</span>
+      </NuxtLink>
+
+      <NuxtLink
         :to="`/realms/${realmSlug}/members`"
         class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
+        :class="activeTab === 'members' ? 'ring-1 ring-primary/40 text-primary' : ''"
       >
-        <IconUsers class="size-4 text-dim" aria-hidden="true" />
+        <IconUsers class="size-4" :class="activeTab === 'members' ? 'text-primary' : 'text-dim'" aria-hidden="true" />
         <span class="text-xs font-medium text-base-content">{{ t("realms.membersLink") }}</span>
       </NuxtLink>
 
       <button
         type="button"
         class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
-        @click="emit('openChats')"
+        :class="activeTab === 'chats' ? 'ring-1 ring-primary/40 text-primary' : ''"
+        @click="handleOpenChats"
       >
-        <IconMessageSquare class="size-4 text-dim" aria-hidden="true" />
+        <IconMessageSquare class="size-4" :class="activeTab === 'chats' ? 'text-primary' : 'text-dim'" aria-hidden="true" />
         <span class="text-xs font-medium text-base-content">{{ t("realms.chatsTab") }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-raised p-3 transition-colors hover:bg-base-200"
+        @click="copyInviteLink"
+      >
+        <IconCheck v-if="showInviteCopied" class="size-4 text-success" aria-hidden="true" />
+        <IconUserPlus v-else class="size-4 text-dim" aria-hidden="true" />
+        <span class="text-xs font-medium text-base-content">
+          {{ showInviteCopied ? t("realms.copied") : t("realms.inviteBtn") }}
+        </span>
       </button>
 
       <button
@@ -61,10 +84,19 @@
         </div>
         <div class="space-y-0.5 p-2 pt-0">
           <NuxtLink
-            :to="`/realms/${realmSlug}/members`"
-            class="flex items-center gap-2.5 rounded-chip px-2.5 py-2 text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
+            :to="`/realms/${realmSlug}`"
+            class="flex items-center gap-2.5 rounded-chip px-2.5 py-2 text-[13px] transition-colors hover:bg-base-200"
+            :class="activeTab === 'posts' ? 'bg-base-200/80 font-semibold text-base-content' : 'text-base-content/90'"
           >
-            <IconUsers class="size-4 text-faint" aria-hidden="true" />
+            <IconNewspaper class="size-4" :class="activeTab === 'posts' ? 'text-primary' : 'text-faint'" aria-hidden="true" />
+            <span class="flex-1">{{ t("realms.postsTab") }}</span>
+          </NuxtLink>
+          <NuxtLink
+            :to="`/realms/${realmSlug}/members`"
+            class="flex items-center gap-2.5 rounded-chip px-2.5 py-2 text-[13px] transition-colors hover:bg-base-200"
+            :class="activeTab === 'members' ? 'bg-base-200/80 font-semibold text-base-content' : 'text-base-content/90'"
+          >
+            <IconUsers class="size-4" :class="activeTab === 'members' ? 'text-primary' : 'text-faint'" aria-hidden="true" />
             <span class="flex-1">{{ t("realms.membersLink") }}</span>
             <span v-if="memberCount > 0" class="mono-id numeric">
               {{ memberCount.toLocaleString() }}
@@ -72,11 +104,21 @@
           </NuxtLink>
           <button
             type="button"
-            class="flex w-full items-center gap-2.5 rounded-chip px-2.5 py-2 text-left text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
-            @click="emit('openChats')"
+            class="flex w-full items-center gap-2.5 rounded-chip px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-base-200"
+            :class="activeTab === 'chats' ? 'bg-base-200/80 font-semibold text-base-content' : 'text-base-content/90'"
+            @click="handleOpenChats"
           >
-            <IconMessageSquare class="size-4 text-faint" aria-hidden="true" />
+            <IconMessageSquare class="size-4" :class="activeTab === 'chats' ? 'text-primary' : 'text-faint'" aria-hidden="true" />
             <span class="flex-1">{{ t("realms.publicChats") }}</span>
+          </button>
+          <button
+            type="button"
+            class="flex w-full items-center gap-2.5 rounded-chip px-2.5 py-2 text-left text-[13px] text-base-content/90 transition-colors hover:bg-base-200"
+            @click="copyInviteLink"
+          >
+            <IconCheck v-if="showInviteCopied" class="size-4 text-success" aria-hidden="true" />
+            <IconUserPlus v-else class="size-4 text-faint" aria-hidden="true" />
+            <span>{{ showInviteCopied ? t("realms.inviteLinkCopied") : t("realms.copyInviteLink") }}</span>
           </button>
           <button
             type="button"
@@ -260,6 +302,8 @@ import {
   IconTrophy,
   IconMessageSquare,
   IconCheck,
+  IconNewspaper,
+  IconUserPlus,
 } from "#components";
 
 const { t } = useI18n();
@@ -270,8 +314,14 @@ const props = withDefaults(
     isMember: boolean;
     membership: RealmMember | null;
     memberCount?: number;
+    activeTab?: "posts" | "chats" | "members";
+    handleChatsLocally?: boolean;
   }>(),
-  { memberCount: 0 },
+  {
+    memberCount: 0,
+    activeTab: "posts",
+    handleChatsLocally: false,
+  },
 );
 
 const emit = defineEmits<{
@@ -284,6 +334,7 @@ const boostStatus = ref<RealmBoostStatus | null>(null);
 const leaderboard = ref<RealmBoostLeaderboardEntry[]>([]);
 const isLoadingBoost = ref(false);
 const showCopied = ref(false);
+const showInviteCopied = ref(false);
 
 // Matches Solian's `_realmBoostThresholds = [0, 10, 25, 50]`
 const BOOST_THRESHOLDS = [0, 10, 25, 50];
@@ -332,12 +383,28 @@ function getLabelStyle(color?: string | null) {
   };
 }
 
+function handleOpenChats() {
+  if (props.handleChatsLocally) {
+    emit("openChats");
+  } else {
+    void navigateTo(`/realms/${props.realmSlug}?tab=chats`);
+  }
+}
+
 function copyRealmLink() {
   if (!import.meta.client) return;
   const link = `${window.location.origin}/realms/${props.realmSlug}`;
   navigator.clipboard.writeText(link);
   showCopied.value = true;
   setTimeout(() => (showCopied.value = false), 2000);
+}
+
+function copyInviteLink() {
+  if (!import.meta.client) return;
+  const link = `${window.location.origin}/realms/${props.realmSlug}/invite`;
+  navigator.clipboard.writeText(link);
+  showInviteCopied.value = true;
+  setTimeout(() => (showInviteCopied.value = false), 2000);
 }
 
 async function loadBoostData() {

@@ -574,6 +574,14 @@ export function signInUrl(returnUrl: string): string {
   return `${SIGN_IN_ORIGIN}/sign-in?${params}`;
 }
 
+/**
+ * Where a new reader creates an account on Stargate before returning here.
+ */
+export function signUpUrl(returnUrl: string): string {
+  const params = new URLSearchParams({ returnUrl });
+  return `${SIGN_IN_ORIGIN}/sign-up?${params}`;
+}
+
 // Data API - Posts
 export async function fetchPosts(
   take = 20,

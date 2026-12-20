@@ -63,6 +63,16 @@
           />
         </button>
         <button
+          v-if="invitePath"
+          type="button"
+          class="btn btn-quiet btn-xs btn-square"
+          :title="t('realms.copyChatInviteLink')"
+          @click="copyInviteLink"
+        >
+          <IconCheck v-if="inviteCopied" class="size-3.5 text-success" aria-hidden="true" />
+          <IconUserPlus v-else class="size-3.5" aria-hidden="true" />
+        </button>
+        <button
           v-if="sharePath"
           type="button"
           class="btn btn-quiet btn-xs btn-square"
@@ -401,6 +411,7 @@ const error = ref<string | null>(null);
 const isJoining = ref(false);
 const joined = ref(false);
 const copied = ref(false);
+const inviteCopied = ref(false);
 const scrollViewport = ref<HTMLElement | null>(null);
 
 const roomName = computed(() => props.room.name || props.room.slug || t("realms.publicChat"));
@@ -412,6 +423,8 @@ const sharePath = computed(() => {
   const target = props.room.slug || props.room.id;
   return `/realms/${encodeURIComponent(slug)}/chats/${encodeURIComponent(target)}`;
 });
+
+const invitePath = computed(() => (sharePath.value ? `${sharePath.value}/invite` : null));
 
 function filterVisibleMessages(list: ChatMessage[]): ChatMessage[] {
   return list.filter(
@@ -567,6 +580,13 @@ function copyShareLink() {
   navigator.clipboard.writeText(`${window.location.origin}${sharePath.value}`);
   copied.value = true;
   setTimeout(() => (copied.value = false), 2000);
+}
+
+function copyInviteLink() {
+  if (!invitePath.value || !import.meta.client) return;
+  navigator.clipboard.writeText(`${window.location.origin}${invitePath.value}`);
+  inviteCopied.value = true;
+  setTimeout(() => (inviteCopied.value = false), 2000);
 }
 
 watch(

@@ -1,215 +1,18 @@
 <template>
-  <NuxtLayout name="app">
-    <!-- Not found -->
-    <div v-if="notFound" class="page-measure">
-      <div class="plate flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <div class="grid size-11 place-items-center rounded-chip bg-base-200/70">
-          <IconUsers class="size-5 text-faint" aria-hidden="true" />
-        </div>
-        <h1 class="title text-lg text-base-content">{{ t("realms.notFound") }}</h1>
-        <p class="voice max-w-sm text-[13px]">{{ t("realms.notFoundDesc") }}</p>
-        <NuxtLink to="/realms" class="btn btn-primary btn-xs mt-1">
-          {{ t("realms.discoverTab") }}
-        </NuxtLink>
-      </div>
-    </div>
-
-    <!-- Error / loading skeleton -->
-    <div v-else-if="!realm" class="page-measure">
-      <ConsolePanel v-if="!error" flush>
-        <LoadingSkeleton variant="feed" :rows="3" />
-      </ConsolePanel>
-      <div v-else class="plate flex flex-col items-center gap-3 px-6 py-14 text-center">
-        <IconAlertCircle class="size-5 text-error" aria-hidden="true" />
-        <p class="text-[13.5px] text-dim">{{ error || t("realms.failedToLoad") }}</p>
-      </div>
-    </div>
-
-    <!-- Realm profile -->
-    <div
-      v-else
-      class="grid min-w-0 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-6"
-    >
-      <div class="min-w-0 space-y-4">
-        <!-- Hero plate -->
-        <section class="plate overflow-hidden">
-          <div class="relative h-36 w-full overflow-hidden bg-base-200 sm:h-48">
-            <FileImage
-              v-if="backgroundUrl"
-              :file="backgroundUrl"
-              :alt="`${displayName} background`"
-              class="h-full w-full object-cover"
-            />
-            <div
-              v-else
-              class="h-full w-full bg-gradient-to-br from-primary/20 via-base-200 to-base-300"
-            />
-            <div
-              class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent"
-            />
-          </div>
-
-          <div class="relative px-4 pb-5 pt-0 sm:px-6">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
-              <!-- Realm emblem -->
-              <div
-                class="-mt-11 h-20 w-20 shrink-0 overflow-hidden rounded-card bg-base-300 ring-4 ring-raised sm:-mt-12 sm:h-24 sm:w-24"
-              >
-                <FileImage
-                  v-if="avatarUrl"
-                  :file="avatarUrl"
-                  :alt="displayName"
-                  class="h-full w-full object-cover"
-                />
-                <div
-                  v-else
-                  class="flex h-full w-full items-center justify-center bg-primary/20 text-xl font-bold text-primary sm:text-2xl"
-                >
-                  {{ getInitials(displayName) }}
-                </div>
-              </div>
-
-              <!-- Title + handle -->
-              <div class="min-w-0 flex-1 sm:pt-3.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="title truncate text-xl text-base-content sm:text-2xl">
-                    {{ displayName }}
-                  </h1>
-                  <span
-                    v-if="realm.verification"
-                    class="chip chip-active !px-2.5 !py-0.5 gap-1"
-                  >
-                    <IconShieldCheck class="size-3" aria-hidden="true" />
-                    {{ realm.verification.title || t("realms.verified") }}
-                  </span>
-                </div>
-                <p class="mono-id mt-0.5 truncate">@{{ realm.slug }}</p>
-              </div>
-
-              <!-- Primary CTA & stats -->
-              <div class="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:pt-3.5">
-                <button
-                  v-if="realm.isPublic && !isMember && auth.isAuthenticated.value"
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  :disabled="isJoining"
-                  @click="handleJoin"
-                >
-                  <IconLoader v-if="isJoining" class="size-3.5 animate-spin" aria-hidden="true" />
-                  <IconUserPlus v-else class="size-3.5" aria-hidden="true" />
-                  {{ t("realms.joinRealm") }}
-                </button>
-                <a
-                  v-else-if="realm.isPublic && !auth.isAuthenticated.value"
-                  :href="signInUrl(`/realms/${realm.slug}`)"
-                  class="btn btn-primary btn-sm"
-                >
-                  <IconLogIn class="size-3.5" aria-hidden="true" />
-                  {{ t("realms.signInToJoin") }}
-                </a>
-                <span
-                  v-else-if="isMember"
-                  class="chip !bg-base-200 !px-3 !py-1.5 text-xs font-semibold text-base-content"
-                >
-                  <IconCheck class="size-3.5 text-success" aria-hidden="true" />
-                  {{ t("realms.joined") }}
-                </span>
-
-                <NuxtLink
-                  :to="`/realms/${realm.slug}/members`"
-                  class="rounded-card bg-base-200/80 px-3 py-1.5 text-center transition-colors hover:bg-base-200"
-                >
-                  <div class="text-sm font-bold numeric text-base-content">
-                    {{ memberCount.toLocaleString() }}
-                  </div>
-                  <div class="text-[11px] text-faint">
-                    {{ t("realms.members") }}
-                  </div>
-                </NuxtLink>
-                <div class="rounded-card bg-base-200/80 px-3 py-1.5 text-center">
-                  <div class="text-sm font-bold numeric text-base-content">
-                    {{ total.toLocaleString() }}
-                  </div>
-                  <div class="text-[11px] text-faint">
-                    {{ t("realms.posts") }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Description + metadata -->
-            <div class="mt-4 space-y-3">
-              <p
-                v-if="realm.description"
-                class="voice max-w-2xl whitespace-pre-line text-[13.5px]"
-              >
-                {{ realm.description }}
-              </p>
-              <p v-else class="text-[13px] text-faint">
-                {{ t("realms.noDescription") }}
-              </p>
-
-              <div class="flex flex-wrap gap-1.5">
-                <span class="chip !bg-base-200/80 text-[11.5px]">
-                  <IconUsers v-if="realm.isCommunity" class="size-3" aria-hidden="true" />
-                  <IconBuilding2 v-else class="size-3" aria-hidden="true" />
-                  {{
-                    realm.isCommunity
-                      ? t("realms.community")
-                      : t("realms.organization")
-                  }}
-                </span>
-                <span
-                  class="chip text-[11.5px]"
-                  :class="
-                    realm.isPublic
-                      ? '!bg-success/12 text-success'
-                      : '!bg-warning/15 text-warning'
-                  "
-                >
-                  <IconGlobe v-if="realm.isPublic" class="size-3" aria-hidden="true" />
-                  <IconLock v-else class="size-3" aria-hidden="true" />
-                  {{
-                    realm.isPublic
-                      ? t("realms.realmPublic")
-                      : t("realms.realmPrivate")
-                  }}
-                </span>
-                <span
-                  v-if="realm.boostLevel > 0"
-                  class="chip chip-active text-[11.5px]"
-                >
-                  <IconRocket class="size-3" aria-hidden="true" />
-                  {{ t("realms.lv", { level: realm.boostLevel }) }}
-                </span>
-              </div>
-
-              <div
-                v-if="realm.verification?.description"
-                class="rounded-card bg-primary/10 px-3.5 py-2.5"
-              >
-                <p class="text-[13px] font-semibold text-primary">
-                  {{ realm.verification.title || t("realms.verified") }}
-                </p>
-                <p class="mt-0.5 text-[12px] text-dim">
-                  {{ realm.verification.description }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Mobile sidebar strip -->
-        <div class="xl:hidden">
-          <RealmSidebar
-            :realm-slug="realm.slug"
-            :is-member="isMember"
-            :membership="myMembership"
-            :member-count="memberCount"
-            @open-chats="setSection('chats')"
-          />
-        </div>
-
+  <RealmShell
+    :realm="realm"
+    :member-count="memberCount"
+    :posts-count="total"
+    :is-member="isMember"
+    :membership="myMembership"
+    :is-joining="isJoining"
+    :active-tab="activeSection"
+    handle-chats-locally
+    :not-found="notFound"
+    :error="error"
+    @join="handleJoin"
+    @open-chats="setSection('chats')"
+  >
         <!-- Section switcher (Posts / Public Chats) -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <TabBox
@@ -479,7 +282,7 @@
 
             <!-- Empty state when no channels found -->
             <div
-              v-else-if="!chatsLoading"
+              v-else-if="!chatsLoading && chatRooms.length === 0"
               class="plate flex flex-col items-center gap-3 px-6 py-14 text-center"
             >
               <div class="grid size-10 place-items-center rounded-chip bg-base-200/70">
@@ -497,7 +300,7 @@
               </p>
               <a
                 v-if="chatsRequiresAuth && !auth.isAuthenticated.value"
-                :href="signInUrl(`/realms/${realm.slug}?tab=chats`)"
+                :href="signInUrl(`/realms/${realm?.slug}?tab=chats`)"
                 class="btn btn-primary btn-xs mt-1"
               >
                 <IconLogIn class="size-3.5" aria-hidden="true" />
@@ -506,31 +309,16 @@
             </div>
           </template>
         </section>
-      </div>
-
-      <!-- Desktop right rail (20rem) -->
-      <aside class="hidden w-full self-start sticky top-20 xl:block">
-        <RealmSidebar
-          :realm-slug="realm.slug"
-          :is-member="isMember"
-          :membership="myMembership"
-          :member-count="memberCount"
-          @open-chats="setSection('chats')"
-        />
-      </aside>
-    </div>
-  </NuxtLayout>
+  </RealmShell>
 </template>
 
 <script setup lang="ts">
-import type { Realm, RealmMember } from "~/types/realm";
+import type { Realm } from "~/types/realm";
 import type { ChatRoom } from "~/types/chat";
 import type { Post } from "~/types/post";
 import {
   fetchRealm,
   fetchRealmPosts,
-  getMyRealmMembership,
-  joinRealm,
   fetchRealmMembers,
   fetchRealmChatRooms,
   fetchPublicChatRoomBySlug,
@@ -545,17 +333,9 @@ import {
   IconMessageCircle,
   IconMessageSquare,
   IconArrowDownUp,
-  IconShieldCheck,
-  IconUsers,
-  IconBuilding2,
-  IconGlobe,
   IconLock,
   IconLoader,
-  IconUserPlus,
-  IconRocket,
   IconLogIn,
-  IconCheck,
-  IconAlertCircle,
   IconHash,
 } from "#components";
 
@@ -563,26 +343,30 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const auth = useAuth();
-const toast = useAppToast();
 
 const realmSlug = computed(() => route.params.slug as string);
 
 const realm = ref<Realm | null>(null);
 const posts = ref<Post[]>([]);
-const myMembership = ref<RealmMember | null>(null);
 const memberCount = ref(0);
 const notFound = ref(false);
 const error = ref<string | null>(null);
 const postsError = ref<string | null>(null);
 const isLoadingPosts = ref(false);
 const isRefreshing = ref(false);
-const isJoining = ref(false);
-const isMember = ref(false);
 const total = ref(0);
 const offset = ref(0);
 const hasMore = ref(false);
 const loadMoreSentinel = ref<HTMLElement | null>(null);
 const sentinelVisible = ref(false);
+
+const {
+  membership: myMembership,
+  isMember,
+  isJoining,
+  refresh: checkMembership,
+  join: joinRealmAction,
+} = useRealmMembership(realmSlug);
 
 const activeSection = ref<"posts" | "chats">(
   route.query.tab === "chats" ? "chats" : "posts",
@@ -619,7 +403,6 @@ const contentTabs = computed(() => [
 
 const displayName = computed(() => realm.value?.name || "Unknown Realm");
 const avatarUrl = computed(() => realm.value?.picture ?? null);
-const backgroundUrl = computed(() => realm.value?.background ?? null);
 
 defineOgImage("UniOgImage", {
   title: computed(() => seoTitle.value || "Solar Network"),
@@ -664,17 +447,6 @@ const repliesLabel = computed(() => {
   return includeReplies.value ? t("realms.on") : t("realms.off");
 });
 
-function getInitials(name: string): string {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0]?.toUpperCase())
-      .slice(0, 2)
-      .join("") || "?"
-  );
-}
-
 function setSection(key: string) {
   const next = key === "chats" ? "chats" : "posts";
   activeSection.value = next;
@@ -685,6 +457,19 @@ function setSection(key: string) {
     loadRealmChats();
   }
 }
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    const next = tab === "chats" ? "chats" : "posts";
+    if (activeSection.value !== next) {
+      activeSection.value = next;
+      if (next === "chats" && !chatsLoaded.value) {
+        loadRealmChats();
+      }
+    }
+  },
+);
 
 async function loadRealmChats() {
   if (!realmSlug.value || chatsLoading.value) return;
@@ -837,36 +622,13 @@ useIntersectionObserver(
   { rootMargin: "240px" },
 );
 
-async function checkMembership() {
-  if (!realm.value?.slug || !auth.isAuthenticated.value) {
-    myMembership.value = null;
-    isMember.value = false;
-    return;
-  }
-  try {
-    const membership = await getMyRealmMembership(realm.value.slug);
-    myMembership.value = membership;
-    isMember.value = !!membership;
-  } catch {
-    myMembership.value = null;
-    isMember.value = false;
-  }
-}
-
 async function handleJoin() {
-  if (!realm.value?.slug || isJoining.value || isMember.value) return;
-  isJoining.value = true;
+  if (!realm.value) return;
   try {
-    await joinRealm(realm.value.slug);
-    await checkMembership();
-    memberCount.value += 1;
-    toast.success(t("realms.joined"));
-  } catch (err) {
-    toast.error(
-      err instanceof Error ? err.message : t("realms.failedToJoinRealm"),
-    );
-  } finally {
-    isJoining.value = false;
+    const joined = await joinRealmAction(realm.value);
+    if (joined) memberCount.value += 1;
+  } catch {
+    // Error toast handled by composable
   }
 }
 
