@@ -88,7 +88,7 @@
     <!-- Messages viewport -->
     <div
       ref="scrollViewport"
-      class="flex-1 overflow-y-auto px-4 py-4"
+      class="flex-1 overflow-y-auto px-3 py-4 sm:px-4"
       :class="compact ? 'h-[32rem]' : 'min-h-[26rem] max-h-[68vh]'"
     >
       <!-- Initial loading -->
@@ -124,8 +124,8 @@
         </p>
       </div>
 
-      <!-- Chronological stream -->
-      <div v-else class="space-y-1">
+      <!-- Chronological Solian-style bubble stream -->
+      <div v-else>
         <!-- Load earlier -->
         <div v-if="hasMore" class="mb-4 flex justify-center">
           <button
@@ -139,164 +139,248 @@
           </button>
         </div>
 
-        <template v-for="(item, idx) in displayItems" :key="item.message.id">
+        <template v-for="item in displayItems" :key="item.message.id">
           <!-- Date separator -->
           <div
             v-if="item.showDateDivider"
             class="my-4 flex items-center gap-3"
           >
-            <div class="h-px flex-1 bg-base-300/70" />
+            <div class="h-px flex-1 bg-base-300/60" />
             <span class="mono-id text-[11px]">{{ item.dateLabel }}</span>
-            <div class="h-px flex-1 bg-base-300/70" />
+            <div class="h-px flex-1 bg-base-300/60" />
           </div>
 
-          <!-- Message row -->
+          <!-- Message block (Solian MessageItemDisplayBubble geometry) -->
           <div
-            class="group flex items-start gap-3 rounded-chip px-2 py-1 transition-colors hover:bg-base-200/45"
-            :class="item.isGroupStart ? 'mt-2.5 pt-1.5' : ''"
+            :data-message-id="item.message.id"
+            class="transition-colors"
+            :class="[
+              item.connectsAbove ? 'mt-[2px]' : 'mt-3',
+              highlightedMessageId === item.message.id ? 'rounded-2xl bg-primary/10' : '',
+            ]"
           >
-            <!-- Avatar column -->
-            <div class="w-9 shrink-0">
+            <!-- Sender header row (above first bubble, aligned with bubble left edge) -->
+            <div
+              v-if="item.isGroupStart"
+              class="mb-1 flex flex-wrap items-center gap-1.5 pl-11"
+            >
               <NuxtLink
-                v-if="item.isGroupStart && item.senderHandle"
+                v-if="item.senderAccount && item.senderHandle"
                 :to="`/@${item.senderHandle}`"
-                class="block h-9 w-9 overflow-hidden rounded-full bg-base-300"
+                class="inline-flex min-w-0 items-center hover:underline"
               >
-                <FileImage
-                  v-if="item.senderAvatar"
-                  :file="item.senderAvatar"
-                  :alt="item.senderName"
-                  class="h-full w-full object-cover"
-                  loading="lazy"
+                <AccountName
+                  :account="item.senderAccount"
+                  :text-override="item.senderName"
+                  size="sm"
+                  :bold="false"
                 />
-                <div
-                  v-else
-                  class="grid h-full w-full place-items-center bg-primary/20 text-xs font-bold text-primary"
-                >
-                  {{ getInitials(item.senderName) }}
-                </div>
               </NuxtLink>
-              <div
-                v-else-if="item.isGroupStart"
-                class="grid h-9 w-9 place-items-center rounded-full bg-primary/20 text-xs font-bold text-primary"
-              >
-                {{ getInitials(item.senderName) }}
-              </div>
+              <AccountName
+                v-else-if="item.senderAccount"
+                :account="item.senderAccount"
+                :text-override="item.senderName"
+                size="sm"
+                :bold="false"
+              />
               <span
                 v-else
-                class="mono-id hidden pt-0.5 text-center text-[10px] opacity-0 transition-opacity group-hover:opacity-100 sm:block"
+                class="truncate text-xs font-medium text-base-content"
               >
-                {{ formatTime(item.message.createdAt) }}
+                {{ item.senderName }}
+              </span>
+
+              <span
+                v-if="item.senderLabel"
+                class="rounded-chip px-1.5 py-0 text-[10px] font-semibold"
+                :style="getLabelStyle(item.senderLabel.color)"
+              >
+                {{ item.senderLabel.name }}
+              </span>
+
+              <span class="text-[11px] numeric text-faint">
+                {{ formatMessageTimestamp(item.message.createdAt) }}
               </span>
             </div>
 
-            <!-- Content column -->
-            <div class="min-w-0 flex-1">
-              <!-- Sender header -->
-              <div
-                v-if="item.isGroupStart"
-                class="mb-0.5 flex flex-wrap items-baseline gap-1.5"
-              >
+            <!-- Avatar gutter + Bubble -->
+            <div class="flex items-start gap-2">
+              <!-- Avatar gutter (36px = Solian _avatarRadius 18 * 2) -->
+              <div class="w-9 shrink-0">
                 <NuxtLink
-                  v-if="item.senderHandle"
+                  v-if="item.isGroupStart && item.senderHandle"
                   :to="`/@${item.senderHandle}`"
-                  class="truncate text-[13.5px] font-bold text-base-content hover:underline"
+                  class="block h-9 w-9 overflow-hidden rounded-full bg-base-300 transition-opacity hover:opacity-90"
                 >
-                  {{ item.senderName }}
-                </NuxtLink>
-                <span v-else class="truncate text-[13.5px] font-bold text-base-content">
-                  {{ item.senderName }}
-                </span>
-
-                <span
-                  v-if="item.senderLabel"
-                  class="rounded-chip px-1.5 py-0 text-[10px] font-semibold"
-                  :style="getLabelStyle(item.senderLabel.color)"
-                >
-                  {{ item.senderLabel.name }}
-                </span>
-
-                <span
-                  v-if="item.senderLevel && item.senderLevel > 0"
-                  class="mono-id text-[10.5px]"
-                >
-                  Lv {{ item.senderLevel }}
-                </span>
-
-                <span class="mono-id text-[11px]">
-                  {{ formatTime(item.message.createdAt) }}
-                </span>
-              </div>
-
-              <!-- Encrypted notice -->
-              <p
-                v-if="item.message.isEncrypted"
-                class="inline-flex items-center gap-1.5 text-[12.5px] italic text-faint"
-              >
-                <IconLock class="size-3.5" aria-hidden="true" />
-                {{ t("realms.encryptedMessage") }}
-              </p>
-
-              <!-- Text / markdown content -->
-              <div
-                v-else-if="item.message.content"
-                class="markdown markdown-compact break-words text-[13.5px] leading-relaxed text-base-content/90"
-              >
-                <MarkdownContent :content="item.message.content" />
-              </div>
-
-              <span
-                v-if="item.message.editedAt && !item.message.isEncrypted"
-                class="mono-id text-[10.5px]"
-              >
-                ({{ t("realms.edited") }})
-              </span>
-
-              <!-- Attachments -->
-              <div
-                v-if="item.message.attachments && item.message.attachments.length > 0"
-                class="mt-2 flex flex-wrap gap-2"
-              >
-                <template v-for="att in item.message.attachments" :key="att.id">
-                  <button
-                    v-if="isImageAttachment(att)"
-                    type="button"
-                    class="block max-w-xs overflow-hidden rounded-card bg-base-200 transition-opacity hover:opacity-90"
-                    @click="openAttachment(att)"
-                  >
-                    <FileImage
-                      :file="att"
-                      :alt="att.name || 'attachment'"
-                      class="max-h-56 w-auto object-cover"
-                      loading="lazy"
-                    />
-                  </button>
-                  <a
+                  <FileImage
+                    v-if="item.senderAvatar"
+                    :file="item.senderAvatar"
+                    :alt="item.senderName"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                  <div
                     v-else
-                    :href="getFileUrl(att.id) || '#'"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2 rounded-card bg-base-200 px-3 py-2 text-[12.5px] text-base-content transition-colors hover:bg-base-300"
+                    class="grid h-full w-full place-items-center bg-primary/20 text-xs font-bold text-primary"
                   >
-                    <IconFile class="size-4 shrink-0 text-faint" aria-hidden="true" />
-                    <span class="max-w-[14rem] truncate">{{ att.name || att.id }}</span>
-                  </a>
-                </template>
+                    {{ getInitials(item.senderName) }}
+                  </div>
+                </NuxtLink>
+                <div
+                  v-else-if="item.isGroupStart"
+                  class="grid h-9 w-9 place-items-center rounded-full bg-primary/20 text-xs font-bold text-primary"
+                >
+                  {{ getInitials(item.senderName) }}
+                </div>
               </div>
 
-              <!-- Reactions -->
-              <div
-                v-if="item.reactions.length > 0"
-                class="mt-1.5 flex flex-wrap gap-1"
-              >
-                <span
-                  v-for="r in item.reactions"
-                  :key="r.symbol"
-                  class="inline-flex items-center gap-1 rounded-chip bg-base-200/80 px-2 py-0.5 text-[11.5px] text-dim"
+              <!-- Bubble column -->
+              <div class="min-w-0 flex-1">
+                <div
+                  class="w-fit max-w-[min(100%,42rem)] overflow-hidden"
+                  :class="[
+                    bubbleRadiusClass(item.connectsAbove, item.connectsBelow),
+                    item.isCurrentUser
+                      ? 'bg-primary/14 text-base-content'
+                      : 'bg-base-200 text-base-content',
+                  ]"
                 >
-                  <span>{{ r.symbol }}</span>
-                  <span class="numeric font-medium text-base-content/80">{{ r.count }}</span>
-                </span>
+                  <!-- Full-bleed Reply Quote Band (mirrors Solian MessageQuoteWidget) -->
+                  <button
+                    v-if="item.repliedMessage"
+                    type="button"
+                    class="block w-full bg-base-content/[0.05] px-2.5 py-1.5 text-left transition-colors hover:bg-base-content/[0.08]"
+                    @click="jumpToMessage(item.repliedMessage.id)"
+                  >
+                    <div class="flex items-center gap-1.5 text-[11.5px] font-medium text-base-content/75">
+                      <IconCornerUpLeft class="size-3.5 shrink-0" aria-hidden="true" />
+                      <span class="truncate">
+                        {{ t("realms.repliedTo", { name: formatQuoteSender(item.repliedMessage) }) }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="item.repliedMessage.content || item.repliedMessage.isEncrypted"
+                      class="mt-0.5 line-clamp-3 whitespace-pre-line text-[12.5px] leading-snug text-base-content/80"
+                    >
+                      {{
+                        item.repliedMessage.isEncrypted
+                          ? t("realms.encryptedMessage")
+                          : item.repliedMessage.content
+                      }}
+                    </p>
+                  </button>
+
+                  <!-- Full-bleed Forward Quote Band -->
+                  <button
+                    v-if="item.forwardedMessage"
+                    type="button"
+                    class="block w-full bg-base-content/[0.05] px-2.5 py-1.5 text-left transition-colors hover:bg-base-content/[0.08]"
+                    @click="jumpToMessage(item.forwardedMessage.id)"
+                  >
+                    <div class="flex items-center gap-1.5 text-[11.5px] font-medium text-base-content/75">
+                      <IconForward class="size-3.5 shrink-0" aria-hidden="true" />
+                      <span class="truncate">
+                        {{ t("realms.forwardedFrom", { name: formatQuoteSender(item.forwardedMessage) }) }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="item.forwardedMessage.content || item.forwardedMessage.isEncrypted"
+                      class="mt-0.5 line-clamp-3 whitespace-pre-line text-[12.5px] leading-snug text-base-content/80"
+                    >
+                      {{
+                        item.forwardedMessage.isEncrypted
+                          ? t("realms.encryptedMessage")
+                          : item.forwardedMessage.content
+                      }}
+                    </p>
+                  </button>
+
+                  <!-- Attachments inside bubble -->
+                  <div
+                    v-if="item.attachments.length > 0"
+                    :class="
+                      item.attachments.length === 1 && isImageAttachment(item.attachments[0]!) && !item.hasTextBody
+                        ? ''
+                        : 'flex flex-wrap gap-1.5 p-2'
+                    "
+                  >
+                    <template v-for="att in item.attachments" :key="att.id">
+                      <button
+                        v-if="isImageAttachment(att)"
+                        type="button"
+                        class="block overflow-hidden bg-base-300/60 transition-opacity hover:opacity-90"
+                        :class="
+                          item.attachments.length === 1 && !item.hasTextBody
+                            ? 'max-w-xs'
+                            : 'max-w-[16rem] rounded-xl'
+                        "
+                        @click="openAttachment(att)"
+                      >
+                        <FileImage
+                          :file="att"
+                          :alt="att.name || 'attachment'"
+                          class="max-h-64 w-auto object-cover"
+                          loading="lazy"
+                        />
+                      </button>
+                      <a
+                        v-else
+                        :href="getFileUrl(att.id) || '#'"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 rounded-xl bg-base-content/[0.06] px-2.5 py-1.5 text-[12.5px] text-base-content transition-colors hover:bg-base-content/[0.1]"
+                      >
+                        <IconFile class="size-4 shrink-0 text-faint" aria-hidden="true" />
+                        <span class="max-w-[14rem] truncate">{{ att.name || att.id }}</span>
+                      </a>
+                    </template>
+                  </div>
+
+                  <!-- Message body (Solian padding: 10px 6px -> px-2.5 py-1.5) -->
+                  <div
+                    v-if="item.hasTextBody"
+                    class="px-2.5 py-1.5"
+                  >
+                    <!-- Encrypted notice -->
+                    <p
+                      v-if="item.message.isEncrypted"
+                      class="inline-flex items-center gap-1.5 text-[12.5px] italic text-faint"
+                    >
+                      <IconLock class="size-3.5" aria-hidden="true" />
+                      {{ t("realms.encryptedMessage") }}
+                    </p>
+
+                    <!-- Text / markdown content -->
+                    <div
+                      v-else-if="item.message.content"
+                      class="chat-bubble-md markdown markdown-compact break-words text-[13.5px] leading-[1.45] text-base-content"
+                    >
+                      <MarkdownContent :content="item.message.content" />
+                    </div>
+
+                    <span
+                      v-if="item.message.editedAt && !item.message.isEncrypted"
+                      class="mt-0.5 inline-block text-[10.5px] text-faint"
+                    >
+                      ({{ t("realms.edited") }})
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Reactions below bubble, aligned with bubble left edge -->
+                <div
+                  v-if="item.reactions.length > 0"
+                  class="mt-1 flex flex-wrap gap-1"
+                >
+                  <span
+                    v-for="r in item.reactions"
+                    :key="r.symbol"
+                    class="inline-flex items-center gap-1 rounded-full bg-base-200 px-2 py-0.5 text-[11.5px] text-dim"
+                  >
+                    <span>{{ r.symbol }}</span>
+                    <span class="numeric font-medium text-base-content/85">{{ r.count }}</span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -357,7 +441,12 @@
 import type { ChatRoom, ChatMessage } from "~/types/chat";
 import { INTERNAL_CHAT_MESSAGE_TYPES } from "~/types/chat";
 import type { FileAttachment } from "~/types/post";
-import { fetchChatMessages, joinChatRoom, signInUrl } from "~/utils/api";
+import {
+  fetchChatMessages,
+  fetchChatMessage,
+  joinChatRoom,
+  signInUrl,
+} from "~/utils/api";
 import { getFileUrl } from "~/utils/files";
 import { formatTime, formatDateShort, isToday, toLocalDate } from "~/utils/datetime";
 import {
@@ -375,6 +464,8 @@ import {
   IconEye,
   IconUserPlus,
   IconLogIn,
+  IconCornerUpLeft,
+  IconForward,
 } from "#components";
 
 const props = withDefaults(
@@ -402,7 +493,10 @@ const lightbox = useLightbox();
 const toast = useAppToast();
 
 const PAGE_SIZE = 30;
+const GROUP_WINDOW_MS = 3 * 60 * 1000;
+
 const messages = ref<ChatMessage[]>([]);
+const referencedMessages = ref<Record<string, ChatMessage | null>>({});
 const rawFetched = ref(0);
 const total = ref(0);
 const isLoading = ref(false);
@@ -412,6 +506,7 @@ const isJoining = ref(false);
 const joined = ref(false);
 const copied = ref(false);
 const inviteCopied = ref(false);
+const highlightedMessageId = ref<string | null>(null);
 const scrollViewport = ref<HTMLElement | null>(null);
 
 const roomName = computed(() => props.room.name || props.room.slug || t("realms.publicChat"));
@@ -426,17 +521,42 @@ const sharePath = computed(() => {
 
 const invitePath = computed(() => (sharePath.value ? `${sharePath.value}/invite` : null));
 
+const messagesById = computed(() => {
+  const map = new Map<string, ChatMessage>();
+  for (const m of messages.value) {
+    map.set(m.id, m);
+  }
+  for (const [id, m] of Object.entries(referencedMessages.value)) {
+    if (m && !map.has(id)) map.set(id, m);
+  }
+  return map;
+});
+
 function filterVisibleMessages(list: ChatMessage[]): ChatMessage[] {
   return list.filter(
     (m) => !m.deletedAt && !INTERNAL_CHAT_MESSAGE_TYPES.has(m.type),
   );
 }
 
-// Chronological (oldest -> newest) with sender grouping & date dividers
+function isSameGroup(a: ChatMessage | null, b: ChatMessage | null): boolean {
+  if (!a || !b) return false;
+  if (a.senderId !== b.senderId) return false;
+  const dateA = toLocalDate(a.createdAt);
+  const dateB = toLocalDate(b.createdAt);
+  if (!dateA || !dateB) return false;
+  if (dateA.toDateString() !== dateB.toDateString()) return false;
+  return Math.abs(dateB.getTime() - dateA.getTime()) <= GROUP_WINDOW_MS;
+}
+
+// Chronological (oldest -> newest) with Solian MessageBubbleShape grouping
 const displayItems = computed(() => {
   const ordered = [...messages.value].reverse();
+  const currentUserId = auth.user.value?.id ?? null;
+
   return ordered.map((message, index) => {
-    const prev = index > 0 ? ordered[index - 1] : null;
+    const prev = index > 0 ? ordered[index - 1]! : null;
+    const next = index < ordered.length - 1 ? ordered[index + 1]! : null;
+
     const currDate = toLocalDate(message.createdAt);
     const prevDate = prev ? toLocalDate(prev.createdAt) : null;
 
@@ -445,19 +565,15 @@ const displayItems = computed(() => {
       !currDate ||
       currDate.toDateString() !== prevDate.toDateString();
 
-    const sameSender =
-      !showDateDivider &&
-      prev != null &&
-      prev.senderId === message.senderId &&
-      currDate !== null &&
-      prevDate !== null &&
-      Math.abs(currDate.getTime() - prevDate.getTime()) <= 3 * 60 * 1000;
+    const connectsAbove = !showDateDivider && isSameGroup(prev, message);
+    const connectsBelow = isSameGroup(message, next);
 
     const sender = message.sender;
-    const account = sender?.account;
+    const account = sender?.account ?? null;
+    // Matches Solian MessageSenderInfo priority: chat nick > realm nick > account nick > username
     const senderName =
-      sender?.realmNick ||
       sender?.nick ||
+      sender?.realmNick ||
       account?.nick ||
       account?.name ||
       "Member";
@@ -466,22 +582,69 @@ const displayItems = computed(() => {
       .filter(([, count]) => count > 0)
       .map(([symbol, count]) => ({ symbol, count }));
 
+    const attachments = message.attachments ?? [];
+    const hasTextBody = Boolean(
+      message.isEncrypted || (message.content && message.content.trim().length > 0),
+    );
+
+    const repliedMessage = message.repliedMessageId
+      ? messagesById.value.get(message.repliedMessageId) ?? null
+      : null;
+    const forwardedMessage = message.forwardedMessageId
+      ? messagesById.value.get(message.forwardedMessageId) ?? null
+      : null;
+
     return {
       message,
       showDateDivider,
       dateLabel: isToday(message.createdAt)
         ? t("realms.today")
         : formatDateShort(message.createdAt),
-      isGroupStart: !sameSender,
+      isGroupStart: !connectsAbove,
+      connectsAbove,
+      connectsBelow,
+      isCurrentUser: Boolean(currentUserId && sender?.accountId === currentUserId),
       senderName,
+      senderAccount: account,
       senderHandle: account?.name ?? null,
       senderAvatar: account?.profile?.picture ?? null,
       senderLabel: sender?.realmLabel ?? null,
-      senderLevel: sender?.realmLevel ?? null,
+      attachments,
+      hasTextBody,
+      repliedMessage,
+      forwardedMessage,
       reactions,
     };
   });
 });
+
+/**
+ * Mirrors Solian's MessageBubbleShape:
+ * Avatar-side (left) corners square off where consecutive bubbles meet;
+ * free corners stay 16px (rounded-2xl).
+ */
+function bubbleRadiusClass(connectsAbove: boolean, connectsBelow: boolean): string {
+  return [
+    "rounded-tr-2xl rounded-br-2xl",
+    connectsAbove ? "rounded-tl-none" : "rounded-tl-2xl",
+    connectsBelow ? "rounded-bl-none" : "rounded-bl-2xl",
+  ].join(" ");
+}
+
+function formatMessageTimestamp(iso: string): string {
+  if (isToday(iso)) return formatTime(iso);
+  return `${formatDateShort(iso)} ${formatTime(iso)}`;
+}
+
+function formatQuoteSender(msg: ChatMessage): string {
+  const s = msg.sender;
+  const account = s?.account;
+  const nick = s?.nick || s?.realmNick || account?.nick || account?.name || "Member";
+  if (account?.name && account.name !== nick) {
+    return `${nick} (${account.name})`;
+  }
+  return nick;
+}
 
 function getInitials(name: string): string {
   return (
@@ -513,6 +676,46 @@ function openAttachment(att: FileAttachment) {
   lightbox.open([att], 0);
 }
 
+function jumpToMessage(messageId: string) {
+  const el = scrollViewport.value?.querySelector<HTMLElement>(
+    `[data-message-id="${messageId}"]`,
+  );
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  highlightedMessageId.value = messageId;
+  setTimeout(() => {
+    if (highlightedMessageId.value === messageId) {
+      highlightedMessageId.value = null;
+    }
+  }, 1500);
+}
+
+/** Lazily resolve any replied/forwarded message not present in the loaded page. */
+async function resolveMissingQuotes(list: ChatMessage[]) {
+  const loadedIds = new Set(messages.value.map((m) => m.id));
+  const missingIds = new Set<string>();
+  for (const m of list) {
+    for (const refId of [m.repliedMessageId, m.forwardedMessageId]) {
+      if (refId && !loadedIds.has(refId) && !(refId in referencedMessages.value)) {
+        missingIds.add(refId);
+      }
+    }
+  }
+  if (missingIds.size === 0) return;
+
+  const entries = await Promise.all(
+    [...missingIds].slice(0, 12).map(async (id) => {
+      const found = await fetchChatMessage(props.room.id, id);
+      return [id, found] as const;
+    }),
+  );
+  const next = { ...referencedMessages.value };
+  for (const [id, msg] of entries) {
+    next[id] = msg;
+  }
+  referencedMessages.value = next;
+}
+
 async function scrollToBottom() {
   await nextTick();
   if (scrollViewport.value) {
@@ -525,10 +728,12 @@ async function loadInitial() {
   error.value = null;
   try {
     const res = await fetchChatMessages(props.room.id, PAGE_SIZE, 0);
-    messages.value = filterVisibleMessages(res.messages);
+    const visible = filterVisibleMessages(res.messages);
+    messages.value = visible;
     rawFetched.value = res.messages.length;
     total.value = res.total;
     await scrollToBottom();
+    void resolveMissingQuotes(visible);
   } catch (err) {
     error.value = err instanceof Error ? err.message : t("realms.chatLoadError");
   } finally {
@@ -554,6 +759,7 @@ async function loadEarlier() {
     if (el) {
       el.scrollTop = el.scrollHeight - prevHeight;
     }
+    void resolveMissingQuotes(fresh);
   } catch (err) {
     toast.error(err instanceof Error ? err.message : t("realms.chatLoadError"));
   } finally {
@@ -593,8 +799,20 @@ watch(
   () => props.room.id,
   () => {
     joined.value = false;
+    referencedMessages.value = {};
     loadInitial();
   },
   { immediate: true },
 );
 </script>
+
+<style scoped>
+/* Keep single-line and multi-line markdown tight inside chat bubbles (matches Solian) */
+.chat-bubble-md :deep(p) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.chat-bubble-md :deep(p + p) {
+  margin-top: 0.375rem;
+}
+</style>

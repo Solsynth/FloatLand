@@ -978,7 +978,10 @@
     "invitePreviewRealm": "Preview realm first",
     "invitePreviewChat": "Preview chat first",
     "inviteChatSeoTitle": "Join {chat} in {realm}",
-    "inviteChatSeoDescription": "You've been invited to join a chat channel on Solar Network."
+    "inviteChatSeoDescription": "You've been invited to join a chat channel on Solar Network.",
+    "repliedTo": "Replied to {name}",
+    "forwardedFrom": "Forwarded from {name}",
+    "messageDeleted": "Message deleted"
   },
   "workspaces": {
     "title": "Workspaces",

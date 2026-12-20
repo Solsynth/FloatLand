@@ -984,7 +984,10 @@
     "invitePreviewRealm": "先预览领域",
     "invitePreviewChat": "先预览聊天室",
     "inviteChatSeoTitle": "加入 {realm} 的 {chat}",
-    "inviteChatSeoDescription": "你已被邀请加入 Solar Network 上的聊天频道。"
+    "inviteChatSeoDescription": "你已被邀请加入 Solar Network 上的聊天频道。",
+    "repliedTo": "回复了 {name}",
+    "forwardedFrom": "转发自 {name}",
+    "messageDeleted": "消息已删除"
   },
   "workspaces": {
     "title": "工作区",

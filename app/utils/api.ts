@@ -561,25 +561,42 @@ export async function applySpell(
   return safeJsonParse(response);
 }
 
+/** Default public origin used during SSR when `window.location` is unavailable. */
+const DEFAULT_APP_ORIGIN = "https://solian.app";
+
+function resolveRedirectUri(returnTarget: string): string {
+  if (/^https?:\/\//i.test(returnTarget)) {
+    return returnTarget;
+  }
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : DEFAULT_APP_ORIGIN;
+  const normalized = returnTarget.startsWith("/") ? returnTarget : `/${returnTarget}`;
+  return `${origin}${normalized}`;
+}
+
 /**
  * Where a reader signs in.
  *
  * Signing in is Stargate's job, not this app's: the console owns the challenge,
  * passkey, QR and social flows and sets the shared `AuthToken`/`RefreshToken`
- * cookies when it is done. Sending the browser there and back is the whole
- * integration, which is why this explorer ships no login form of its own.
+ * cookies when it is done. Stargate reads `?redirectUri=` (an absolute URL on
+ * a cookie host) and navigates back once signed in.
  */
 export function signInUrl(returnUrl: string): string {
-  const params = new URLSearchParams({ returnUrl });
+  const params = new URLSearchParams({ redirectUri: resolveRedirectUri(returnUrl) });
   return `${SIGN_IN_ORIGIN}/sign-in?${params}`;
 }
 
 /**
  * Where a new reader creates an account on Stargate before returning here.
+ * Stargate's `/create-account` forwards `?redirectUri=` to `/sign-in` once the
+ * account is created so the reader still lands back on the original target.
  */
 export function signUpUrl(returnUrl: string): string {
-  const params = new URLSearchParams({ returnUrl });
-  return `${SIGN_IN_ORIGIN}/sign-up?${params}`;
+  const params = new URLSearchParams({ redirectUri: resolveRedirectUri(returnUrl) });
+  return `${SIGN_IN_ORIGIN}/create-account?${params}`;
 }
 
 // Data API - Posts
@@ -2203,6 +2220,21 @@ export async function fetchChatMessages(
   );
   const total = parseInt(headers.get("x-total") || "0", 10);
   return { messages: data, total };
+}
+
+export async function fetchChatMessage(
+  roomId: string,
+  messageId: string,
+): Promise<ChatMessage | null> {
+  try {
+    return await fetchJsonZ(
+      `/messager/chat/${encodeURIComponent(roomId)}/messages/${encodeURIComponent(messageId)}`,
+      ChatMessageSchema,
+      { skipAuth: true },
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function joinChatRoom(roomId: string): Promise<void> {
