@@ -981,7 +981,13 @@
     "inviteChatSeoDescription": "You've been invited to join a chat channel on Solar Network.",
     "repliedTo": "Replied to {name}",
     "forwardedFrom": "Forwarded from {name}",
-    "messageDeleted": "Message deleted"
+    "messageDeleted": "Message deleted",
+    "joinedGuideTitle": "You joined {name}",
+    "joinedGuideDesc": "Open Solian Web in your browser or download the Solian app to chat with members, post, and receive notifications.",
+    "joinedChatGuideTitle": "You joined {name}",
+    "joinedChatGuideDesc": "FloatLand previews public chats in read-only mode. Open Solian Web or download the app to send messages and stay notified.",
+    "openWebApp": "Open web.solian.app",
+    "downloadSolian": "Download Solian"
   },
   "workspaces": {
     "title": "Workspaces",

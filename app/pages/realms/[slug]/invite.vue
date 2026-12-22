@@ -11,6 +11,7 @@
     :is-checking-membership="isCheckingMembership"
     :is-joining="isJoining"
     :is-realm-member="isMember"
+    :just-joined="justJoined"
     :destination-path="`/realms/${realmSlug}`"
     :invite-path="`/realms/${realmSlug}/invite`"
     @join="handleJoin"
@@ -38,6 +39,7 @@ const isLoading = ref(true);
 const notFound = ref(false);
 const loadError = ref<string | null>(null);
 const joinError = ref<string | null>(null);
+const justJoined = ref(false);
 const autoJoinAttempted = ref(false);
 
 const {
@@ -78,7 +80,7 @@ async function handleJoin() {
   joinError.value = null;
   try {
     await joinRealmAction(realm.value);
-    await navigateTo(`/realms/${realm.value.slug}`);
+    justJoined.value = true;
   } catch (err) {
     joinError.value =
       err instanceof Error ? err.message : t("realms.failedToJoinRealm");
@@ -100,7 +102,6 @@ async function maybeAutoJoin() {
   void router.replace({ query: restQuery });
 
   if (isMember.value) {
-    await navigateTo(`/realms/${realm.value.slug}`);
     return;
   }
   await handleJoin();

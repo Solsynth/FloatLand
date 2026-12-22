@@ -15,6 +15,7 @@
     :is-joining="isJoining"
     :is-realm-member="isRealmMember"
     :is-chat-member="isChatMember"
+    :just-joined="justJoined"
     :destination-path="destinationPath"
     :invite-path="invitePath"
     @join="handleJoin"
@@ -65,6 +66,7 @@ const loadError = ref<string | null>(null);
 const joinError = ref<string | null>(null);
 const isJoining = ref(false);
 const isChatMember = ref(false);
+const justJoined = ref(false);
 const autoJoinAttempted = ref(false);
 
 const {
@@ -138,8 +140,8 @@ async function handleJoin() {
       isChatMember.value = true;
     }
 
+    justJoined.value = true;
     toast.success(t("realms.joinedChat"));
-    await navigateTo(destinationPath.value);
   } catch (err) {
     joinError.value =
       err instanceof Error ? err.message : t("realms.chatJoinError");
@@ -163,7 +165,6 @@ async function maybeAutoJoin() {
   void router.replace({ query: restQuery });
 
   if (isRealmMember.value && isChatMember.value) {
-    await navigateTo(destinationPath.value);
     return;
   }
   await handleJoin();

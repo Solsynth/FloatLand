@@ -310,6 +310,15 @@
           </div>
         </section>
 
+        <!-- Post-join Solian app guide -->
+        <SolianAppGuide
+          v-if="justJoined"
+          :title="t('realms.joinedGuideTitle', { name: displayName })"
+          :description="t('realms.joinedGuideDesc')"
+          dismissible
+          @dismiss="justJoined = false"
+        />
+
         <!-- Mobile sidebar strip -->
         <div class="xl:hidden">
           <RealmSidebar
@@ -400,6 +409,34 @@ const auth = useAuth();
 const displayName = computed(() => props.realm?.name || "Unknown Realm");
 const avatarUrl = computed(() => props.realm?.picture ?? null);
 const backgroundUrl = computed(() => props.realm?.background ?? null);
+
+const justJoined = ref(false);
+const sawJoining = ref(false);
+
+watch(
+  () => props.isJoining,
+  (joining) => {
+    if (joining) sawJoining.value = true;
+  },
+);
+
+watch(
+  () => props.isMember,
+  (member, prev) => {
+    if (member && !prev && sawJoining.value) {
+      justJoined.value = true;
+      sawJoining.value = false;
+    }
+  },
+);
+
+watch(
+  () => props.realm?.slug,
+  () => {
+    justJoined.value = false;
+    sawJoining.value = false;
+  },
+);
 
 const realmNavTabs = computed(() => {
   const slug = props.realm?.slug;

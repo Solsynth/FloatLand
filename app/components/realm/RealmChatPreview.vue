@@ -388,32 +388,28 @@
       </div>
     </div>
 
-    <!-- Bottom read-only join bar (mirrors Solian's ChatRoomJoinBar) -->
+    <!-- Bottom bar: post-join guide or read-only preview bar -->
+    <SolianAppGuide
+      v-if="joined"
+      variant="bar"
+      :title="t('realms.joinedChatGuideTitle', { name: roomName })"
+      :description="t('realms.joinedChatGuideDesc')"
+    />
     <div
+      v-else
       class="flex flex-wrap items-center justify-between gap-3 bg-base-200/75 px-4 py-3"
     >
       <div class="flex min-w-0 items-center gap-2.5">
         <IconEye class="size-4 shrink-0 text-primary" aria-hidden="true" />
         <p class="truncate text-[12.5px] text-dim">
-          {{
-            joined
-              ? t("realms.joinedChatHint")
-              : t("realms.previewingPublicChat")
-          }}
+          {{ t("realms.previewingPublicChat") }}
         </p>
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
         <template v-if="auth.isAuthenticated.value">
-          <span
-            v-if="joined"
-            class="inline-flex items-center gap-1 rounded-chip bg-success/12 px-2.5 py-1 text-[12px] font-semibold text-success"
-          >
-            <IconCheck class="size-3.5" aria-hidden="true" />
-            {{ t("realms.joinedChat") }}
-          </span>
           <button
-            v-else-if="room.isCommunity || room.isPublic"
+            v-if="room.isCommunity || room.isPublic"
             type="button"
             class="btn btn-primary btn-xs"
             :disabled="isJoining"

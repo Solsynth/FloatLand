@@ -301,18 +301,63 @@
             <div class="mt-6 space-y-2.5">
               <!-- Authenticated state -->
               <template v-if="auth.isAuthenticated.value">
-                <!-- Already fully joined -->
-                <template v-if="alreadyJoined">
-                  <div class="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-success">
-                    <IconCheck class="size-4" aria-hidden="true" />
-                    <span>{{ t("realms.inviteAlreadyJoined") }}</span>
+                <!-- Just joined or already joined: next-steps guide -->
+                <template v-if="justJoined || alreadyJoined">
+                  <div class="space-y-3 rounded-card bg-tint/80 p-4">
+                    <div class="flex items-start gap-2.5">
+                      <span
+                        class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-chip bg-success/15 text-success"
+                        aria-hidden="true"
+                      >
+                        <IconCheck class="size-4" />
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <p class="text-[13.5px] font-semibold text-base-content">
+                          {{
+                            justJoined
+                              ? t("realms.joinedGuideTitle", { name: primaryTitle })
+                              : t("realms.inviteAlreadyJoined")
+                          }}
+                        </p>
+                        <p class="mt-0.5 text-[12px] leading-relaxed text-dim">
+                          {{
+                            mode === "chat"
+                              ? t("realms.joinedChatGuideDesc")
+                              : t("realms.joinedGuideDesc")
+                          }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <a
+                        :href="WEB_APP_URL"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-primary w-full justify-center gap-2"
+                      >
+                        <IconGlobe class="size-4" aria-hidden="true" />
+                        <span>{{ t("realms.openWebApp") }}</span>
+                        <IconExternalLink class="size-3.5 opacity-80" aria-hidden="true" />
+                      </a>
+                      <a
+                        :href="DOWNLOAD_APP_URL"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-quiet w-full justify-center gap-2 bg-base-200/80 text-base-content hover:bg-base-200"
+                      >
+                        <IconSmartphone class="size-4" aria-hidden="true" />
+                        <span>{{ t("realms.downloadSolian") }}</span>
+                      </a>
+                    </div>
                   </div>
+
                   <NuxtLink
                     :to="destinationPath"
-                    class="btn btn-primary w-full"
+                    class="btn btn-quiet btn-sm w-full justify-center gap-1.5 text-dim hover:text-base-content"
                   >
                     <span>{{ openLabel }}</span>
-                    <IconArrowRight class="size-4" aria-hidden="true" />
+                    <IconArrowRight class="size-3.5" aria-hidden="true" />
                   </NuxtLink>
                 </template>
 
@@ -367,8 +412,8 @@
                 </p>
               </template>
 
-              <!-- Subtle preview link -->
-              <div class="pt-1 text-center">
+              <!-- Subtle preview link (hidden once already joined) -->
+              <div v-if="!justJoined && !alreadyJoined" class="pt-1 text-center">
                 <NuxtLink
                   :to="destinationPath"
                   class="inline-flex items-center gap-1 text-[12px] text-faint transition-colors hover:text-base-content"
@@ -413,7 +458,12 @@ import {
   IconUserPlus,
   IconLogIn,
   IconEye,
+  IconExternalLink,
+  IconSmartphone,
 } from "#components";
+
+const WEB_APP_URL = "https://web.solian.app";
+const DOWNLOAD_APP_URL = "https://solsynth.dev/products/solar-network";
 
 const props = withDefaults(
   defineProps<{
@@ -432,6 +482,7 @@ const props = withDefaults(
     isJoining?: boolean;
     isRealmMember?: boolean;
     isChatMember?: boolean;
+    justJoined?: boolean;
     destinationPath: string;
     invitePath: string;
   }>(),
@@ -449,6 +500,7 @@ const props = withDefaults(
     isJoining: false,
     isRealmMember: false,
     isChatMember: false,
+    justJoined: false,
   },
 );
 
