@@ -350,16 +350,17 @@ export default defineNuxtConfig({
     // `dev-request-context.mjs` (e.g. `/Users/server/.nitro/...`), which
     // crashes the dev worker on every request.
     buildDir: resolve(process.cwd(), ".nitro"),
-    // Surfaces that moved to dedicated products. Chat, Pet, Drive and Mail no
+    // Surfaces that moved to dedicated products. Pet, Drive and Mail no
     // longer live in this app; every request under their old prefixes must
-    // land on the product's own domain.
+    // land on the product's own domain. Legacy chat links are resolved by
+    // `server/routes/chat/[...path].ts` so they can redirect to the room's
+    // current `/realms/<realm>/chats/<room>` page.
     routeRules: {
       // The feed is the app's root now. `/timeline` was its address for as
       // long as a landing page owned `/`, so inbound links keep resolving to
       // the one shelf they always meant.
       "/timeline": { redirect: { to: "/", statusCode: 301 } },
       "/chat": { redirect: { to: "https://solian.app", statusCode: 301 } },
-      "/chat/**": { redirect: { to: "https://solian.app", statusCode: 301 } },
       "/pet": { redirect: { to: "https://pet.solian.app", statusCode: 301 } },
       "/pet/**": { redirect: { to: "https://pet.solian.app", statusCode: 301 } },
       "/drive": { redirect: { to: "https://solarpass.one", statusCode: 301 } },
