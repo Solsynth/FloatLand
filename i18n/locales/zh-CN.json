@@ -991,7 +991,8 @@
     "joinedGuideTitle": "已加入 {name}",
     "joinedGuideDesc": "打开 Solian 网页版或下载 Solian 客户端，即可与成员聊天、发帖并接收通知。",
     "joinedChatGuideTitle": "已加入 {name}",
-    "joinedChatGuideDesc": "FloatLand 仅提供公开聊天室的只读预览。打开 Solian 网页版或下载客户端即可发送消息并接收通知。",
+    "joinedChatGuideDesc": "FloatLand 仅提供公开聊天室的只读预览。打开 Solian 客户端或网页版即可发送消息并接收通知。",
+    "openApp": "打开 Solian 客户端",
     "openWebApp": "打开 web.solian.app",
     "downloadSolian": "下载 Solian"
   },

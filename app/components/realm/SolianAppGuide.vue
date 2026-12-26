@@ -40,10 +40,19 @@
       :class="variant === 'card' ? 'mt-3.5 pl-11' : ''"
     >
       <a
+        v-if="appUrl"
+        :href="appUrl"
+        class="btn btn-primary btn-xs gap-1.5"
+      >
+        <IconSmartphone class="size-3.5" aria-hidden="true" />
+        <span>{{ t("realms.openApp") }}</span>
+      </a>
+      <a
         :href="webUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="btn btn-primary btn-xs gap-1.5"
+        class="btn btn-xs gap-1.5"
+        :class="appUrl ? 'btn-quiet bg-base-200/80' : 'btn-primary'"
       >
         <IconGlobe class="size-3.5" aria-hidden="true" />
         <span>{{ t("realms.openWebApp") }}</span>
@@ -82,12 +91,14 @@ withDefaults(
     dismissible?: boolean;
     webUrl?: string;
     downloadUrl?: string;
+    appUrl?: string;
   }>(),
   {
     variant: "card",
     dismissible: false,
     webUrl: "https://web.solian.app",
     downloadUrl: "https://solsynth.dev/products/solar-network",
+    appUrl: undefined,
   },
 );
 

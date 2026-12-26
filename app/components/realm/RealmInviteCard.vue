@@ -331,10 +331,19 @@
 
                     <div class="space-y-2">
                       <a
+                        v-if="appDeepLink"
+                        :href="appDeepLink"
+                        class="btn btn-primary w-full justify-center gap-2"
+                      >
+                        <IconSmartphone class="size-4" aria-hidden="true" />
+                        <span>{{ t("realms.openApp") }}</span>
+                      </a>
+                      <a
                         :href="WEB_APP_URL"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="btn btn-primary w-full justify-center gap-2"
+                        class="btn w-full justify-center gap-2"
+                        :class="appDeepLink ? 'btn-quiet bg-base-200/80 text-base-content hover:bg-base-200' : 'btn-primary'"
                       >
                         <IconGlobe class="size-4" aria-hidden="true" />
                         <span>{{ t("realms.openWebApp") }}</span>
@@ -411,6 +420,15 @@
                   {{ t("realms.inviteAuthReturnHint") }}
                 </p>
               </template>
+
+              <a
+                v-if="appDeepLink && !justJoined && !alreadyJoined"
+                :href="appDeepLink"
+                class="btn btn-quiet w-full justify-center gap-2"
+              >
+                <IconSmartphone class="size-4" aria-hidden="true" />
+                <span>{{ t("realms.openApp") }}</span>
+              </a>
 
               <!-- Subtle preview link (hidden once already joined) -->
               <div v-if="!justJoined && !alreadyJoined" class="pt-1 text-center">
@@ -567,6 +585,13 @@ const joinButtonLabel = computed(() => {
 
 const openLabel = computed(() =>
   props.mode === "chat" ? t("realms.openChat") : t("realms.openRealm"),
+);
+
+// Wakes the Solian client and opens this chat room (`/chat/:id` in the app).
+const appDeepLink = computed(() =>
+  props.mode === "chat" && props.room?.id
+    ? `solian://chat/${encodeURIComponent(props.room.id)}`
+    : null,
 );
 
 // After sign-in / sign-up on Stargate, return right back here with ?autoJoin=1

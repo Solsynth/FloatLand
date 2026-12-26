@@ -394,6 +394,7 @@
       variant="bar"
       :title="t('realms.joinedChatGuideTitle', { name: roomName })"
       :description="t('realms.joinedChatGuideDesc')"
+      :app-url="appDeepLink ?? undefined"
     />
     <div
       v-else
@@ -407,6 +408,14 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
+        <a
+          v-if="appDeepLink"
+          :href="appDeepLink"
+          class="btn btn-quiet btn-xs gap-1.5"
+        >
+          <IconSmartphone class="size-3.5" aria-hidden="true" />
+          <span>{{ t("realms.openApp") }}</span>
+        </a>
         <template v-if="auth.isAuthenticated.value">
           <button
             v-if="room.isCommunity || room.isPublic"
@@ -462,6 +471,7 @@ import {
   IconLogIn,
   IconCornerUpLeft,
   IconForward,
+  IconSmartphone,
 } from "#components";
 
 const props = withDefaults(
@@ -516,6 +526,11 @@ const sharePath = computed(() => {
 });
 
 const invitePath = computed(() => (sharePath.value ? `${sharePath.value}/invite` : null));
+
+// Wakes the Solian client and opens this room (`/chat/:id` in the app router).
+const appDeepLink = computed(() =>
+  props.room.id ? `solian://chat/${encodeURIComponent(props.room.id)}` : null,
+);
 
 const messagesById = computed(() => {
   const map = new Map<string, ChatMessage>();

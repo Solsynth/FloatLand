@@ -985,7 +985,8 @@
     "joinedGuideTitle": "You joined {name}",
     "joinedGuideDesc": "Open Solian Web in your browser or download the Solian app to chat with members, post, and receive notifications.",
     "joinedChatGuideTitle": "You joined {name}",
-    "joinedChatGuideDesc": "FloatLand previews public chats in read-only mode. Open Solian Web or download the app to send messages and stay notified.",
+    "joinedChatGuideDesc": "FloatLand previews public chats in read-only mode. Open the Solian app or Solian Web to send messages and stay notified.",
+    "openApp": "Open Solian app",
     "openWebApp": "Open web.solian.app",
     "downloadSolian": "Download Solian"
   },
