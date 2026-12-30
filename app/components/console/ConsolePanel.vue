@@ -23,7 +23,7 @@ withDefaults(
   <section class="overflow-hidden rounded-card bg-base-200/50">
     <header
       v-if="title || note || $slots.header"
-      class="flex flex-wrap items-baseline justify-between gap-2 px-6 pb-1.5 pt-5"
+      class="flex flex-wrap items-center justify-between gap-2 px-6 pb-1.5 pt-5"
     >
       <h2 v-if="title" class="text-2xs uppercase tracking-[0.16em] text-dim">{{ title }}</h2>
       <span v-if="note" class="text-2xs text-faint">{{ note }}</span>
