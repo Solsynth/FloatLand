@@ -3143,6 +3143,8 @@
       "backHome": "返回首页",
       "refreshAria": "刷新详情",
       "shareAria": "分享这个作品",
+      "openApp": "打开 Solian 客户端",
+      "openAppAria": "在 Solian 客户端中打开这个作品",
       "copied": "已复制",
       "share": "分享",
       "activeNowCount": "当前 {count} 人在看",

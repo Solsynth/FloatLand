@@ -315,6 +315,7 @@
           v-if="justJoined"
           :title="t('realms.joinedGuideTitle', { name: displayName })"
           :description="t('realms.joinedGuideDesc')"
+          :app-url="appDeepLink"
           dismissible
           @dismiss="justJoined = false"
         />
@@ -409,6 +410,11 @@ const auth = useAuth();
 const displayName = computed(() => props.realm?.name || "Unknown Realm");
 const avatarUrl = computed(() => props.realm?.picture ?? null);
 const backgroundUrl = computed(() => props.realm?.background ?? null);
+const appDeepLink = computed(() =>
+  props.realm?.slug
+    ? `solian://realms/${encodeURIComponent(props.realm.slug)}`
+    : undefined,
+);
 
 const justJoined = ref(false);
 const sawJoining = ref(false);

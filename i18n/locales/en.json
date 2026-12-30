@@ -3145,6 +3145,8 @@
       "backHome": "Back to Home",
       "refreshAria": "Refresh details",
       "shareAria": "Share this work",
+      "openApp": "Open Solian app",
+      "openAppAria": "Open this work in the Solian app",
       "copied": "Copied",
       "share": "Share",
       "activeNowCount": "{count} active now",

@@ -587,12 +587,18 @@ const openLabel = computed(() =>
   props.mode === "chat" ? t("realms.openChat") : t("realms.openRealm"),
 );
 
-// Wakes the Solian client and opens this chat room (`/chat/:id` in the app).
-const appDeepLink = computed(() =>
-  props.mode === "chat" && props.room?.id
-    ? `solian://chat/${encodeURIComponent(props.room.id)}`
-    : null,
-);
+// Wakes the Solian client and opens this chat room (`/chat/:id`) or realm
+// detail (`/realms/:slug`) in the app.
+const appDeepLink = computed(() => {
+  if (props.mode === "chat") {
+    return props.room?.id
+      ? `solian://chat/${encodeURIComponent(props.room.id)}`
+      : null;
+  }
+  return props.realm?.slug
+    ? `solian://realms/${encodeURIComponent(props.realm.slug)}`
+    : null;
+});
 
 // After sign-in / sign-up on Stargate, return right back here with ?autoJoin=1
 // so the user is joined automatically in one seamless flow.

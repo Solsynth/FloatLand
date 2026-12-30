@@ -54,6 +54,16 @@
             />
 
             <div class="absolute right-3 top-3 flex items-center gap-1.5">
+              <a
+                v-if="appDeepLink"
+                :href="appDeepLink"
+                class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65 gap-1.5"
+                :aria-label="t('pulsar.mediaShare.openAppAria')"
+                :title="t('pulsar.mediaShare.openAppAria')"
+              >
+                <IconSmartphone class="size-3.5" aria-hidden="true" />
+                <span class="hidden sm:inline">{{ t('pulsar.mediaShare.openApp') }}</span>
+              </a>
               <button
                 type="button"
                 class="btn btn-xs h-8 rounded-chip bg-black/45 px-2.5 text-white backdrop-blur-md hover:bg-black/65"
@@ -758,6 +768,12 @@ const catalogId = computed(() => {
   const id = media.value?.id;
   if (!id || id === "00000000-0000-0000-0000-000000000000") return "";
   return id;
+});
+
+// Wakes the Solian client and opens this work's share page (`/share/m/:id`).
+const appDeepLink = computed(() => {
+  const target = catalogId.value || props.id;
+  return target ? `solian://share/m/${encodeURIComponent(target)}` : null;
 });
 
 const reviewKey = computed(() => `pulsar-media-reviews-${props.id}`);
